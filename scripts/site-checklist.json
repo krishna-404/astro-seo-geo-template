@@ -65,7 +65,7 @@
     {"id": "names", "area": "Brand", "rows": "G37", "item": "Products are named one way", "judge": {"on": "all", "rubric": "Is each product or plan called the same thing here as on the home page?"}},
     {"id": "interruptions", "area": "Machine access", "rows": "G7", "item": "Nothing covers the page", "judge": {"on": "home content", "rubric": "Open it at phone width. Does anything cover the text before the visitor asked for it?"}},
     {"id": "clusters", "area": "Writing", "rows": "S51", "item": "Pages support each other", "judge": {"on": "content", "rubric": "Does it link to the main page on its subject, and does that page link back?"}},
-    {"id": "raw-html", "area": "Machine access", "rows": "G1", "item": "The words are in the HTML, without JavaScript", "test": ["check-invariants.mjs § no script src outside the allowlist", "check-invariants.mjs § inline module scripts only on /search"]},
+    {"id": "raw-html", "area": "Machine access", "rows": "G1", "item": "The words are in the HTML, without JavaScript, and no animation hides them", "test": ["check-invariants.mjs § no script src outside the allowlist", "check-invariants.mjs § inline module scripts only on /search", "check-motion.mjs § crawl"]},
     {"id": "small-code", "area": "Machine access", "rows": "S27", "item": "Little code to download", "test": ["check-invariants.mjs § no script src outside the allowlist"]},
     {"id": "llms", "area": "Machine access", "rows": "G10", "item": "A short brief for AI assistants", "test": ["smoke-live.mjs § /llms.txt", "check-invariants.mjs § every content page has its markdown twin"]},
     {"id": "brand-name", "area": "Brand", "rows": "G36 Q10", "item": "The brand name is spelled one way", "test": ["lib/site-rules.mjs § brand-name"]},

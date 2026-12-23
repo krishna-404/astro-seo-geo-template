@@ -89,7 +89,7 @@ A test runs in `npm run verify`, in the page audit or against the live site. Cla
 |---|---|
 | No words locked in pictures | Claude reads: Look at the page. Is any fact shown only inside a picture? |
 | Nothing covers the page | Claude reads: Open it at phone width. Does anything cover the text before the visitor asked for it? |
-| The words are in the HTML, without JavaScript | Test: `check-invariants.mjs` |
+| The words are in the HTML, without JavaScript, and no animation hides them | Test: `check-invariants.mjs`, `check-motion.mjs` |
 | Little code to download | Test: `check-invariants.mjs` |
 | A short brief for AI assistants | Test: `smoke-live.mjs`, `check-invariants.mjs` |
 
