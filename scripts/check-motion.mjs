@@ -16,8 +16,9 @@
  *             `motion-exception: <why, and who approved it>`. If it holds the
  *             page or plays on a clock, the element also carries
  *             `data-motion-exception="<why, and who approved it>"`, and that page
- *             is let off `free` and the clock half of `hero`. Nothing lets a
- *             page off `crawl`.
+ *             is let off `free` and the clock half of `hero`. The captions
+ *             inside that element may take turns; the words still have to be in
+ *             the page, and the rest of the page is let off nothing in `crawl`.
  *  built      No timeline folded into a shorthand in dist/.
  *  still      A page left alone stays where it is.
  *  free       The wheel moves the page by what it asked for, up as well as down.
@@ -43,6 +44,7 @@
 import { createServer } from 'node:http';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
+import { availableParallelism } from 'node:os';
 import { join, extname, relative, sep } from 'node:path';
 import { sourceProblems, foldedTimelines } from './lib/motion.mjs';
 
@@ -170,6 +172,7 @@ const FADED = ({ within, onScreen }) => {
     const text = texts.currentNode.nodeValue.trim();
     const el = texts.currentNode.parentElement;
     if (!text || !el.getClientRects().length || el.closest('[aria-hidden="true"], script, style')) continue;
+    if (!onScreen && el.closest('[data-motion-exception]')?.dataset.motionException.trim().length > 10) continue;
     const box = el.getBoundingClientRect();
     if (onScreen && (box.bottom < 0 || box.top > innerHeight)) continue;
     let seen = 1;
@@ -185,13 +188,25 @@ const WORDS = () => {
 };
 const some = (list) => list.slice(0, 3).map((t) => `"${t}"`).join(', ') + (list.length > 3 ? ` and ${list.length - 3} more` : '');
 
+/**
+ * Every page, a few at a time: a site of hundreds takes minutes one by one.
+ * `check` gets a browser tab, the file and its route.
+ */
+const everyPage = async (options, check) => {
+  const queue = htmlFiles.toSorted();
+  const worker = async () => {
+    const page = await browser.newPage(options);
+    for (let file = queue.shift(); file; file = queue.shift()) await check(page, file, '/' + relative(DIST, file).split(sep).join('/'));
+    await page.close();
+  };
+  await Promise.all(Array.from({ length: Math.min(4, availableParallelism()) }, worker));
+};
+
 const HERO = 'main :is(.hero, [data-hero], [data-hold])';
 let films = 0;
 const wordsWithMotion = new Map();
 for (const [width, height] of [[390, 844], [1440, 900]]) {
-  const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'no-preference' });
-  for (const file of htmlFiles.sort()) {
-    const route = '/' + relative(DIST, file).split(sep).join('/');
+  await everyPage({ viewport: { width, height }, reducedMotion: 'no-preference' }, async (page, file, route) => {
     const where = `${route} @${width}`;
     await page.goto(`http://127.0.0.1:${PORT}${route}`, { waitUntil: 'load' });
     await page.mouse.move(width / 2, height / 2);
@@ -297,31 +312,29 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
       const buttons = await film.$$eval('.film__beat :is(a[href], button, input, select, textarea, summary, [tabindex])', (e) => e.length);
       if (buttons) bad('film', where, `${buttons} link(s) or button(s) inside the beats: put them after the film`);
     }
-  }
-  await page.close();
+  });
 }
 
-const tall = await browser.newPage({ viewport: { width: 412, height: 12140 }, reducedMotion: 'no-preference' });
-for (const file of htmlFiles) {
-  const route = '/' + relative(DIST, file).split(sep).join('/');
+/** A page no crawler may index, such as an app's own screens, has none to lose. */
+const crawled = (file) => !/<meta name="robots" content="[^"]*noindex/.test(readFileSync(file, 'utf8'));
+await everyPage({ viewport: { width: 412, height: 12140 }, reducedMotion: 'no-preference' }, async (tall, file, route) => {
+  if (!crawled(file)) return;
   await tall.goto(`http://127.0.0.1:${PORT}${route}`, { waitUntil: 'load' });
   const faded = await tall.evaluate(FADED, { within: 'body', onScreen: false });
   if (faded.length) bad('crawl', route, `faded out in a crawler's tall window: ${some(faded)}`);
-}
-await tall.close();
+});
 
-const calm = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
-const plain = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', javaScriptEnabled: false });
-for (const file of htmlFiles) {
-  const route = '/' + relative(DIST, file).split(sep).join('/');
+const calm = { viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' };
+await everyPage(calm, async (page, file, route) => {
+  if (!readFileSync(file, 'utf8').includes('data-hold-scroll')) return;
+  await page.goto(`http://127.0.0.1:${PORT}${route}`, { waitUntil: 'load' });
+  if (await page.evaluate(() => document.documentElement.hasAttribute('data-holding'))) bad('hold', route, 'the page is held with reduced motion on');
+});
+await everyPage({ ...calm, javaScriptEnabled: false }, async (plain, file, route) => {
   await plain.goto(`http://127.0.0.1:${PORT}${route}`, { waitUntil: 'load' });
-  if (readFileSync(file, 'utf8').includes('data-hold-scroll')) {
-    await calm.goto(`http://127.0.0.1:${PORT}${route}`, { waitUntil: 'load' });
-    if (await calm.evaluate(() => document.documentElement.hasAttribute('data-holding'))) bad('hold', route, 'the page is held with reduced motion on');
-  }
   const withMotion = new Set(wordsWithMotion.get(file));
   const lost = (await plain.evaluate(WORDS)).filter((w) => !withMotion.has(w));
-  if (lost.length) bad('crawl', route, `words that animation or a script takes away: ${some([...new Set(lost)])}`);
+  if (lost.length && crawled(file)) bad('crawl', route, `words that animation or a script takes away: ${some([...new Set(lost)])}`);
   const hidden = await plain.$$eval('.film__beat', (beats) =>
     beats.filter((b, i) => {
       const above = beats[i - 1]?.getBoundingClientRect();
@@ -330,8 +343,9 @@ for (const file of htmlFiles) {
     }).length,
   );
   if (hidden) bad('plain', route, `${hidden} beat(s) cannot be read with reduced motion on`);
-}
+});
 
 await browser.close();
 server.close();
+failures.sort();
 finish(`${htmlFiles.length} pages at 390 and 1440, ${films / 2} film(s)`);
