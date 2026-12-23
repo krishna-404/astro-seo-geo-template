@@ -20,6 +20,10 @@
  * away. It works in `astro dev` and does nothing on the live site: every
  * scroll-linked move on every site was dead that way until 23 Dec 2026.
  *
+ * NEVER INSIDE `overflow: hidden`. That box counts as the scroller, it never
+ * scrolls, and the move inside it never starts. `overflow: clip` cuts the same
+ * edge and leaves the page as the scroller.
+ *
  * What there is:
  *   .reveal       a block fades up as it comes into view
  *   .reveal-row   the same for each child, one after another

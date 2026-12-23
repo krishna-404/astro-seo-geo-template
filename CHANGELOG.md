@@ -22,7 +22,8 @@ does. Decisions with reasons are `CHECKLIST.md`.
   scripts, run `npm run template:pull`, import `motion.css` after `global.css`
   in `BaseLayout`, delete the old motion block from `global.css`, put
   `data-still` on the header in place of its `view-transition-name`, and turn
-  any `animation:` beside an `animation-timeline` into longhands. After that,
+  any `animation:` beside an `animation-timeline` into longhands, and
+  `overflow: hidden` around a moving element into `overflow: clip`. After that,
   `template:pull` is the whole job.
 - **Fixes brought back from the sites** (23 Dec 2026). The worker answers 502,
   uncached, when an upstream fails, and a check holds every fetch to it.

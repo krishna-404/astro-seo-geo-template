@@ -43,6 +43,9 @@
  *                for by eye.
  *  first-frame   The h1 finishes inside the first screen at both sizes, and
  *                on a page whose job is a form, the first field starts in it.
+ *                A primary button outside the form that finishes in the first
+ *                screen says the job is something else (a WhatsApp chat, a
+ *                call), and the form is then the second way in.
  *                Nobody should scroll to find out where they are or to do
  *                the thing they came for (design-brief.md § House rules 7).
  *  gradient-text A headline painted with `background-clip: text` — the
@@ -150,7 +153,10 @@ const AUDIT = (phone) => {
   const field = [...document.querySelectorAll('main form :is(input, textarea, select)')].find(
     (el) => el.type !== 'hidden' && !el.closest('[aria-hidden="true"]') && visible(el),
   );
-  if (field) below(field, 'top', 'the first form field starts');
+  const otherJob = [...document.querySelectorAll('main .btn--primary')].some(
+    (el) => !el.closest('form') && visible(el) && el.getBoundingClientRect().bottom + window.scrollY <= innerHeight,
+  );
+  if (field && !otherJob) below(field, 'top', 'the first form field starts');
 
   // gradient-text / glass / transition / black
   for (const el of document.body.querySelectorAll('*')) {

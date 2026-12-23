@@ -17,7 +17,8 @@
  *  built      No timeline folded into a shorthand in dist/.
  *  still      A page left alone stays where it is.
  *  free       The wheel moves the page by what it asked for, up as well as down.
- *  linked     Every element a scroll-linked rule matches has that animation.
+ *  linked     Every element a scroll-linked rule matches has that animation, and
+ *             it follows the page, not an `overflow: hidden` box around it.
  *  film       On a .film: each beat is the one showing in its stretch of the
  *             scroll, the film is at most 1.2 screens a beat, and no beat hides a
  *             link or a button (a keyboard would land on something invisible).
@@ -115,7 +116,15 @@ const UNLINKED = () => {
             if (cs.display === 'none' || el.closest('[hidden]') || !el.getClientRects().length) continue;
             // A rule that names no animation for this element is a decision.
             if (cs.animationName === 'none' && cs.animationTimeline !== 'auto') continue;
-            if (!running.some((a) => a.effect.target === el && (a.effect.pseudoElement ?? null) === pseudo)) found.add(selector.trim());
+            const mine = running.filter((a) => a.effect.target === el && (a.effect.pseudoElement ?? null) === pseudo);
+            if (!mine.length) found.add(`${selector.trim()} (no animation)`);
+            // `overflow: hidden` is a scroll container, so a view() inside one
+            // follows a box that never scrolls. `overflow: clip` is not.
+            for (const { timeline: { source } } of mine) {
+              if (source && source !== document.scrollingElement && !/auto|scroll/.test(getComputedStyle(source).overflow)) {
+                found.add(`${selector.trim()} (follows .${source.classList[0] ?? source.tagName}, which never scrolls: use overflow: clip there)`);
+              }
+            }
           }
         }
       }

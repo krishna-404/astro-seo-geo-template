@@ -862,7 +862,9 @@ dispatched), in order:
   inside the first screen at 375×667 and 1440×900. WHY: the template's own
   contact page opened on an intro and three cards with the form out of sight,
   and nobody noticed because each part looked fine. Proven red by pushing the
-  contact page down 900px.
+  contact page down 900px. A page whose main button is in the first screen and
+  outside the form is let off: on seoaeogeo's contact page WhatsApp is the job
+  and the form is the second way in.
 - ✅ **Page copy is voice-checked too** (`check-voice.mjs`, 23 Dec 2026). WHY:
   the sweep read the content collections only, so the homepage, About, Contact
   and every button shipped unchecked. Banned words and phrases now run over
@@ -1097,7 +1099,9 @@ dispatched), in order:
   horizon's drift were dead on this template and on the sites built from it
   from the first day, with every check green. Longhands are left alone.
   Proven red: a folded declaration in a built page, and a timeline renamed so
-  the film's rules match nothing.
+  the film's rules match nothing. The browser half also fails a move whose
+  nearest scroller is an `overflow: hidden` box that never scrolls: ten moves
+  on seoaeogeo were dead that way with their longhands in order.
 - ✅ **The visitor moves the page** (same script). WHY: a homepage film that
   played by itself and held the page while it did was built on one site,
   disliked in use, and taken out a day later. The rule is the owner's, for
