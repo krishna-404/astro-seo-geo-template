@@ -23,7 +23,7 @@ const image = imageFor(Astro.props.slot);
 
 {
   image ? (
-    <div class="scene">
+    <div class="scene leave-art">
       <Picture
         src={image.src}
         alt={image.alt}
@@ -55,9 +55,5 @@ const image = imageFor(Astro.props.slot);
     height: 100%;
     object-fit: cover;
     object-position: center bottom;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .scene :global(img) { animation: scene-settle 1600ms var(--ease-out) backwards; }
-    @keyframes scene-settle { from { transform: scale(1.05); } }
   }
 </style>

@@ -612,9 +612,10 @@ table.cmp tr.is-self td {
   overflow: clip;
   padding-block: 0;
   background: var(--sky);
-  min-height: calc(100vh - 60px);
-  min-height: calc(100svh - 60px);
-  min-height: calc(100dvh - 60px);
+  /* The cap is for a crawler that renders the page in one very tall window. */
+  min-height: min(calc(100vh - 60px), 64rem);
+  min-height: min(calc(100svh - 60px), 64rem);
+  min-height: min(calc(100dvh - 60px), 64rem);
 }
 .hero__stage {
   position: relative;

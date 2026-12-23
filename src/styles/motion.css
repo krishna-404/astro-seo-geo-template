@@ -24,7 +24,16 @@
  * scrolls, and the move inside it never starts. `overflow: clip` cuts the same
  * edge and leaves the page as the scroller.
  *
+ * SEARCH AND AI CRAWLERS READ EVERYTHING. A move may fade or shift what is in
+ * the HTML; it never holds the words, removes them (display, visibility) or
+ * draws them from CSS. Nothing in the first screen starts hidden, so the first
+ * paint is the finished page. A crawler that renders the page in one very tall
+ * window gets it plain: that is the max-height below.
+ *
  * What there is:
+ *   .leave        THE HERO: finished on arrival, lifts and fades as it is left
+ *   .leave-row    the same for each child, at its own speed
+ *   .leave-art    the hero's picture, drifting from the first pixel of scroll
  *   .reveal       a block fades up as it comes into view
  *   .reveal-row   the same for each child, one after another
  *   .rail--draw   each row's line draws across as it is read
@@ -55,7 +64,7 @@
 .film__art { margin-top: 2rem; }
 .film__cue { display: none; }
 
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (max-height: 150rem) {
   /* Page to page: the browser cross-fades the two documents, and the header
      stands still while the page under it changes. */
   @view-transition { navigation: auto; }
@@ -67,6 +76,28 @@
   ::view-transition-new(site-header) { animation: none; }
 
   @supports (animation-timeline: view()) {
+    /* The hero is on screen before anyone scrolls, so it cannot arrive with the
+       scroll like the sections below it. It is the same move the other way
+       round: it answers from the first pixel, and each part fades only as it
+       goes under the header. Never put a form in one: people type there. */
+    .leave,
+    .leave-row > * {
+      animation-name: leave-lift, leave-fade;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root block), view(block 4rem 0px);
+      animation-range: 0px 100svh, exit 0% exit 100%;
+    }
+    .leave-row > :nth-child(n + 2) { --lift: -2rem; }
+    .leave-row > :nth-child(n + 3) { --lift: -0.75rem; }
+    .leave-art {
+      animation-name: leave-art;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 100svh;
+    }
+
     .reveal,
     .reveal-row > *,
     .rail--draw li,
@@ -237,6 +268,9 @@
   }
 }
 
+@keyframes leave-lift { to { transform: translateY(var(--lift, -3.5rem)); } }
+@keyframes leave-fade { to { opacity: 0; } }
+@keyframes leave-art { to { transform: translateY(3rem) scale(1.05); } }
 @keyframes reveal { from { opacity: 0; translate: 0 1.25rem; } }
 @keyframes draw { to { background-size: 100% 1px; } }
 @keyframes grow-x { from { transform: scaleX(0); } }

@@ -1102,6 +1102,16 @@ dispatched), in order:
   the film's rules match nothing. The browser half also fails a move whose
   nearest scroller is an `overflow: hidden` box that never scrolls: ten moves
   on seoaeogeo were dead that way with their longhands in order.
+- ✅ **The hero answers the scroll too, and animation never hides a word from a
+  crawler** (same script, 23 Dec 2026, owner's rule for every site). WHY: every
+  move started as a block came into view, and the hero is in view already, so
+  it stood still or played on a clock. It now lifts and fades as it is left
+  (`.leave-row`, `.leave-art`), from the first pixel. Two things a crawler would
+  have lost, found while building the check: a score drawn by a CSS counter with
+  its real number set to `display: none`, and the film, whose stage grew to a
+  crawler's 12,000px window and faded its beats out; both are gone. Proven red:
+  a headline fading in on load, a paragraph hidden only when motion is on, a
+  hero with its moves off, and the film without its height limit.
 - ✅ **The visitor moves the page** (same script). WHY: a homepage film that
   played by itself and held the page while it did was built on one site,
   disliked in use, and taken out a day later. The rule is the owner's, for

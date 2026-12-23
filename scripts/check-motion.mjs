@@ -22,6 +22,13 @@
  *  film       On a .film: each beat is the one showing in its stretch of the
  *             scroll, the film is at most 1.2 screens a beat, and no beat hides a
  *             link or a button (a keyboard would land on something invisible).
+ *  hero       A .hero is finished on arrival (every word at full strength, so the
+ *             first paint is the real one), the scroll moves it from the start,
+ *             and nothing in it runs on a clock.
+ *  crawl      Animation never costs a search engine or an AI crawler a word.
+ *             Every word of the page without scripts or motion is there with
+ *             motion too, and none is faded out in the very tall window a
+ *             rendering crawler uses.
  *  plain      With reduced motion every beat is there to read, one under another.
  *
  * Shared file: change it in the template, not in a site.
@@ -142,7 +149,35 @@ const SHOWING = (film) =>
     .filter(([, beat]) => +getComputedStyle(beat).opacity > 0.9 && +getComputedStyle(beat.querySelector('.film__text') ?? beat).opacity > 0.9)
     .map(([i]) => i);
 
+/**
+ * Runs in the page: text a reader cannot see because something faded or hid it.
+ * `within` limits it to one element, `onScreen` to what is in the window.
+ */
+const FADED = ({ within, onScreen }) => {
+  const out = [];
+  const root = document.querySelector(within);
+  const texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (texts.nextNode()) {
+    const text = texts.currentNode.nodeValue.trim();
+    const el = texts.currentNode.parentElement;
+    if (!text || !el.getClientRects().length || el.closest('[aria-hidden="true"], script, style')) continue;
+    const box = el.getBoundingClientRect();
+    if (onScreen && (box.bottom < 0 || box.top > innerHeight)) continue;
+    let seen = 1;
+    for (let e = el; e; e = e.parentElement) seen *= +getComputedStyle(e).opacity;
+    if (seen < 0.5) out.push(text.slice(0, 40));
+  }
+  return out;
+};
+/** Runs in the page: its words, whatever their size, place or capitals. */
+const WORDS = () => {
+  for (const note of document.querySelectorAll('noscript')) note.remove(); // for a reader without scripts only
+  return document.body.innerText.toLowerCase().split(/\s+/).filter(Boolean);
+};
+const some = (list) => list.slice(0, 3).map((t) => `"${t}"`).join(', ') + (list.length > 3 ? ` and ${list.length - 3} more` : '');
+
 let films = 0;
+const wordsWithMotion = new Map();
 for (const [width, height] of [[390, 844], [1440, 900]]) {
   const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'no-preference' });
   for (const file of htmlFiles.sort()) {
@@ -155,7 +190,28 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
 
     for (const s of await page.evaluate(UNLINKED)) bad('linked', where, `\`${s}\` should move with the scroll and does not`);
 
+    if (width === 390) wordsWithMotion.set(file, await page.evaluate(WORDS));
     const room = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+    if (await page.$('main .hero')) {
+      const faded = await page.evaluate(FADED, { within: 'main .hero', onScreen: true });
+      if (faded.length) bad('hero', where, `not finished on arrival: ${some(faded)}`);
+      const clocked = await page.evaluate(() =>
+        document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline && a.effect.target?.closest('main .hero')).map((a) => a.animationName ?? 'a transition'),
+      );
+      if (clocked.length) bad('hero', where, `${some([...new Set(clocked)])} runs on a clock; the scroll should drive it`);
+      if (room > 200) {
+        await jump(page, 60);
+        const moving = await page.evaluate(() =>
+          document.getAnimations().some((a) => {
+            const p = a.effect.target?.closest('main .hero') && !(a.timeline instanceof DocumentTimeline) && a.effect.getComputedTiming().progress;
+            return p > 0 && p < 1;
+          }),
+        );
+        if (!moving) bad('hero', where, 'nothing in it answers the first 60px of scroll: use .leave-row and .leave-art (motion.css)');
+        await jump(page, 0);
+      }
+    }
+
     if (room > 700) {
       const down = await wheel(page, 600);
       const up = await wheel(page, -300);
@@ -190,10 +246,22 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   await page.close();
 }
 
-const plain = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
-for (const file of htmlFiles.filter((f) => readFileSync(f, 'utf8').includes('film__beat'))) {
+const tall = await browser.newPage({ viewport: { width: 412, height: 12140 }, reducedMotion: 'no-preference' });
+for (const file of htmlFiles) {
+  const route = '/' + relative(DIST, file).split(sep).join('/');
+  await tall.goto(`http://127.0.0.1:${PORT}${route}`, { waitUntil: 'load' });
+  const faded = await tall.evaluate(FADED, { within: 'body', onScreen: false });
+  if (faded.length) bad('crawl', route, `faded out in a crawler's tall window: ${some(faded)}`);
+}
+await tall.close();
+
+const plain = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', javaScriptEnabled: false });
+for (const file of htmlFiles) {
   const route = '/' + relative(DIST, file).split(sep).join('/');
   await plain.goto(`http://127.0.0.1:${PORT}${route}`, { waitUntil: 'load' });
+  const withMotion = new Set(wordsWithMotion.get(file));
+  const lost = (await plain.evaluate(WORDS)).filter((w) => !withMotion.has(w));
+  if (lost.length) bad('crawl', route, `words that animation or a script takes away: ${some([...new Set(lost)])}`);
   const hidden = await plain.$$eval('.film__beat', (beats) =>
     beats.filter((b, i) => {
       const above = beats[i - 1]?.getBoundingClientRect();

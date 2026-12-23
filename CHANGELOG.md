@@ -25,6 +25,11 @@ does. Decisions with reasons are `CHECKLIST.md`.
   any `animation:` beside an `animation-timeline` into longhands, and
   `overflow: hidden` around a moving element into `overflow: clip`. After that,
   `template:pull` is the whole job.
+- **The hero moves with the scroll, and animation never hides text from search
+  engines or AI crawlers** (23 Dec 2026). A site that already adopted the
+  template: put `.leave-row` on the hero's text wrapper and `.leave-art` on its
+  picture, never on a form, and take out anything in the hero that plays on
+  load. `check:motion` names what is left.
 - **Fixes brought back from the sites** (23 Dec 2026). The worker answers 502,
   uncached, when an upstream fails, and a check holds every fetch to it.
   Search Console clicks come from the property total; edge numbers count the
