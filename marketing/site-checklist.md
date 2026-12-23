@@ -99,6 +99,7 @@ A test runs in `npm run verify`, in the page audit or against the live site. Cla
 | What | What checks it |
 |---|---|
 | Products are named one way | Claude reads: Is each product or plan called the same thing here as on the home page? |
+| No word runs into the link beside it | Test: `site-rules.mjs` |
 | The brand name is spelled one way | Test: `site-rules.mjs` |
 | One tagline everywhere | Test: `brand.json` |
 | Company facts approved by the owner | You: A-L13, A-Q03 |

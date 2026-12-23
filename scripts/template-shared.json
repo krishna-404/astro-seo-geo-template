@@ -13,6 +13,7 @@
     "scripts/lib/site-rules.test.mjs",
     "scripts/site-checklist.json",
     "scripts/site-checklist.mjs",
+    "scripts/sitemap-page.mjs",
     "scripts/template-sync.mjs",
     "scripts/template-shared.json"
   ]

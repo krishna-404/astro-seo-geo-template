@@ -9,7 +9,9 @@
  * here reaches every site at its next `npm run template:pull`.
  *
  * A site a rule does not fit says so, with the reason, in
- * marketing/site-check.json → `na`: `{ "<rule id>": "why" }`.
+ * marketing/site-check.json → `na`: `{ "<rule id>": "why" }`. A rule that fits
+ * all but a few pages keeps running, with those pages under `except`:
+ * `{ "<rule id>": { "<how the message starts>": "why" } }`.
  *
  * `run(site, bad)` calls `bad(message)` once per failure. `site` is what
  * `readSite()` returns.
@@ -61,6 +63,30 @@ function allNodes(html) {
 }
 
 const mainOf = (html) => html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? html;
+
+/**
+ * Runs every rule through the site's own `check(title, fn)`, leaving out what
+ * site-check.json excuses. An exception that excuses nothing fails, so the
+ * list cannot outlive the reason for it.
+ */
+export function runRules(site, check, { na = {}, except = {} } = {}) {
+  for (const rule of RULES) {
+    if (na[rule.id]) {
+      console.log(`→ ${rule.title}\n   n/a: ${na[rule.id]}`);
+      continue;
+    }
+    check(rule.title, (bad) => {
+      const starts = Object.keys(except[rule.id] ?? {});
+      const used = new Set();
+      rule.run(site, (message) => {
+        const hit = starts.find((s) => message.startsWith(s));
+        if (hit) used.add(hit);
+        else bad(message);
+      });
+      for (const s of starts) if (!used.has(s)) bad(`site-check.json excuses "${s}" from ${rule.id}, and nothing needs it`);
+    });
+  }
+}
 
 /** The site paths a piece of HTML links to, without query, hash or trailing slash. */
 export function linkedRoutes(html, origin) {
@@ -245,9 +271,13 @@ export const RULES = [
   {
     id: 'breadcrumbs',
     title: 'every indexable page below the top level carries a BreadcrumbList',
-    run({ indexable }, bad) {
+    run({ indexable, byRoute }, bad) {
+      const langAt = (route) => byRoute.get(route)?.html.match(/<html\b[^>]*\slang="([^"]+)"/)?.[1];
       for (const p of indexable) {
-        if (p.route.split('/').length < 3) continue;
+        const parts = p.route.split('/').slice(1);
+        // /hi/about is top level when /hi is the home page in another language.
+        const inLang = langAt(`/${parts[0]}`) && langAt(`/${parts[0]}`) !== langAt('/');
+        if (parts.length - (inLang ? 1 : 0) < 2) continue;
         if (!allNodes(p.html).some((n) => typesOf(n).includes('BreadcrumbList'))) bad(`${p.route} has no BreadcrumbList`);
       }
     },
@@ -307,8 +337,10 @@ export const RULES = [
     run({ byRoute, indexable, origin }, bad) {
       const page = SITEMAP_PAGES.map((r) => byRoute.get(r)).find(Boolean);
       if (!page) return bad(`no sitemap page (looked for ${SITEMAP_PAGES.join(', ')})`);
-      const links = linkedRoutes(mainOf(page.html), origin);
-      for (const p of indexable) if (p !== page && !links.has(p.route)) bad(`${page.route} does not list ${p.route}`);
+      // A site in several languages has one in each: /hi/sitemap.
+      const own = [...byRoute.values()].filter((p) => SITEMAP_PAGES.some((r) => p.route.endsWith(r)));
+      const links = new Set(own.flatMap((p) => [...linkedRoutes(mainOf(p.html), origin)]));
+      for (const p of indexable) if (!own.includes(p) && !links.has(p.route)) bad(`${page.route} does not list ${p.route}`);
     },
   },
   {
@@ -367,11 +399,25 @@ export const RULES = [
       for (const p of pages) {
         for (const [tag] of p.html.matchAll(/<img\s[^>]*>/g)) {
           const src = attr(tag, 'src') ?? '';
+          // An empty picture a script fills in later has no size to declare.
+          if (src.startsWith('data:')) continue;
           if (!attr(tag, 'width') || !attr(tag, 'height')) bad(`${p.route} ${src.slice(0, 80)} has no width and height`);
           if (!/^\/(?!\/)/.test(src) || heavy.has(src)) continue;
           const file = join(dist, decodeURIComponent(src.replace(/[?#].*$/, '')));
           const kb = existsSync(file) ? Math.round(statSync(file).size / 1024) : 0;
           if (kb > MAX_IMAGE_KB) { heavy.add(src); bad(`${src} is ${kb} KB`); }
+        }
+      }
+    },
+  },
+  {
+    id: 'joined-words',
+    // Astro 7's default compression drops the line break before a link.
+    title: 'no word runs into the link beside it',
+    run({ pages }, bad) {
+      for (const p of pages) {
+        for (const [hit] of mainOf(p.html).matchAll(/[a-z,;:]{2}<a\s[^>]*>[A-Za-z][^<]*|[^<>]+<\/a>[a-z]{3,}/g)) {
+          bad(`${p.route} runs "${strip(hit.replace(/<a\s[^>]*>|<\/a>/, '|'))}" together (compressHTML: true in astro.config.mjs keeps the space)`);
         }
       }
     },

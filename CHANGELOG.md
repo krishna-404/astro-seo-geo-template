@@ -21,7 +21,8 @@ does. Decisions with reasons are `CHECKLIST.md`.
   adopted the template: `npm run template:pull`, add the `checklist` script,
   copy the site-rules lines at the end of `check-invariants.mjs`, step 3b of
   the ship skill, the new `smoke-live.mjs` and `page-audit.mjs`, the A-C
-  actions, `terms` and `sitemap` with their data and `LEGAL_NAV`, and
+  actions, `terms` and `sitemap` with their data, the
+  `sitemap:page` script after `astro build`, the `predeploy` script, `LEGAL_NAV`, and
   `facts.json → company.local`; then fix what the rules find, or write the
   reason in `marketing/site-check.json → na`.
 - **Scrolling and animation: one file for every site, and it works in the

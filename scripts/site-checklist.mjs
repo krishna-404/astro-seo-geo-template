@@ -49,7 +49,7 @@ export function problems(list, { source, actionIds, na = {} }) {
     ids.add(item.id);
     const kinds = ['test', 'judge', 'action'].filter((k) => item[k]);
     if (kinds.length !== 1) bad.push(`${item.id} needs exactly one of test, judge, action`);
-    for (const r of item.rows.split(' ')) seen.set(r, item.id);
+    for (const r of item.rows?.split(' ') ?? []) seen.set(r, item.id);
     if (na[item.id]) continue;
     for (const ref of item.test ?? []) {
       const [file, text] = ref.split(' § ');

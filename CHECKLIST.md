@@ -1161,7 +1161,7 @@ dispatched), in order:
   renamed fails. A page is read again only when its words change, and `/ship`
   stops on a page nobody has read. Red on a renamed test, a lost row and an
   unknown action.
-- ✅ **Nineteen rules every site shares** (`scripts/lib/site-rules.mjs`, run by
+- ✅ **Twenty rules every site shares** (`scripts/lib/site-rules.mjs`, run by
   `check-invariants`, 23 Dec 2026): trust pages in the footer, two ways to get
   in touch, private pages noindex, no archives, no
   placeholder, every page linked, no near
@@ -1173,7 +1173,18 @@ dispatched), in order:
   "Founder name" under a photo. One module, shared,
   so a new rule reaches every site at its next `template:pull`. Each is shown
   red on a broken fixture in `site-rules.test.mjs`. A rule that does not fit a
-  site goes in `marketing/site-check.json → na`, with the reason.
+  site goes in `marketing/site-check.json → na`, with the reason; one that fails
+  for a few pages only names them under `except`, and an exception nothing needs
+  any more fails.
+- ✅ **/sitemap is written after the build** from the built pages
+  (`scripts/sitemap-page.mjs`), so a page from a collection, a CMS or a second
+  language is listed the day it ships. WHY: the first version read the
+  navigation and the collections, and half the sites have pages in neither.
+- ✅ **`npm run deploy` runs the page rules and the reading gate first**
+  (`predeploy`) and stops when one fails, 23 Dec 2026. WHY: the only guard was
+  the pre-push run, which `--no-verify` skips, and a live site published a
+  founder bio reading "TODO". A www address that does not redirect is a
+  Cloudflare setting, not a file, so only `smoke-live` after the deploy sees it.
 - ✅ **The live smoke reads speed, caching and every sitemap page**
   (`smoke-live`, 23 Dec 2026): compression, edge caching, a week or more on
   assets, a first byte within 800 ms, 200 for each address in the sitemap,

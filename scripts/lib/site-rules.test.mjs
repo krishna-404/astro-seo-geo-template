@@ -7,8 +7,9 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { RULES, readSite, imageSize } from './site-rules.mjs';
+import { RULES, readSite, runRules, imageSize } from './site-rules.mjs';
 import { fleschEase } from './readability.mjs';
+import { sitemapHtml } from '../sitemap-page.mjs';
 import { kindOf, pagesToJudge, problems, verdictOf, wordsHash } from '../site-checklist.mjs';
 
 const ORIGIN = 'https://acme.test';
@@ -84,6 +85,7 @@ const BREAKS = {
   'clean-urls': { 'About_Us.html': page('/About_Us') },
   'https-only': { 'about.html': page('/about', { main: '<img src="http://cdn.test/a.png" width="1" height="1">' }) },
   'image-weight': { 'about.html': page('/about', { main: '<img src="/big.png" width="1" height="1">' }), 'big.png': Buffer.alloc(400 * 1024) },
+  'joined-words': { 'about.html': page('/about', { main: '<p>Read our<a href="/terms">terms</a>.</p>' }) },
   'brand-name': { 'about.html': page('/about', { main: '<p>AcMe makes things.</p>' }) },
   'entity-visible': { 'index.html': page('/').replace('"email":"hi@acme.test"', '"email":"other@acme.test"') },
 };
@@ -112,6 +114,39 @@ test('imageSize reads a PNG and refuses what it does not know', () => {
 test('reading ease puts plain words above long ones', () => {
   assert.ok(fleschEase('We fix the site. You see the change the same day.') > 80);
   assert.ok(fleschEase('Organizational transformation necessitates comprehensive interdepartmental communication.') < 20);
+});
+
+test('the sitemap page lists what search may list, and marks another language', () => {
+  const at = (route, h1, extra = '', lang = 'en') => ({ route, html: `<html lang="${lang}"><title>${h1} | Acme</title><meta property="og:site_name" content="Acme">${extra}` });
+  const html = sitemapHtml([
+    at('/', 'Welcome'),
+    at('/about', 'About &amp; us'),
+    at('/thanks', 'Thanks', '<meta name="robots" content="noindex">'),
+    at('/vs/a', 'Us or A'),
+    at('/hi/about', 'हमारे बारे में', '', 'hi'),
+  ], { names: { vs: 'Comparisons' } });
+  assert.match(html, /<li><a href="\/">Home<\/a><\/li><li><a href="\/about">About &amp; us<\/a>/);
+  assert.match(html, /<h2>Comparisons<\/h2>/);
+  assert.match(html, /<a href="\/hi\/about" lang="hi">/);
+  assert.doesNotMatch(html, /thanks/);
+});
+
+test('each language has its own sitemap page, and skipped routes stay out', () => {
+  const at = (route, lang = 'en') => ({ route, html: `<html lang="${lang}"><h1>${route}</h1>` });
+  const pages = [at('/'), at('/pricing'), at('/sitemap'), at('/about'), at('/hi', 'hi'), at('/hi/about', 'hi'), at('/hi/sitemap', 'hi')];
+  const links = (opts) => [...sitemapHtml(pages, opts).matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(links({ skip: ['/pricing'] }), ['/', '/about']);
+  assert.deepEqual(links({ prefix: '/hi' }), ['/hi', '/hi/about']);
+});
+
+test('an exception silences only what it names, and goes stale loudly', () => {
+  const said = [];
+  const check = (_, fn) => fn((m) => said.push(m));
+  const image = { route: '/', html: '<main><img src="/a.png"></main>' };
+  const site = { pages: [image], indexable: [], byRoute: new Map(), dist: 'none', home: image, brand: 'Acme' };
+  const only = Object.fromEntries(RULES.filter((r) => r.id !== 'image-weight').map((r) => [r.id, 'not in this test']));
+  runRules(site, check, { na: only, except: { 'image-weight': { '/ /a.png': 'drawn by a script', '/gone': 'page removed' } } });
+  assert.deepEqual(said, ['site-check.json excuses "/gone" from image-weight, and nothing needs it']);
 });
 
 /* ------------------------------------------------------------- the list */
