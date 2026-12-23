@@ -36,8 +36,8 @@
  * What there is:
  *   .leave        THE HERO: finished on arrival, lifts and fades as it is left
  *   .leave-row    the same for each child, at its own speed
- *   .leave-art    the hero's picture: settles as the page opens, then drifts
- *                 from the first pixel of scroll
+ *   .leave-art    the hero's picture, drifting from the first pixel of scroll;
+ *                 inside `data-hold` it also settles as the page opens
  *   .reveal       a block fades up as it comes into view
  *   .reveal-row   the same for each child, one after another
  *   .rail--draw   each row's line draws across as it is read
@@ -95,11 +95,18 @@
     .leave-row > :nth-child(n + 2) { --lift: -2rem; }
     .leave-row > :nth-child(n + 3) { --lift: -0.75rem; }
     .leave-art {
-      /* Two properties, `scale` and `transform`, so neither undoes the other. */
+      animation-name: leave-art;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 100svh;
+    }
+    /* Where the page waits for the hero, its picture also settles on arrival.
+       `scale` and `transform` are two properties, so neither undoes the other. */
+    [data-hold] .leave-art {
       animation-name: settle-art, leave-art;
       animation-duration: 1.2s, auto;
       animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1), linear;
-      animation-fill-mode: both;
       animation-timeline: auto, scroll(root block);
       animation-range: normal, 0px 100svh;
     }

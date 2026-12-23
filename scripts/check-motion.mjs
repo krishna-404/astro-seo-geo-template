@@ -185,7 +185,7 @@ const WORDS = () => {
 };
 const some = (list) => list.slice(0, 3).map((t) => `"${t}"`).join(', ') + (list.length > 3 ? ` and ${list.length - 3} more` : '');
 
-const HERO = 'main :is(.hero, [data-hero])';
+const HERO = 'main :is(.hero, [data-hero], [data-hold])';
 let films = 0;
 const wordsWithMotion = new Map();
 for (const [width, height] of [[390, 844], [1440, 900]]) {
