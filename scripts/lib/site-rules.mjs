@@ -373,12 +373,14 @@ export const RULES = [
       const word = /^\p{Lu}\p{Ll}+$/u.test(brand) ? brand.toLowerCase() : null;
       const seen = new Set();
       for (const p of pages) {
-        // Code keeps its own spelling and a logo is a drawing, so neither counts.
+        // Code keeps its own spelling and a logo is a drawing, so neither counts:
+        // the link home, or anything marked data-logo.
         // Inline tags go first: a name set in two colours is still one word.
         const text = strip(
           p.html
             .replace(/<(code|pre)\b[\s\S]*?<\/\1>/g, ' ')
             .replace(/<a\s[^>]*href="\/"[\s\S]*?<\/a>/g, ' ')
+            .replace(/<span\s[^>]*data-logo[\s\S]*?<\/span>/g, ' ')
             .replace(/<\/?(span|b|i|em|strong)\b[^>]*>/g, '')
         );
         for (const [found] of text.matchAll(re)) {
