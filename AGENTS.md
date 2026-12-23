@@ -122,17 +122,19 @@ being checked is not a reason to ignore it here; the prose carries the WHY.
     properties (`transform`, `opacity`, `clip-path`, colour) — never
     `transition: all`, which `check-source-rules` fails; hover effects are
     gated to `(hover: hover) and (pointer: fine)`.
-    **The visitor moves the page; nothing else does.** No script scrolls it,
-    no listener answers the wheel or a swipe, nothing snaps it or plays while
-    holding it, and up works as freely as down. Scroll position may drive an
-    animation, never the reverse. All shared scroll motion lives in
+    **Only the visitor moves the page, and the page waits for its
+    animations.** No script scrolls it onward and nothing snaps it. On the
+    homepage the hero (`data-hold`) and each beat of a `Film` hold a forward
+    scroll until they have finished, the first time only
+    (`src/components/HoldScroll.astro`, and nowhere else). Back, links, Tab,
+    End, the scrollbar and reduced motion are never held. All shared motion lives in
     `src/styles/motion.css`, which every site takes unchanged from the template
     (`npm run template:check`, `template:pull`); a site's own moves go in its
     own CSS. A rule with an `animation-timeline` uses longhands, never the
     `animation:` shorthand: the build breaks the pair. It never sits inside
-    `overflow: hidden` (use `clip`): nothing in there runs. The hero follows
-    the same rule: finished on arrival, then `.leave-row` and `.leave-art`
-    answer the scroll. **Motion never costs a crawler a word**: every word is in
+    `overflow: hidden` (use `clip`): nothing in there runs. The hero's words are
+    there on arrival, its picture may play for a second or two while held, then
+    `.leave-row` and `.leave-art` answer the scroll. **Motion never costs a crawler a word**: every word is in
     the HTML, none is drawn or removed by CSS, and nothing on screen at arrival
     starts hidden. `npm run check:motion` measures all of it. An exception the
     owner approved is written in the file
@@ -145,7 +147,8 @@ being checked is not a reason to ignore it here; the prose carries the WHY.
     absolutely-positioned element carries `aria-hidden="true"` AND
     `pointer-events: none` — the standard causes of swallowed clicks and
     screen readers announcing empty boxes.
-17. **`/search` is the only page allowed page-level JS**, and it is the
+17. **`/search` is the only page allowed page-level JS** (bar the homepage's
+    `HoldScroll.astro`, rule 14), and it is the
     pattern to copy if that ever changes: interaction-gated dynamic import
     (zero bytes until the visitor engages), additive (JS-off shows a
     working page with an honest notice), result styles limited to token

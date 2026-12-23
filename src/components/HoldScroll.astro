@@ -1,0 +1,199 @@
+---
+/**
+ * Holds the page still until the animation on screen has finished (owner,
+ * 23 Dec 2026, for every site: the page waits till the animation gets over).
+ * Put it once on the homepage, after the hero and any Film.
+ *
+ *   the hero    mark it `data-hold`. It is held until every finite animation
+ *               that plays in it on arrival has ended. None, no hold.
+ *   a Film      each beat plays by the clock when the scroll reaches it, and is
+ *               held until it ends plus a moment to take it in.
+ *
+ * What it may do, and no more:
+ * - It never moves the page forward. The visitor's own scroll does that.
+ * - It holds only a forward scroll by wheel, finger or key, and only the first
+ *   time each animation plays. Scrolling back is free, and so are links, Tab,
+ *   End, the scrollbar and find-in-page.
+ * - A hard flick takes a film one beat at a time, so none is skipped.
+ * - Without it (no script, reduced motion, an old browser) the page scrolls
+ *   freely and a film follows the scroll. Every word is in the HTML either way.
+ *
+ * How long a hold lasts is read from the CSS animations, never typed here. Once
+ * everything has played, its wheel and touch listeners are gone.
+ *
+ * motion-exception: holding the scroll is the owner's decision, 23 Dec 2026.
+ * Shared file: change it in the template, not in a site.
+ */
+---
+
+<script is:inline data-hold-scroll>
+  (function () {
+    try {
+      var REST = 1200; // after a beat's last move, the moment to take it in
+      var MOST = 15000; // no hold outlasts this, whatever the CSS says
+      var root = document.documentElement;
+      var calm = matchMedia('(prefers-reduced-motion: reduce)');
+      var fits = matchMedia('(min-height: 34rem) and (max-height: 150rem)');
+      var hero = document.querySelector('[data-hold]');
+      var films = [];
+      var heroReady = 0;
+      var byHand = false;
+      var listening = false;
+      var timer;
+
+      var now = function () { return performance.now(); };
+      /** When the finite animations inside `el` that run on the clock end. */
+      var endOf = function (el) {
+        var end = 0;
+        el.getAnimations({ subtree: true }).forEach(function (a) {
+          if (a.timeline !== document.timeline || a.playState !== 'running') return;
+          var left = Number(a.effect.getComputedTiming().endTime) - Number(a.currentTime || 0);
+          if (isFinite(left)) end = Math.max(end, left);
+        });
+        return Math.min(end, MOST);
+      };
+      var heroEnd = function () {
+        return Math.max(0, Math.floor(hero.getBoundingClientRect().bottom + scrollY - innerHeight));
+      };
+      var topOf = function (f) { return f.el.getBoundingClientRect().top + scrollY; };
+      var share = function (f) { return (f.el.offsetHeight - innerHeight) / f.beats.length; };
+      /** The last scroll position that still belongs to beat i. */
+      var beatEnd = function (f, i) {
+        return Math.floor(topOf(f) + share(f) * (i + 1)) - (i === f.beats.length - 1 ? 0 : 2);
+      };
+      /** The first beat starts when half the film is on screen. */
+      var beatAt = function (f, y) {
+        var past = y - topOf(f);
+        if (past < -innerHeight / 2) return -1;
+        return Math.min(f.beats.length - 1, Math.max(0, Math.floor(past / share(f))));
+      };
+      /** The furthest the page may go right now. */
+      var limit = function () {
+        if (now() < heroReady) return heroEnd();
+        for (var i = 0; i < films.length; i += 1) {
+          if (now() < films[i].ready) return beatEnd(films[i], films[i].beat);
+        }
+        return Infinity;
+      };
+      /** `data-holding` on <html> while the page is held; the Scroll cue hides. */
+      var tell = function () {
+        clearTimeout(timer);
+        var until = heroReady;
+        films.forEach(function (f) { until = Math.max(until, f.ready); });
+        var left = until - now();
+        root.toggleAttribute('data-holding', left > 0);
+        if (left > 0) timer = setTimeout(tell, left + 20);
+        else if (films.every(function (f) { return f.seen === f.beats.length - 1; })) listen(false);
+      };
+      var to = function (y) { window.scrollTo({ top: y, behavior: 'instant' }); };
+      var letGo = function () {
+        heroReady = 0;
+        films.forEach(function (f) { f.ready = 0; });
+        tell();
+      };
+
+      var show = function (f, i, hold) {
+        f.beat = i;
+        f.beats.forEach(function (b, n) { b.classList.toggle('is-in', n <= i); });
+        if (i <= f.seen) return;
+        f.seen = i;
+        f.ready = hold ? now() + endOf(f.beats[i]) + REST : 0;
+        tell();
+      };
+      var follow = function () {
+        if (calm.matches) return;
+        var y = scrollY;
+        var max = limit();
+        if (y > max) {
+          if (byHand) {
+            to(max);
+            y = max;
+          } else {
+            letGo(); // a link, Tab, End or the scrollbar: let it through
+          }
+        }
+        films.forEach(function (f) {
+          var want = beatAt(f, y);
+          if (want === f.beat) return;
+          if (byHand && want > f.beat && f.beat + 1 > f.seen) {
+            want = f.beat + 1;
+            show(f, want, true);
+            if (y > beatEnd(f, want)) to(beatEnd(f, want));
+          } else {
+            show(f, want, y <= beatEnd(f, want) && y >= topOf(f) - innerHeight / 2);
+          }
+        });
+      };
+
+      /** Stop a forward scroll at the edge, so nothing jumps there. */
+      var stop = function (e, step) {
+        byHand = true;
+        var max = limit();
+        if (calm.matches || step <= 0 || scrollY > max + 1 || scrollY + step <= max) return;
+        if (e.cancelable) e.preventDefault();
+        if (scrollY < max) to(max);
+      };
+      var fingerY = 0;
+      var onWheel = function (e) {
+        if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        stop(e, e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1));
+      };
+      var onTouch = function (e) { fingerY = e.touches[0].clientY; };
+      var onSwipe = function (e) {
+        if (e.touches.length > 1) return;
+        var step = fingerY - e.touches[0].clientY;
+        fingerY = e.touches[0].clientY;
+        stop(e, step);
+      };
+      var onKey = function (e) {
+        if (e.key !== 'ArrowDown' && e.key !== 'PageDown' && (e.key !== ' ' || e.shiftKey)) {
+          byHand = false;
+          return;
+        }
+        // Space on a button, arrows in a field: theirs, not a scroll.
+        if (e.target instanceof Element && e.target.closest('a, button, input, select, textarea, summary')) return;
+        stop(e, e.key === 'ArrowDown' ? 40 : innerHeight * 0.9);
+      };
+      var onPress = function () { byHand = false; };
+      var listen = function (on) {
+        if (on === listening) return;
+        listening = on;
+        var set = on ? addEventListener : removeEventListener;
+        set('wheel', onWheel, { passive: false });
+        set('touchstart', onTouch, { passive: true });
+        set('touchmove', onSwipe, { passive: false });
+        set('keydown', onKey);
+        set('mousedown', onPress);
+        set('click', onPress);
+        if (!on) byHand = false;
+      };
+
+      var setUp = function () {
+        document.querySelectorAll('.film').forEach(function (el) {
+          el.removeAttribute('data-live');
+          el.querySelectorAll('.film__beat').forEach(function (b) { b.classList.remove('is-in'); });
+        });
+        films = [];
+        heroReady = 0;
+        if (!calm.matches) {
+          if (hero && scrollY <= heroEnd()) heroReady = now() + endOf(hero);
+          if (fits.matches && CSS.supports('animation-timeline: view()')) {
+            document.querySelectorAll('.film').forEach(function (el) {
+              el.setAttribute('data-live', '');
+              films.push({ el: el, beats: [].slice.call(el.querySelectorAll('.film__beat')), beat: -1, seen: -1, ready: 0 });
+            });
+          }
+          listen(true);
+        } else {
+          listen(false);
+        }
+        follow();
+        tell();
+      };
+      addEventListener('scroll', follow, { passive: true });
+      calm.addEventListener('change', setUp);
+      fits.addEventListener('change', setUp);
+      setUp();
+    } catch (e) { /* the page scrolls freely */ }
+  })();
+</script>

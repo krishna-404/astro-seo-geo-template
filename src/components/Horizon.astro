@@ -8,9 +8,9 @@
  * An approved photograph replaces it without touching markup — see
  * Scene.astro, which decides between the two.
  *
- * Motion is CSS only (AGENTS rule 14) and the scroll drives all of it: the
- * picture is finished on arrival, and from the first pixel of scroll the sun
- * goes down behind ridges that drift at different speeds.
+ * Motion is CSS only (AGENTS rule 14): the sun comes up as the page opens and
+ * the page waits for it (HoldScroll.astro), then the scroll takes it down
+ * behind ridges that drift at different speeds.
  *
  * The ridges are generated from a fixed seed at build time, so every build
  * emits the same bytes. Purely decorative: aria-hidden, no pointer events
@@ -126,7 +126,16 @@ const ridges = [
         animation-timeline: scroll(root);
         animation-range: 0px 100svh;
       }
-      .horizon--dawn .horizon__sun { --to: 9rem; }
+      /* `translate` for the rise, `transform` for the drift: both can apply. */
+      .horizon--dawn .horizon__sun {
+        --to: 9rem;
+        animation-name: sunrise, drift;
+        animation-duration: 1.6s, auto;
+        animation-timing-function: var(--ease-out), linear;
+        animation-timeline: auto, scroll(root);
+        animation-range: normal, 0px 100svh;
+      }
+      @keyframes sunrise { from { translate: 0 9rem; } }
       .horizon--dawn .horizon__ridge--1 { --to: 5rem; }
       .horizon--dawn .horizon__ridge--2 { --to: 3.5rem; }
       .horizon--dawn .horizon__ridge--3 { --to: 2rem; }

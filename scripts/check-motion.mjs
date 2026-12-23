@@ -1,30 +1,37 @@
 #!/usr/bin/env node
 /**
- * The visitor moves the page, and the scroll-linked animations really run.
+ * Only the visitor moves the page, it waits for its animations, and the scroll-linked animations really run.
  *
  *   npm run check:motion -- --source   # src/ only, no build, no browser (pre-commit)
  *   npm run build && npm run check:motion
  *
  * WHY. Two defects shipped on every site built from the template and nobody saw
  * either. The CSS minifier broke every scroll-linked animation, which works in
- * `astro dev` and does nothing in the build; and one homepage film played by
- * itself and held the page while it did, which its visitors hated. So:
+ * `astro dev` and does nothing in the build; and one homepage film scrolled the
+ * page by itself, so nobody could stop to read. So:
  *
  *  source     Nothing scrolls the page, answers the wheel or snaps it, and no
  *             `animation:` shorthand sits beside a timeline (scripts/lib/motion.mjs).
  *             A deliberate exception is written in the file as
- *             `motion-exception: <why, and who approved it>`.
+ *             `motion-exception: <why, and who approved it>`. If it holds the
+ *             page or plays on a clock, the element also carries
+ *             `data-motion-exception="<why, and who approved it>"`, and that page
+ *             is let off `free` and the clock half of `hero`. Nothing lets a
+ *             page off `crawl`.
  *  built      No timeline folded into a shorthand in dist/.
  *  still      A page left alone stays where it is.
  *  free       The wheel moves the page by what it asked for, up as well as down.
+ *  hold       With HoldScroll.astro: a hard forward scroll stays on the hero, and
+ *             on a film's beat, until the animation ends; then it lets go, within
+ *             15 seconds. Back is free throughout, and reduced motion holds nothing.
  *  linked     Every element a scroll-linked rule matches has that animation, and
  *             it follows the page, not an `overflow: hidden` box around it.
  *  film       On a .film: each beat is the one showing in its stretch of the
  *             scroll, the film is at most 1.2 screens a beat, and no beat hides a
  *             link or a button (a keyboard would land on something invisible).
- *  hero       A .hero is finished on arrival (every word at full strength, so the
+ *  hero       A .hero (or [data-hero]) is finished on arrival (every word at full strength, so the
  *             first paint is the real one), the scroll moves it from the start,
- *             and nothing in it runs on a clock.
+ *             and what plays on a clock is waited for (`data-hold`) and ends.
  *  crawl      Animation never costs a search engine or an AI crawler a word.
  *             Every word of the page without scripts or motion is there with
  *             motion too, and none is faded out in the very tall window a
@@ -121,6 +128,8 @@ const UNLINKED = () => {
           for (const el of document.querySelectorAll(selector.replace(/::(before|after)\s*$/, '') || '*')) {
             const cs = getComputedStyle(el, pseudo);
             if (cs.display === 'none' || el.closest('[hidden]') || !el.getClientRects().length) continue;
+            // A film with HoldScroll.astro plays its beats by the clock.
+            if (cs.animationTimeline === 'auto' && el.closest('.film[data-live]')) continue;
             // A rule that names no animation for this element is a decision.
             if (cs.animationName === 'none' && cs.animationTimeline !== 'auto') continue;
             const mine = running.filter((a) => a.effect.target === el && (a.effect.pseudoElement ?? null) === pseudo);
@@ -176,6 +185,7 @@ const WORDS = () => {
 };
 const some = (list) => list.slice(0, 3).map((t) => `"${t}"`).join(', ') + (list.length > 3 ? ` and ${list.length - 3} more` : '');
 
+const HERO = 'main :is(.hero, [data-hero])';
 let films = 0;
 const wordsWithMotion = new Map();
 for (const [width, height] of [[390, 844], [1440, 900]]) {
@@ -192,27 +202,69 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
 
     if (width === 390) wordsWithMotion.set(file, await page.evaluate(WORDS));
     const room = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
-    if (await page.$('main .hero')) {
-      const faded = await page.evaluate(FADED, { within: 'main .hero', onScreen: true });
+    // An empty reason excuses nothing.
+    const excused = await page.$eval('[data-motion-exception]', (e) => e.dataset.motionException.trim().length > 10).catch(() => false);
+    const holds = (await page.$('script[data-hold-scroll]')) !== null;
+    if (holds) {
+      const held = () => page.evaluate(() => document.documentElement.hasAttribute('data-holding'));
+      const letGo = () => page.waitForFunction(() => !document.documentElement.hasAttribute('data-holding'), null, { timeout: 15000 }).then(() => true, () => false);
+      const push = async (what, end) => {
+        for (let i = 0; i < 3 && (await held()); i += 1) await page.mouse.wheel(0, height * 2);
+        await page.waitForTimeout(120);
+        const at = await y(page);
+        if ((await held()) && at > end + 2) bad('hold', where, `${what} let a hard scroll through to ${at}px (its end is ${end}px)`);
+        if ((await held()) && at > 100) {
+          await page.mouse.wheel(0, -100);
+          await page.waitForTimeout(120);
+          if ((await y(page)) > at - 50) bad('hold', where, `${what} does not let the visitor scroll back`);
+        }
+        if (!(await letGo())) bad('hold', where, `${what} never lets go`);
+      };
+      const end = await page.evaluate(() => {
+        const box = document.querySelector('[data-hold]')?.getBoundingClientRect();
+        return box ? Math.max(0, Math.floor(box.bottom + scrollY - innerHeight)) : 0;
+      });
+      await push('the hero', end);
+      const beatEnd = await page.evaluate(() => {
+        const film = document.querySelector('.film[data-live]');
+        if (!film) return null;
+        const top = Math.round(film.getBoundingClientRect().top + scrollY);
+        window.scrollTo({ top, behavior: 'instant' });
+        return top + Math.floor((film.offsetHeight - innerHeight) / film.querySelectorAll('.film__beat').length);
+      });
+      if (beatEnd !== null) {
+        await page.waitForTimeout(80);
+        if (!(await held())) bad('hold', where, 'the first beat of the film is not held');
+        await push('the first beat', beatEnd);
+      }
+      await page.goto(`http://127.0.0.1:${PORT}${route}`, { waitUntil: 'load' });
+      await letGo();
+    }
+    if (await page.$(HERO)) {
+      const faded = await page.evaluate(FADED, { within: HERO, onScreen: true });
       if (faded.length) bad('hero', where, `not finished on arrival: ${some(faded)}`);
-      const clocked = await page.evaluate(() =>
-        document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline && a.effect.target?.closest('main .hero')).map((a) => a.animationName ?? 'a transition'),
+      const clocked = await page.evaluate((hero) =>
+        document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline && a.effect.target?.closest(hero))
+          .filter((a) => !a.effect.target.closest('[data-hold]') || a.effect.getComputedTiming().endTime === Infinity)
+          .map((a) => a.animationName ?? 'a transition'),
+        HERO,
       );
-      if (clocked.length) bad('hero', where, `${some([...new Set(clocked)])} runs on a clock; the scroll should drive it`);
+      if (clocked.length && !excused) bad('hero', where, `${some([...new Set(clocked)])} runs on a clock that nothing waits for: give the hero data-hold and let it end, or let the scroll drive it`);
       if (room > 200) {
         await jump(page, 60);
-        const moving = await page.evaluate(() =>
+        const moving = await page.evaluate((hero) =>
           document.getAnimations().some((a) => {
-            const p = a.effect.target?.closest('main .hero') && !(a.timeline instanceof DocumentTimeline) && a.effect.getComputedTiming().progress;
+            const p = a.effect.target?.closest(hero) && !(a.timeline instanceof DocumentTimeline) && a.effect.getComputedTiming().progress;
             return p > 0 && p < 1;
           }),
+          HERO,
         );
-        if (!moving) bad('hero', where, 'nothing in it answers the first 60px of scroll: use .leave-row and .leave-art (motion.css)');
+        if (!moving && !excused) bad('hero', where, 'nothing in it answers the first 60px of scroll: use .leave-row and .leave-art (motion.css)');
         await jump(page, 0);
       }
     }
 
-    if (room > 700) {
+    if (room > 700 && !excused) {
       const down = await wheel(page, 600);
       const up = await wheel(page, -300);
       if (Math.abs(down - 600) > 5) bad('free', where, `the wheel asked for 600px and got ${down}`);
@@ -234,8 +286,11 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
       const travel = box.height - height;
       // Down, then up: the same beat has to show at the same place.
       const order = [...Array(beats).keys()];
+      await page.keyboard.press('Shift'); // the jumps below are not a wheel's
       for (const i of [...order, ...order.toReversed()]) {
         await jump(page, box.top + (travel * (i + 0.6)) / beats);
+        // A held film plays its beats by the clock: look at the finished beat.
+        await film.evaluate((f) => f.getAnimations({ subtree: true }).forEach((a) => a.timeline === document.timeline && a.effect.getComputedTiming().endTime < Infinity && a.finish()));
         const showing = await film.evaluate(SHOWING);
         if (showing.at(-1) !== i) bad('film', where, `beat ${i + 1} of ${beats} is not the one showing in its stretch (showing: ${showing.map((n) => n + 1).join(', ') || 'none'})`);
       }
@@ -255,10 +310,15 @@ for (const file of htmlFiles) {
 }
 await tall.close();
 
+const calm = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
 const plain = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', javaScriptEnabled: false });
 for (const file of htmlFiles) {
   const route = '/' + relative(DIST, file).split(sep).join('/');
   await plain.goto(`http://127.0.0.1:${PORT}${route}`, { waitUntil: 'load' });
+  if (readFileSync(file, 'utf8').includes('data-hold-scroll')) {
+    await calm.goto(`http://127.0.0.1:${PORT}${route}`, { waitUntil: 'load' });
+    if (await calm.evaluate(() => document.documentElement.hasAttribute('data-holding'))) bad('hold', route, 'the page is held with reduced motion on');
+  }
   const withMotion = new Set(wordsWithMotion.get(file));
   const lost = (await plain.evaluate(WORDS)).filter((w) => !withMotion.has(w));
   if (lost.length) bad('crawl', route, `words that animation or a script takes away: ${some([...new Set(lost)])}`);

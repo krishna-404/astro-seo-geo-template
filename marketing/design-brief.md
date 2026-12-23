@@ -158,9 +158,10 @@ phone menu, TODO. Never moves: body copy, navigation, anything read. Ease:
 `--ease-out`; durations `--dur-hover` / `--dur-press`; nothing over 300 ms
 for UI.
 
-The same on every site, and not a choice here: the visitor moves the page.
-Nothing plays while holding it, nothing scrolls it, and scrolling up works as
-freely as down (AGENTS rule 14; `src/styles/motion.css`).
+The same on every site, and not a choice here: only the visitor moves the
+page, and on the homepage it waits for the hero and each film beat to finish.
+Scrolling back is always free (AGENTS rule 14; `src/styles/motion.css`,
+`src/components/HoldScroll.astro`).
 
 ## 7. Texture and surface
 

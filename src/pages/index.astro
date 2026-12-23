@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Faq from '../components/Faq.astro';
 import Film from '../components/Film.astro';
+import HoldScroll from '../components/HoldScroll.astro';
 import Horizon from '../components/Horizon.astro';
 import Kpis from '../components/Kpis.astro';
 import PageSketch from '../components/PageSketch.astro';
@@ -94,7 +95,7 @@ const schema = [
     One filled button and one quiet link, on purpose: two buttons ask the
     visitor to choose before they know anything. No eyebrow over the h1.
   -->
-  <section class="hero hero--horizon">
+  <section class="hero hero--horizon" data-hold>
     <div class="hero__stage">
       <div class="wrap leave-row">
         <h1>{SITE.tagline}</h1>
@@ -121,8 +122,8 @@ const schema = [
     </div>
   </section>
 
-  <!-- The five questions, told by scrolling: the visitor drives, and the page
-       being planned is drawn one decision at a time (src/styles/motion.css). -->
+  <!-- The five questions, told by scrolling: the page being planned is drawn
+       one decision at a time, and each is held until it is drawn. -->
   <Film id="job" heading="Every page has a job">
     {
       questions.map(({ q, a }, i) => (
@@ -138,6 +139,7 @@ const schema = [
       ))
     }
   </Film>
+  <HoldScroll />
 
   <section class="band band--cream">
     <div class="wrap">

@@ -10,6 +10,13 @@ does. Decisions with reasons are `CHECKLIST.md`.
 
 ## Unreleased
 
+- **The page waits for its animations** (23 Dec 2026). On the homepage the hero
+  and each beat of a `Film` hold a forward scroll until they have finished, the
+  first time only; back, links, keys that jump, the scrollbar and reduced motion
+  stay free. This replaces "nothing holds the page" in the entry below. A site
+  that already adopted the template: `npm run template:pull`, put `data-hold` on
+  the homepage hero, and `<HoldScroll />` after the hero and any film. A hero
+  picture with `.leave-art` now settles as the page opens.
 - **A checklist of what a finished site has, tested on every deploy**
   (23 Dec 2026). `npm run checklist` names the test, the question or the action
   behind each of 87 items (`marketing/site-checklist.md`). Nineteen new page
