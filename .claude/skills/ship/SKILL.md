@@ -50,7 +50,10 @@ no "check the dashboard", every failure reported with what it was.
    Success prints the workers.dev URL and a version id. The token is scoped
    Edit Workers + Cache Purge on this account only — never a Global API Key
    (ACTIONS A-K06).
-5. **Purge**: `CLOUDFLARE_API_TOKEN="$CLOUDFLARE_DEPLOY_TOKEN" CLOUDFLARE_ZONE_ID=<zone id> npm run purge`
+5. **Settle and purge**: `CLOUDFLARE_API_TOKEN="$CLOUDFLARE_DEPLOY_TOKEN" CLOUDFLARE_ZONE_ID=<zone id> npm run settle`
+   waits until the live edge serves every built file, purges what it cached
+   before that, and looks again. If it says files never arrived, stop and
+   report them
    (the zone id is in the Cloudflare dashboard's overview; record it in
    PLAYBOOK §6 the first time). If purge 401s, say so and note pages
    self-refresh in ≤5 min (`max-age=300`) — do not treat it as a deploy

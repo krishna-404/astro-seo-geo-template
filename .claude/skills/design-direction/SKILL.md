@@ -370,14 +370,16 @@ reference is named in the brief line, source `elements:<band>`:
    label or none, the h1 ≤ 2 lines on desktop, a lede ≤ 20 words, the
    CTAs) and its first CTA is inside a 375×667 fold — the sweep checks it.
 5. **Motion policy.** Subtle, and at the key places only: the hero arriving,
-   the one step the page is about, the close, the change from page to page
-   (`@view-transition`, already on). What moves and why: the scroll reveal (`.reveal`,
-   CSS `animation-timeline: view()`), card hover lift (gated to
+   the one step the page is about (when it is a sequence, a `Film.astro`: two
+   to eight beats the visitor scrolls through at their own pace), the close, the change from page to page
+   (`@view-transition`, already on). What moves and why: the scroll reveal (`.reveal`), card hover lift (gated to
    `(hover: hover) and (pointer: fine)`), disclosure transitions
    (`::details-content`), a `clip-path` wipe, a `scroll()` timeline that
    advances a figure or a numeral — all inside the motion query, all on
    `transform`, `opacity` or `clip-path`, never on width, height, margin or
-   position, never `transition: all` (the source rule fails it). One ease
+   position, never `transition: all` (the source rule fails it). Shared scroll motion is
+   `src/styles/motion.css`, used as it is and never edited in a site; a site's
+   own moves go beside its own styles, in longhands. One ease
    (`--ease-out`), UI transitions under 300 ms, entrances from
    `scale(.95)`+opacity, never from zero. State what does **not** move:
    body copy, navigation, anything a reader has to read. Every animation
@@ -496,7 +498,7 @@ reference is named in the brief line, source `elements:<band>`:
      photography of people smiling at laptops; abstract 3D blobs
      standing in for a product screen; a testimonial with a first name and
      an initial; a section labelled "01 / 06"; a scroll cue or animated
-     mouse; a marquee more than once; a version label in the hero; filler
+     mouse over a hero (the film's own quiet "Scroll" is the one exception); a marquee more than once; a version label in the hero; filler
      verbs ("elevate", "seamless", "unleash" — `check:voice` catches the
      words, the eye catches the layout that needs them). Each one found is
      fixed in the tokens or the composition, not hidden, and added to the

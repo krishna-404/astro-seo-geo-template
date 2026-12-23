@@ -5,11 +5,17 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import {
+import { fileURLToPath } from 'node:url';
+
+// The tests read the fixture content in scripts/lib/fixtures, never the live
+// site's src/content (a real site fills that with its own entries). Set before
+// the dynamic import: the libraries read it when they load.
+process.env.SITE_CONTENT_ROOT = fileURLToPath(new URL('./fixtures', import.meta.url));
+const {
   collections, collectionNames, twinCollections, twinPrefixes,
   routeOfCollection, collectionAtRoute, undeclaredCollections,
   cleanRoute, fileFor, routeFor, staticRoutes,
-} from './routes.mjs';
+} = await import('./routes.mjs');
 
 test('every declared collection carries the four fields its readers need', () => {
   for (const [name, cfg] of Object.entries(collections())) {

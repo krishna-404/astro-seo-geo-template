@@ -94,7 +94,9 @@ function ghClient(token: string) {
       headers.set('content-type', 'application/json');
       body = JSON.stringify(init.json);
     }
-    const r = await fetch(`https://api.github.com${path}`, { ...init, headers, body, signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS) });
+    const r = await fetch(`https://api.github.com${path}`, { ...init, headers, body, signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS) }).catch(() => null);
+    // A timeout or a network error is a failed call, not a worker exception.
+    if (!r) return { ok: false, status: 504, data: null };
     const text = await r.text();
     let data: unknown = null;
     try { data = text ? JSON.parse(text) : null; } catch { data = text; }

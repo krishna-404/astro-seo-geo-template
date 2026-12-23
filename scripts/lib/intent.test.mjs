@@ -9,7 +9,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { isHighIntent, bofuLabel, playbookBlocks, shownOnMap, claimedKeywords } from './intent.mjs';
+import { fileURLToPath } from 'node:url';
+
+// Fixture content, never the live site's: the libraries read this when they load.
+process.env.SITE_CONTENT_ROOT = fileURLToPath(new URL('./fixtures', import.meta.url));
+const { isHighIntent, bofuLabel, compileIntent, playbookBlocks, shownOnMap, claimedKeywords } = await import('./intent.mjs');
 
 const row = (query, position, impressions = 10, clicks = 0) => ({ keys: [query], position, impressions, clicks });
 
@@ -38,17 +42,20 @@ test('bofuLabel returns null for a query with no buying shape', () => {
 });
 
 test('a competitor pattern is dropped when no competitor is configured', () => {
-  // intent.json ships `competitors: []`. A pattern containing <competitor>
-  // would compile to an empty alternation that matches EVERYTHING, so those
-  // rows are filtered out rather than left to match every query.
-  const { competitorQueries, competitorsConfigured } = playbookBlocks([row('acme review', 6)], {}, 'example.com');
-  assert.equal(competitorsConfigured, 0);
-  assert.deepEqual(competitorQueries, [], 'no competitor named, no competitor rows');
-  // The generic `review` pattern still fires — it needs no competitor list.
-  // The <competitor>-shaped ones must not, or an empty alternation would make
-  // them match every query on the site.
-  assert.equal(bofuLabel('acme review'), 'review');
-  assert.equal(bofuLabel('export from acme'), null, 'the <competitor> migration pattern is dropped');
+  // A pattern containing <competitor> would compile to an empty alternation
+  // that matches EVERYTHING, so those rows are filtered out. Compiled from a
+  // config here, not from the site's intent.json: a real site names its rivals
+  // and this test must still hold.
+  const intent = JSON.parse(readFileSync(new URL('../../src/data/intent.json', import.meta.url), 'utf8'));
+  const none = compileIntent({ ...intent, competitors: [] });
+  assert.equal(none.competitors.length, 0);
+  assert.ok(none.bofu.every((b) => !b.re.source.includes('(?:)')), 'no empty alternation survives');
+  assert.equal(bofuLabel('acme review', none.bofu), 'review', 'the generic pattern still fires');
+  assert.equal(bofuLabel('export from acme', none.bofu), null, 'the <competitor> migration pattern is dropped');
+  // With a rival named, the <competitor> shapes compile.
+  const some = compileIntent({ ...intent, competitors: ['Acme Soft'] });
+  assert.ok(some.bofu.length > none.bofu.length);
+  assert.notEqual(bofuLabel('export from acme soft', some.bofu), null);
 });
 
 test('BOFU splits at position 4: 4–20 is the shortlist, 1–3 is already winning', () => {

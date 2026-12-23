@@ -10,6 +10,31 @@ does. Decisions with reasons are `CHECKLIST.md`.
 
 ## Unreleased
 
+- **Scrolling and animation: one file for every site, and it works in the
+  build** (23 Dec 2026). Scroll-linked animations never ran on a built site: the
+  CSS minifier folded each one into a declaration browsers reject. They are now
+  in `src/styles/motion.css`, written so they survive, with `Film.astro`, a
+  story told by scrolling, shown on the homepage. The rule behind it is AGENTS
+  rule 14: the visitor moves the page, nothing else does. `npm run
+  check:motion` (verify, CI, and its source half at pre-commit) holds both. A
+  site that already adopted the template: copy `scripts/template-sync.mjs` and
+  `scripts/template-shared.json`, add the `template:*` and `check:motion`
+  scripts, run `npm run template:pull`, import `motion.css` after `global.css`
+  in `BaseLayout`, delete the old motion block from `global.css`, put
+  `data-still` on the header in place of its `view-transition-name`, and turn
+  any `animation:` beside an `animation-timeline` into longhands. After that,
+  `template:pull` is the whole job.
+- **Fixes brought back from the sites** (23 Dec 2026). The worker answers 502,
+  uncached, when an upstream fails, and a check holds every fetch to it.
+  Search Console clicks come from the property total; edge numbers count the
+  site's own host only. `lastmod` refuses a shallow clone. `npm run settle`
+  waits for a deploy to reach the whole edge before it purges. `compressHTML`
+  is written out, so words no longer lose the space before a link. An empty
+  feed is fine before the first post. Gradients are measured at every stop.
+  The link graph ignores images and knows when a collection has no index page.
+  Library tests read fixtures. A site that already adopted the template: take
+  the files; `npm run insights` needs `--silent` when its output goes to a file.
+
 - **New design and voice rules, and the template rebuilt to them**
   (23 Dec 2026). Eight house rules for design (`marketing/design-brief.md`)
   and two for voice (`marketing/VOICE-GUIDE.md`: no unnecessary words or

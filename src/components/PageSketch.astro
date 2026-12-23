@@ -1,0 +1,65 @@
+---
+/**
+ * A page being planned, drawn one decision at a time: the picture beside the
+ * homepage film. `step` 1 to 5 draws everything decided so far, and marks the
+ * newest decision `.film__new` so it arrives as its beat is read. Decorative,
+ * so it carries no words. TODO per site: draw your own thing, not this.
+ */
+interface Props {
+  step: 1 | 2 | 3 | 4 | 5;
+}
+const { step } = Astro.props;
+const at = (n: number) => ({ 'is-in': n <= step, film__new: n === step });
+---
+
+<svg class="sketch" viewBox="0 0 480 400" aria-hidden="true" focusable="false">
+  <g class:list={['part', at(4)]}>
+    <path class="wire" d="M150 210C90 210 90 120 62 120M150 250C90 250 90 320 62 320M330 210c60 0 60-90 88-90M330 250c60 0 60 70 88 70" />
+    {[[14, 88], [14, 288], [418, 88], [418, 288]].map(([x, y]) => (
+      <g transform={`translate(${x} ${y})`}>
+        <rect class="sheet" width="48" height="64" rx="6" />
+        <rect class="line" x="9" y="13" width="30" height="5" rx="2.5" />
+        <rect class="line" x="9" y="25" width="20" height="5" rx="2.5" />
+      </g>
+    ))}
+  </g>
+  <g class:list={['part', at(2)]}>
+    <rect class="sheet" x="130" y="92" width="220" height="290" rx="12" />
+    <rect class="line" x="152" y="300" width="176" height="7" rx="3.5" />
+    <rect class="line" x="152" y="316" width="150" height="7" rx="3.5" />
+  </g>
+  <g class:list={['part', at(3)]}>
+    <rect class="ink" x="152" y="118" width="176" height="15" rx="4" />
+    <rect class="ink" x="152" y="141" width="120" height="15" rx="4" />
+    <rect class="tint" x="152" y="176" width="176" height="100" rx="8" />
+    <path class="rise" d="M170 256l38-26 34 12 34-34 34-12" />
+  </g>
+  <g class:list={['part', at(5)]}>
+    <rect class="tint" x="152" y="340" width="176" height="26" rx="13" />
+    <circle class="ok" cx="166" cy="353" r="8" />
+    <path class="tick" d="M162 353l3 3 5-6" />
+    <rect class="line" x="184" y="350" width="118" height="6" rx="3" />
+  </g>
+  <g class:list={['part', at(1)]}>
+    <rect class="sheet" x="100" y="26" width="280" height="44" rx="22" />
+    <circle class="glass" cx="126" cy="46" r="7" />
+    <path class="glass" d="M131 51l6 6" />
+    <rect class="ink" x="150" y="44" width="150" height="8" rx="4" />
+    <rect class="caret" x="306" y="38" width="2" height="20" />
+  </g>
+</svg>
+
+<style>
+  .sketch { display: block; width: 100%; max-width: 34rem; max-height: 100%; height: auto; margin-inline: auto; }
+  .part { display: none; }
+  .is-in { display: block; }
+  .sheet { fill: var(--white); stroke: var(--line); stroke-width: 1.5; }
+  .line { fill: var(--line); }
+  .ink { fill: var(--ink); }
+  .tint { fill: var(--brand-soft); }
+  .rise, .glass, .wire, .tick { fill: none; stroke: var(--brand); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .wire { stroke-width: 1.5; }
+  .caret { fill: var(--brand); }
+  .ok { fill: var(--brand); }
+  .tick { stroke: var(--white); stroke-width: 2; }
+</style>

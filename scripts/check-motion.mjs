@@ -1,0 +1,200 @@
+#!/usr/bin/env node
+/**
+ * The visitor moves the page, and the scroll-linked animations really run.
+ *
+ *   npm run check:motion -- --source   # src/ only, no build, no browser (pre-commit)
+ *   npm run build && npm run check:motion
+ *
+ * WHY. Two defects shipped on every site built from the template and nobody saw
+ * either. The CSS minifier broke every scroll-linked animation, which works in
+ * `astro dev` and does nothing in the build; and one homepage film played by
+ * itself and held the page while it did, which its visitors hated. So:
+ *
+ *  source     Nothing scrolls the page, answers the wheel or snaps it, and no
+ *             `animation:` shorthand sits beside a timeline (scripts/lib/motion.mjs).
+ *             A deliberate exception is written in the file as
+ *             `motion-exception: <why, and who approved it>`.
+ *  built      No timeline folded into a shorthand in dist/.
+ *  still      A page left alone stays where it is.
+ *  free       The wheel moves the page by what it asked for, up as well as down.
+ *  linked     Every element a scroll-linked rule matches has that animation.
+ *  film       On a .film: each beat is the one showing in its stretch of the
+ *             scroll, the film is at most 1.2 screens a beat, and no beat hides a
+ *             link or a button (a keyboard would land on something invisible).
+ *  plain      With reduced motion every beat is there to read, one under another.
+ *
+ * Shared file: change it in the template, not in a site.
+ */
+import { createServer } from 'node:http';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { join, extname, relative, sep } from 'node:path';
+import { sourceProblems, foldedTimelines } from './lib/motion.mjs';
+
+const DIST = 'dist';
+const PORT = 4331; // 4319 contrast · 4321 astro dev · 4323 a11y · 4327 design
+const failures = [];
+const bad = (check, where, detail) => failures.push(`[${check}] ${where}: ${detail}`);
+
+const walk = (dir, ext, out = []) => {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) walk(p, ext, out);
+    else if (ext.test(name)) out.push(p);
+  }
+  return out;
+};
+const finish = (ok) => {
+  if (!failures.length) {
+    console.log(`   ok: ${ok}`);
+    process.exit(0);
+  }
+  console.error(`   FAIL: ${failures.length} motion problem(s)\n`);
+  for (const f of failures) console.error(`   ${f}`);
+  process.exit(1);
+};
+
+console.log('→ nothing moves the page but the visitor, and scroll animations are written so they survive the build');
+const sources = walk('src', /\.(astro|css|m?[jt]sx?)$/);
+for (const f of sources) {
+  for (const p of sourceProblems(readFileSync(f, 'utf8'))) bad('source', `${f}:${p.line}`, p.message);
+}
+if (process.argv.includes('--source')) finish(`${sources.length} source files`);
+
+const htmlFiles = walk(DIST, /\.html$/);
+for (const f of [...htmlFiles, ...walk(DIST, /\.css$/)]) {
+  for (const d of new Set(foldedTimelines(readFileSync(f, 'utf8')))) bad('built', f, `browsers reject \`${d}\``);
+}
+
+const { chromium } = await import('playwright');
+const TYPES = {
+  '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml',
+  '.webp': 'image/webp', '.avif': 'image/avif', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2',
+};
+const server = createServer(async (req, res) => {
+  const path = decodeURIComponent(req.url.split('?')[0]);
+  try {
+    const body = await readFile(join(DIST, path));
+    res.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream' }).end(body);
+  } catch {
+    res.writeHead(404).end();
+  }
+});
+await new Promise((r) => server.listen(PORT, r));
+const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+
+const y = (page) => page.evaluate(() => Math.round(window.scrollY));
+const jump = (page, top) =>
+  page.evaluate(async (t) => {
+    window.scrollTo({ top: t, behavior: 'instant' });
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  }, top);
+/** Turn the wheel and give the page up to two seconds to get where it was sent. */
+const wheel = async (page, by) => {
+  const want = (await y(page)) + by;
+  await page.mouse.wheel(0, by);
+  await page.waitForFunction((t) => Math.abs(window.scrollY - t) <= 5, want, { timeout: 2000 }).catch(() => {});
+  await page.waitForTimeout(80); // and it stays there
+  return y(page);
+};
+
+/** Runs in the page: elements that a scroll-linked rule matches but does not animate. */
+const UNLINKED = () => {
+  const found = new Set();
+  const running = document.getAnimations().filter((a) => a.timeline && !(a.timeline instanceof DocumentTimeline));
+  const visit = (rules) => {
+    for (const rule of rules) {
+      if (rule instanceof CSSMediaRule && !matchMedia(rule.media.mediaText).matches) continue;
+      if (rule instanceof CSSSupportsRule && !CSS.supports(rule.conditionText)) continue;
+      const timeline = rule.style?.getPropertyValue('animation-timeline');
+      if (timeline && !/^\s*(auto|none)?\s*$/.test(timeline)) {
+        for (const selector of rule.selectorText.split(/,(?![^(]*\))/)) {
+          const pseudo = /::(before|after)\s*$/.exec(selector)?.[0].trim() ?? null;
+          for (const el of document.querySelectorAll(selector.replace(/::(before|after)\s*$/, '') || '*')) {
+            const cs = getComputedStyle(el, pseudo);
+            if (cs.display === 'none' || el.closest('[hidden]') || !el.getClientRects().length) continue;
+            // A rule that names no animation for this element is a decision.
+            if (cs.animationName === 'none' && cs.animationTimeline !== 'auto') continue;
+            if (!running.some((a) => a.effect.target === el && (a.effect.pseudoElement ?? null) === pseudo)) found.add(selector.trim());
+          }
+        }
+      }
+      if (rule.cssRules?.length) visit(rule.cssRules);
+    }
+  };
+  for (const sheet of document.styleSheets) visit(sheet.cssRules);
+  return [...found];
+};
+
+/** Runs in the page: which beats a visitor can read right now. */
+const SHOWING = (film) =>
+  [...film.querySelectorAll('.film__beat')]
+    .map((beat, i) => [i, beat])
+    .filter(([, beat]) => +getComputedStyle(beat).opacity > 0.9 && +getComputedStyle(beat.querySelector('.film__text') ?? beat).opacity > 0.9)
+    .map(([i]) => i);
+
+let films = 0;
+for (const [width, height] of [[390, 844], [1440, 900]]) {
+  const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'no-preference' });
+  for (const file of htmlFiles.sort()) {
+    const route = '/' + relative(DIST, file).split(sep).join('/');
+    const where = `${route} @${width}`;
+    await page.goto(`http://127.0.0.1:${PORT}${route}`, { waitUntil: 'load' });
+    await page.mouse.move(width / 2, height / 2);
+    await page.waitForTimeout(150);
+    if (await y(page)) bad('still', where, 'the page scrolled with nobody touching it');
+
+    for (const s of await page.evaluate(UNLINKED)) bad('linked', where, `\`${s}\` should move with the scroll and does not`);
+
+    const room = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+    if (room > 700) {
+      const down = await wheel(page, 600);
+      const up = await wheel(page, -300);
+      if (Math.abs(down - 600) > 5) bad('free', where, `the wheel asked for 600px and got ${down}`);
+      if (Math.abs(up - (down - 300)) > 5) bad('free', where, `scrolling back up 300px moved ${down - up}px`);
+    }
+
+    for (const film of await page.$$('.film')) {
+      const beats = await film.$$eval('.film__beat', (b) => b.length);
+      if (!beats) continue;
+      films += 1;
+      const box = await film.evaluate((f) => ({ top: f.getBoundingClientRect().top + scrollY, height: f.offsetHeight }));
+      const pinned = await film.$eval('.film__stage', (s) => getComputedStyle(s).position === 'sticky');
+      if (!pinned) {
+        bad('film', where, 'the stage does not stay put');
+        continue;
+      }
+      if (beats < 2 || beats > 8) bad('film', where, `${beats} beats; motion.css lays out 2 to 8`);
+      if (box.height > beats * height * 1.2) bad('film', where, `${(box.height / height).toFixed(1)} screens for ${beats} beats is a wait`);
+      const travel = box.height - height;
+      // Down, then up: the same beat has to show at the same place.
+      const order = [...Array(beats).keys()];
+      for (const i of [...order, ...order.toReversed()]) {
+        await jump(page, box.top + (travel * (i + 0.6)) / beats);
+        const showing = await film.evaluate(SHOWING);
+        if (showing.at(-1) !== i) bad('film', where, `beat ${i + 1} of ${beats} is not the one showing in its stretch (showing: ${showing.map((n) => n + 1).join(', ') || 'none'})`);
+      }
+      const buttons = await film.$$eval('.film__beat :is(a[href], button, input, select, textarea, summary, [tabindex])', (e) => e.length);
+      if (buttons) bad('film', where, `${buttons} link(s) or button(s) inside the beats: put them after the film`);
+    }
+  }
+  await page.close();
+}
+
+const plain = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+for (const file of htmlFiles.filter((f) => readFileSync(f, 'utf8').includes('film__beat'))) {
+  const route = '/' + relative(DIST, file).split(sep).join('/');
+  await plain.goto(`http://127.0.0.1:${PORT}${route}`, { waitUntil: 'load' });
+  const hidden = await plain.$$eval('.film__beat', (beats) =>
+    beats.filter((b, i) => {
+      const above = beats[i - 1]?.getBoundingClientRect();
+      const overlaps = above && b.parentElement === beats[i - 1].parentElement && b.getBoundingClientRect().top < above.bottom - 1;
+      return overlaps || [b, ...b.querySelectorAll('*')].some((e) => getComputedStyle(e).opacity === '0');
+    }).length,
+  );
+  if (hidden) bad('plain', route, `${hidden} beat(s) cannot be read with reduced motion on`);
+}
+
+await browser.close();
+server.close();
+finish(`${htmlFiles.length} pages at 390 and 1440, ${films / 2} film(s)`);

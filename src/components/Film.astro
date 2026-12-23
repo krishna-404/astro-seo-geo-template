@@ -1,0 +1,35 @@
+---
+/**
+ * A story told by scrolling: two to eight beats on a stage that stays put while
+ * the page moves past it. The visitor drives it in both directions; nothing
+ * plays by itself and nothing holds the page. No script.
+ *
+ *   <Film id="how" heading="How it works">
+ *     <li class="film__beat band--cream">
+ *       <div class="film__text"><h3>…</h3><p>…</p></div>
+ *       <div class="film__art">… mark what is new in this beat .film__new …</div>
+ *     </li>
+ *     …
+ *   </Film>
+ *
+ * Keep links and buttons OUT of the beats: they share one spot on the stage, so
+ * a keyboard would land on a button nobody can see. Put the action in the band
+ * after the film. `npm run check:motion` fails a beat with one.
+ *
+ * Shared file: change it in the template, not in a site (src/styles/motion.css).
+ */
+interface Props {
+  id: string;
+  /** What the story is about. Read out by screen readers. */
+  heading: string;
+}
+const { id, heading } = Astro.props;
+---
+
+<section class="film" id={id} aria-labelledby={`${id}-h`}>
+  <h2 class="sr-only" id={`${id}-h`}>{heading}</h2>
+  <div class="film__stage">
+    <ol class="film__beats"><slot /></ol>
+    <div class="film__cue" aria-hidden="true"><i></i>Scroll</div>
+  </div>
+</section>

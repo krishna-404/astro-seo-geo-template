@@ -238,7 +238,11 @@ async function gsc() {
 
   try {
     const byImpressions = (a, b) => b.impressions - a.impressions || a.position - b.position;
-    const [queriesRaw, pagesRaw, pageQueriesRaw] = await Promise.all([
+    const [totalsRaw, queriesRaw, pagesRaw, pageQueriesRaw] = await Promise.all([
+      // The property total, with no dimension. Summing the query rows does not
+      // give it: Google withholds rare queries, which on a small site is most
+      // of them. One site read 1 click for two weeks while it had 14.
+      query({}),
       query({ dimensions: ['query'], rowLimit: 500 }),
       query({ dimensions: ['page'], rowLimit: 100 }),
       // page × query: which words each page is actually shown for. This is
@@ -281,7 +285,17 @@ async function gsc() {
     // bottom-of-funnel rows at 4–20, the rows naming a competitor, and the
     // quick wins — a page at position ≤5 for a phrase its source does not say.
     const { bofu, winning, competitorQueries, quickWins, competitorsConfigured } = playbookBlocks(queries, pageQueries, SITE);
-    return { startDate, endDate, queries, pages, pageQueries, opportunities, nearPageOne, highIntent, bofu, winning, competitorQueries, quickWins, competitorsConfigured };
+    const t = totalsRaw[0] ?? { clicks: 0, impressions: 0, ctr: 0, position: 0 };
+    const totals = {
+      clicks: t.clicks, impressions: t.impressions, ctr: t.ctr, position: t.position,
+      // What summing the rows would say, kept so the gap is visible.
+      queryDimension: {
+        clicks: queries.reduce((a, r) => a + r.clicks, 0),
+        impressions: queries.reduce((a, r) => a + r.impressions, 0),
+        rows: queries.length,
+      },
+    };
+    return { startDate, endDate, totals, queries, pages, pageQueries, opportunities, nearPageOne, highIntent, bofu, winning, competitorQueries, quickWins, competitorsConfigured };
   } catch (e) {
     if (e.notOnboarded) return { skipped: e.message };
     throw e;
@@ -419,7 +433,7 @@ async function cloudflare() {
   // yesterday only. Enough to see whether they are a scan or a broken link.
   const adaptive = await gql(`query { viewer { zones(filter: {zoneTag: "${zoneTag}"}) {
     notFound: httpRequestsAdaptiveGroups(
-      filter: {date: "${yesterday}", edgeResponseStatus: 404},
+      filter: {date: "${yesterday}", edgeResponseStatus: 404, clientRequestHTTPHost: "${SITE}"},
       limit: 12, orderBy: [count_DESC]) { count dimensions { clientRequestPath } }
   } } }`);
 
@@ -438,10 +452,14 @@ async function cloudflare() {
   // one day of range per call on this plan (same limit the 404 table lives
   // with), so the window is walked a day at a time and days that return
   // nothing are simply absent — retention, not an error. And there is no
-  // server-side pattern filter on userAgent, so each day pulls the top 500
+  // server-side pattern filter on userAgent, so each day pulls the top 2000
   // agent/status pairs and classification happens here; on a site whose human
-  // traffic pushes crawlers past rank 500 the counts would under-read, which
+  // traffic pushes crawlers past rank 2000 the counts would under-read, which
   // `truncatedDays` reports rather than hides.
+  //
+  // Scoped to the site's own host: a zone often carries an app as well, and its
+  // traffic pushed the one crawler visit that mattered off the end of the list.
+  const AGENT_ROWS = 2000;
   const CRAWLER_DAYS = Math.min(DAYS, 7);
   const agents = new Map();
   const brief = { total: 0, agents: new Set() };
@@ -450,9 +468,9 @@ async function cloudflare() {
   const dayResults = await Promise.all(
     Array.from({ length: CRAWLER_DAYS }, (_, i) => isoDate(now - (i + 1) * DAY)).map(async (date) => {
       const d = await gql(`query { viewer { zones(filter: {zoneTag: "${zoneTag}"}) {
-        agents: httpRequestsAdaptiveGroups(filter: {date: "${date}"}, limit: 500, orderBy: [count_DESC]) {
+        agents: httpRequestsAdaptiveGroups(filter: {date: "${date}", clientRequestHTTPHost: "${SITE}"}, limit: ${AGENT_ROWS}, orderBy: [count_DESC]) {
           count dimensions { userAgent edgeResponseStatus } }
-        brief: httpRequestsAdaptiveGroups(filter: {date: "${date}", clientRequestPath: "/llms.txt"}, limit: 50, orderBy: [count_DESC]) {
+        brief: httpRequestsAdaptiveGroups(filter: {date: "${date}", clientRequestPath: "/llms.txt", clientRequestHTTPHost: "${SITE}"}, limit: 50, orderBy: [count_DESC]) {
           count dimensions { userAgent } }
       } } }`);
       return { date, ...d };
@@ -461,7 +479,7 @@ async function cloudflare() {
   for (const d of dayResults) {
     if (!d) continue;
     crawlerDays += 1;
-    if (d.agents.length >= 500) truncatedDays += 1;
+    if (d.agents.length >= AGENT_ROWS) truncatedDays += 1;
     for (const row of d.agents) {
       const hit = classify(row.dimensions.userAgent);
       if (!hit) continue;
@@ -694,6 +712,10 @@ section('Google Search Console — demand and positions');
 if (g.skipped || g.error) out.push(`_${g.skipped ?? g.error}_`);
 else {
   out.push(`Window ${g.startDate} → ${g.endDate} (GSC lags ~2 days).\n`);
+  if (g.totals) {
+    const { clicks, impressions, ctr, position, queryDimension: qd } = g.totals;
+    out.push(`**${clicks} clicks**, ${impressions} impressions, CTR ${(ctr * 100).toFixed(1)}%, average position ${position.toFixed(1)}. **This is the number to quote.** The ${qd.rows} query rows below add up to ${qd.clicks} clicks and ${qd.impressions} impressions, because Google withholds rare queries.\n`);
+  }
   if (g.highIntent) {
     const hi = g.highIntent;
     out.push('**High-intent queries — work these first** (transactional and commercial phrasings: software, system, tool, pricing, vs…; rules in `src/data/intent.json`). Status: `ok` = Google shows the page that claims the query; `wrong-page` = a different page is ranking, so the claiming page needs the phrase and an inbound link on it; `unmapped` = no page claims it yet — map it in `marketing/keyword-map.md § High-intent` or add it to a money page\'s keywords.\n');

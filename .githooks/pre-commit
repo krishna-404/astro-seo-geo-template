@@ -13,6 +13,7 @@ echo "pre-commit: fast source checks (full battery runs at push via npm run veri
 
 node scripts/check-parity.mjs
 node scripts/check-source-rules.mjs
+node scripts/check-motion.mjs --source
 
 # The unit tests. Zero dependencies, sub-second, and the one tier that can see
 # a pure function's behaviour rather than a file's shape — the enum drift that

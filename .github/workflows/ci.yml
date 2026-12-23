@@ -183,6 +183,9 @@ jobs:
           npm install --no-save playwright
           npm run check:design
 
+      - name: Motion sweep (the visitor scrolls the page, scroll animations run)
+        run: npm run check:motion
+
   # DORMANT while the workflow is dispatch-only: this job's `if` requires a
   # `push` event, and a manual dispatch is never one — so dispatching runs the
   # battery above and skips this entirely. That is deliberate (a dispatched run

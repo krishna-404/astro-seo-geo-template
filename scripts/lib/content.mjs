@@ -34,6 +34,10 @@ import { isPublished } from '../../src/data/publishing.mjs';
 import { collectionNames, routeOfCollection } from './routes.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+// Content is read from SITE_CONTENT_ROOT when it is set (the unit tests point
+// it at scripts/lib/fixtures, so they never depend on what the live site has
+// published); otherwise from the repo root.
+const contentRoot = process.env.SITE_CONTENT_ROOT ? resolve(process.env.SITE_CONTENT_ROOT) : root;
 
 /** @typedef {'draft'|'scheduled'|'published'} Status */
 
@@ -54,7 +58,7 @@ export function readEntry(file, now = Date.now()) {
   const m = rel.match(/^(?:.*\/)?src\/content\/([^/]+)\/(.+)\.mdx?$/);
   const collection = m ? m[1] : '';
   const slug = m ? m[2] : rel.replace(/^.*\//, '').replace(/\.mdx?$/, '');
-  const raw = readFileSync(resolve(root, rel), 'utf8');
+  const raw = readFileSync(resolve(rel.startsWith('src/content/') ? contentRoot : root, rel), 'utf8');
   const fm = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
   if (!fm) throw new Error(`${rel}: no frontmatter block found`);
   const data = parseYaml(fm[1]) ?? {};
@@ -80,7 +84,7 @@ const STATUSES = ['draft', 'scheduled', 'published'];
  * @returns entries sorted by slug
  */
 export function readCollection(collection, { include = ['published'] } = {}) {
-  const dir = resolve(root, 'src/content', collection);
+  const dir = resolve(contentRoot, 'src/content', collection);
   if (!existsSync(dir)) return [];
   const want = new Set(include === 'all' ? STATUSES : include);
   return readdirSync(dir)
@@ -98,7 +102,7 @@ export function readAll({ include = ['published'] } = {}) {
 /** Every entry file on disk, whatever its status — for the file-level checks. */
 export function entryFiles() {
   return collectionNames().flatMap((c) => {
-    const dir = resolve(root, 'src/content', c);
+    const dir = resolve(contentRoot, 'src/content', c);
     if (!existsSync(dir)) return [];
     return readdirSync(dir).filter((f) => /\.mdx?$/.test(f)).sort()
       .map((f) => `src/content/${c}/${f}`);

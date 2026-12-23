@@ -5,7 +5,13 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { saysPhrase, norm, sourceFor, textOf } from './pageText.mjs';
+import { fileURLToPath } from 'node:url';
+
+// The tests read the fixture content in scripts/lib/fixtures, never the live
+// site's src/content (a real site fills that with its own entries). Set before
+// the dynamic import: the libraries read it when they load.
+process.env.SITE_CONTENT_ROOT = fileURLToPath(new URL('./fixtures', import.meta.url));
+const { saysPhrase, norm, sourceFor, textOf } = await import('./pageText.mjs');
 
 test('norm keeps letters, digits and single spaces', () => {
   assert.equal(norm('  llms.txt — What IS it?  '), 'llms txt what is it');

@@ -172,16 +172,26 @@ export function highIntentReport(queries, pageQueries, site) {
  * expands to the `competitors` list; patterns that need it are skipped while
  * the list is empty. Returns the first matching label, or null.
  */
-const COMPETITORS = (INTENT.competitors ?? []).map(norm).filter(Boolean);
-const compAlt = COMPETITORS.map((c) => c.replace(/ /g, '\\s+')).join('|');
-const BOFU = (INTENT.bofu ?? [])
-  .filter((b) => !b.re.includes('<competitor>') || compAlt)
-  .map((b) => ({ label: b.label, re: new RegExp(b.re.replace(/<competitor>/g, compAlt), 'i') }));
+/**
+ * Compile an intent config's competitor list and BOFU shapes. Pure, so a
+ * test can hand it a config instead of depending on what src/data/intent.json
+ * happens to say on this site (the shipped test asserted `competitors: []`,
+ * which every real site breaks the day it names a rival).
+ */
+export function compileIntent(intent) {
+  const competitors = (intent.competitors ?? []).map(norm).filter(Boolean);
+  const compAlt = competitors.map((c) => c.replace(/ /g, '\\s+')).join('|');
+  const bofu = (intent.bofu ?? [])
+    .filter((b) => !b.re.includes('<competitor>') || compAlt)
+    .map((b) => ({ label: b.label, re: new RegExp(b.re.replace(/<competitor>/g, compAlt), 'i') }));
+  return { competitors, bofu };
+}
+const { competitors: COMPETITORS, bofu: BOFU } = compileIntent(INTENT);
 
-export function bofuLabel(query) {
+export function bofuLabel(query, bofu = BOFU) {
   const q = norm(query);
   if (navRe && navRe.test(q)) return null;
-  return BOFU.find((b) => b.re.test(q))?.label ?? null;
+  return bofu.find((b) => b.re.test(q))?.label ?? null;
 }
 
 /** The competitor a query names, or null. */

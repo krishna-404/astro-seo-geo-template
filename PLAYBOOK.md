@@ -261,9 +261,11 @@ serving pages, which is exactly why they get forgotten)
 - ⚠ Mostly NOT needed here — Workers assets serve from Cloudflare's own
   store; there is no origin to protect and no cache rule required. Do not
   add a "Cache Everything" page rule: it would cache `/api/*`.
-- `npm run purge` (`scripts/purge-cache.mjs`) is the escape hatch, not part
-  of the deploy. Pages ship `max-age=300`, so a routine deploy self-heals at
-  the edge within five minutes and needs nothing; run the purge when a stale
+- `npm run settle` (`scripts/settle-live.mjs`) follows every deploy: a new
+  version takes a minute or two to reach every location, and an image asked
+  for too early leaves a cached 404 behind. It waits, purges once and checks.
+- `npm run purge` (`scripts/purge-cache.mjs`) is the escape hatch. Pages ship
+  `max-age=300`, so they self-heal within five minutes; run it when a stale
   cached response must go **now** (a bad page shipped, a wrong header got
   cached). Takes optional paths (`npm run purge -- /about`); needs
   `CLOUDFLARE_ZONE_ID` plus a **scoped** token (Zone · Cache Purge · Purge,

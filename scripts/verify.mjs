@@ -72,6 +72,7 @@ function ensureAll(pkgs) {
 
 // ── fast source tier (same as the pre-commit hook) ─────────────────────────
 run('config parity + source rules', 'node scripts/check-parity.mjs && node scripts/check-source-rules.mjs');
+run('motion rules over the source', 'node scripts/check-motion.mjs --source');
 run('unit tests (node --test)', 'npm test');
 run('mechanical voice check (anti-AI rules)', 'node scripts/check-voice.mjs');
 run('site-wide link graph (orphans, dead links, junk anchors)', 'node scripts/check-link-graph.mjs');
@@ -113,11 +114,12 @@ run('site invariants (shared with CI)', 'node scripts/check-invariants.mjs');
 run('worker behavioral smoke test', 'npm run smoke:worker');
 ensureAll(['html-validate', 'playwright', 'axe-core']);
 run('built HTML validates', 'npx html-validate "dist/**/*.html"');
-// No-op when cached. With CHROMIUM_PATH set the three sweeps below use that
+// No-op when cached. With CHROMIUM_PATH set the four sweeps below use that
 // browser, so there is nothing to download (and a sandbox may not allow it).
 if (!process.env.CHROMIUM_PATH) execSync('npx playwright install chromium', { stdio: 'ignore' });
 run('WCAG AA contrast sweep', 'npm run check:contrast');
 run('axe-core accessibility scan', 'npm run check:a11y');
 run('design-smell sweep (375 + 1440, measured)', 'npm run check:design');
+run('the visitor scrolls the page, and scroll animations run', 'npm run check:motion');
 
 console.log(`\nverify: all ${step} steps green in ${Math.round((Date.now() - t0) / 1000)}s.`);

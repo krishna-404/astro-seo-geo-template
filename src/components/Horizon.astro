@@ -131,7 +131,10 @@ const ridges = [
        the compositor, driven by the scroll position and nothing else. */
     @supports (animation-timeline: scroll()) {
       .horizon--dawn .horizon__ridge {
-        animation: drift linear both;
+        /* Longhands: see src/styles/motion.css. */
+        animation-name: drift;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: scroll(root);
         animation-range: 0 100vh;
       }

@@ -15,9 +15,14 @@
  * sit on several different band colours — a token that passes on white can
  * fail on a tinted band, and nothing but measurement will tell you which.
  *
+ * GRADIENTS are measured at every colour stop and the worst stop decides: a
+ * white label on a two-colour gradient passes only if it passes on
+ * the lightest stop it can land on. (Until 2 Oct 2026 a gradient read as white,
+ * so white text on one failed falsely and amber text on one passed falsely.)
+ *
  * KNOWN LIMITS, stated so nobody trusts it further than it goes: it does not
- * model background images, gradients, opacity on ancestors, or text over
- * decorative SVG art. Those are hand-checked. A pass here means "no
+ * model background images, opacity on ancestors, or text over decorative SVG
+ * art. Those are hand-checked. A pass here means "no
  * flat-colour text fails", not "the page is accessible".
  */
 import { walkHtml } from './lib/html.mjs';
@@ -45,18 +50,28 @@ const AUDIT = () => {
   /** Composite a possibly-translucent colour over what is behind it. */
   const over = (fg, bg) => fg.slice(0, 3).map((c, i) => c * fg[3] + bg[i] * (1 - fg[3]));
 
-  /** Nearest painted background, compositing translucent layers on the way up. */
-  const backdrop = (el) => {
+  /** Nearest painted background(s), compositing translucent layers on the way
+   *  up. Returns one colour, or one per stop when a gradient is the backdrop. */
+  const backdrops = (el) => {
     const stack = [];
+    let stops = null;
     for (let n = el; n; n = n.parentElement) {
-      const c = parse(getComputedStyle(n).backgroundColor);
+      const cs = getComputedStyle(n);
+      if (/gradient\(/.test(cs.backgroundImage)) {
+        const found = (cs.backgroundImage.match(/rgba?\([^)]+\)/g) || []).map(parse).filter(Boolean);
+        if (found.length) {
+          stops = found;
+          break;
+        }
+      }
+      const c = parse(cs.backgroundColor);
       if (!c || c[3] === 0) continue;
       stack.push(c);
       if (c[3] === 1) break;
     }
     let base = [255, 255, 255];
     for (let i = stack.length - 1; i >= 0; i--) base = over(stack[i], base);
-    return base;
+    return stops ? stops.map((c) => over(c, base)) : [base];
   };
 
   const out = [];
@@ -76,8 +91,16 @@ const AUDIT = () => {
 
     const fg = parse(cs.color);
     if (!fg) continue;
-    const bg = backdrop(el);
-    const r = ratio(over(fg, bg), bg);
+    // The worst backdrop decides (a gradient has several).
+    let bg = null;
+    let r = Infinity;
+    for (const cand of backdrops(el)) {
+      const rr = ratio(over(fg, cand), cand);
+      if (rr < r) {
+        r = rr;
+        bg = cand;
+      }
+    }
 
     const px = parseFloat(cs.fontSize);
     const weight = +cs.fontWeight || 400;

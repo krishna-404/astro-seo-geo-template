@@ -1,0 +1,13 @@
+{
+  "$comment": "Files every site keeps byte for byte the same as the template. `npm run template:check` compares, `npm run template:pull` copies (scripts/template-sync.mjs). A site that needs something different puts it in its own file; it never edits one of these.",
+  "source": "https://raw.githubusercontent.com/krishna-404/astro-seo-geo-template/main/",
+  "files": [
+    "src/styles/motion.css",
+    "src/components/Film.astro",
+    "scripts/check-motion.mjs",
+    "scripts/lib/motion.mjs",
+    "scripts/lib/motion.test.mjs",
+    "scripts/template-sync.mjs",
+    "scripts/template-shared.json"
+  ]
+}

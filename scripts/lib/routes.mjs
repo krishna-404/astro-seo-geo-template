@@ -18,6 +18,10 @@ import { resolve, dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+// Content entries are read from SITE_CONTENT_ROOT when it is set (the unit
+// tests point it at scripts/lib/fixtures, so replacing the demo posts never
+// breaks a test); pages and config always from the repo root.
+const contentRoot = process.env.SITE_CONTENT_ROOT ? resolve(process.env.SITE_CONTENT_ROOT) : root;
 
 const CONFIG = JSON.parse(readFileSync(resolve(root, 'src/data/collections.json'), 'utf8'));
 
@@ -46,6 +50,14 @@ export function collectionAtRoute(dir) {
   const want = dir.startsWith('/') ? dir : `/${dir}`;
   return collectionNames().find((c) => CONFIG.collections[c].route === want) ?? null;
 }
+
+/**
+ * Whether a route has an index page of its own. `/solutions` and `/vs` can
+ * deliberately have none, and then a link to either is a dead one: the link
+ * graph counts a collection's route as a page only when this is true.
+ */
+export const hasIndexPage = (route) =>
+  existsSync(resolve(root, `src/pages${route}.astro`)) || existsSync(resolve(root, `src/pages${route}/index.astro`));
 
 /**
  * Content folders on disk that no config entry claims. A folder with no entry
@@ -78,7 +90,7 @@ export function fileFor(input) {
   if (collection) {
     for (const ext of ['.md', '.mdx']) {
       const p = `src/content/${collection}/${parts[1]}${ext}`;
-      if (existsSync(join(root, p))) return p;
+      if (existsSync(join(contentRoot, p))) return p;
     }
   }
   return exists(`src/pages/${path.slice(1)}.astro`) ?? exists(`src/pages/${path.slice(1)}/index.astro`);

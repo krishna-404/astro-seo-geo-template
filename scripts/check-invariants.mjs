@@ -10,9 +10,10 @@
  */
 
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { join, resolve, sep } from 'node:path';
+import { join, relative, resolve, sep } from 'node:path';
 import { ROBOTS_AGENTS } from './lib/crawlers.mjs';
 import { walkHtml, routeOf, decode, strip, ldNodes } from './lib/html.mjs';
+import { readCollection } from './lib/content.mjs';
 import { collections, twinCollections, routeOfCollection } from './lib/routes.mjs';
 
 /** The one copy of the brand strings and the default social card (src/data/brand.json).
@@ -356,6 +357,28 @@ check('no script src outside the allowlist (AGENTS rule 17)', (bad) => {
   }
 });
 
+// Page-level JS can also sit inline as a module script (hashed into the CSP), so
+// the src check above never sees it. A second page with one is a decision.
+check('inline module scripts only on /search (AGENTS rule 17)', (bad) => {
+  const ALLOWED = new Set(['search.html']);
+  for (const [f, h] of html) {
+    const rel = relative(DIST, f).split(sep).join('/');
+    if (/<script(?=[^>]*\stype="module")(?![^>]*\ssrc=)[^>]*>/.test(h) && !ALLOWED.has(rel)) {
+      bad(`${rel} ships an inline module script. Page-level JS is allowed only on /search; if deliberate, extend this list AND AGENTS rule 17`);
+    }
+  }
+});
+
+// A facts.json entry is an OBJECT ({value, label, source}). Interpolating the
+// entry instead of its .value prints "[object Object]" in the prose, and the
+// source looks right: `{speed}` reads exactly like a number.
+check('no object printed into the built markup', (bad) => {
+  for (const [f, h] of html) {
+    const n = (h.match(/\[object (?:Object|Array)\]/g) ?? []).length;
+    if (n) bad(`${f} prints "[object Object]" ${n} time(s): use the entry's \`.value\``);
+  }
+});
+
 // Every canonical must point at the URL this very file is served from:
 // extensionless, no trailing slash. Guaranteed today by cleanPath() in
 // BaseLayout — this keeps it guaranteed.
@@ -472,7 +495,12 @@ check('robots.txt and rss.xml exist and are sane', (bad) => {
     if (!/^<\?xml/.test(rss)) bad('rss.xml missing XML declaration');
     const open = (rss.match(/<item>/g) ?? []).length;
     const close = (rss.match(/<\/item>/g) ?? []).length;
-    if (open !== close || open === 0) bad(`rss.xml items malformed (${open} open, ${close} close)`);
+    // A site may launch before its first post, and an empty feed is then right.
+    // Once a post is published, a feed with no items is the bug.
+    const posts = readCollection('blog').length;
+    if (open !== close || (open === 0 && posts > 0)) {
+      bad(`rss.xml items malformed (${open} open, ${close} close, ${posts} published posts)`);
+    }
   }
 });
 

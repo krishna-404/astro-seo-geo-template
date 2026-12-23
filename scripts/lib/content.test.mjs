@@ -6,7 +6,13 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { statusOf, readEntry, readCollection, readAll, entryFiles, prose, bodyAsText, leadFigureLine } from './content.mjs';
+import { fileURLToPath } from 'node:url';
+
+// The tests read the fixture content in scripts/lib/fixtures, never the live
+// site's src/content (a real site fills that with its own entries). Set before
+// the dynamic import: the libraries read it when they load.
+process.env.SITE_CONTENT_ROOT = fileURLToPath(new URL('./fixtures', import.meta.url));
+const { statusOf, readEntry, readCollection, readAll, entryFiles, prose, bodyAsText, leadFigureLine } = await import('./content.mjs');
 
 const NOW = Date.parse('2026-09-27T00:00:00Z');
 
