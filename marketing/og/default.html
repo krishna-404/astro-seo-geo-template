@@ -15,11 +15,12 @@
     desktop feed and less on a phone, so body copy is unreadable here.
   - Everything important stays inside the 72px margin. Clients crop the edges
     differently; a headline that runs to the margin loses words.
-  - Self-contained: system fonts, no external assets, one background colour.
+  - Self-contained: the site's own display face from public/fonts/, no external assets, one background colour.
 
   Regenerate:  node marketing/og/render.mjs
 -->
 <style>
+  @font-face { font-family:"Bricolage Grotesque"; font-weight:200 800; src:url("../../public/fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2"); }
   :root {
     --brand:#0f4c81; /* keep in step with the brand colour in site.ts / global.css */
     --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
@@ -39,7 +40,7 @@
     text-transform:uppercase; color:rgba(255,255,255,.75); margin-bottom:18px;
   }
   h1 {
-    font-size:64px; line-height:1.08; letter-spacing:-.025em; font-weight:800;
+    font-family:"Bricolage Grotesque", var(--font); font-size:64px; line-height:1.08; letter-spacing:-.025em; font-weight:800;
     max-width:1010px;
   }
   .site {

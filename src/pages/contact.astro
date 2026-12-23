@@ -2,6 +2,9 @@
 /**
  * /contact — the routes into the company.
  *
+ * People come here to write to us, so the form is in the first frame at every
+ * width; the direct channels sit beside it (below it on a phone).
+ *
  * The form works with JavaScript off (see ContactForm.astro), and the direct
  * email address is deliberately on the page: some visitors will not type into
  * a form, and an address that exists only inside data files appears nowhere a
@@ -14,7 +17,7 @@ import { CONTACT, SITE } from '../data/site';
 
 const title = `Contact ${SITE.name}`;
 const description =
-  'How to reach us: send the form and it lands in our inbox the same day, or email us directly. Every channel on this page goes to a person, not a queue.';
+  'Send us a message or email us directly. A person reads every one, and we usually reply within one working day. Tell us what you need.';
 
 /**
  * ContactPage plus a ContactPoint hung off the site-wide Organization node.
@@ -42,121 +45,114 @@ const schema = [
 ---
 
 <BaseLayout title={title} description={description} schema={schema}>
-  <section class="band band--white">
-    <div class="wrap">
-      <p class="eyebrow">Contact</p>
-      <h1>Talk to us</h1>
-      <p class="lede">
-        The form below goes straight to our inbox. Prefer your own mail client? The
-        address is right here too — no gatekeeping.
-      </p>
+  <section class="band band--cream contact">
+    <div class="wrap contact__grid">
+      <div class="contact__intro">
+        <h1>Talk to us</h1>
+        <p class="lede">Tell us what you need. A person reads it and writes back.</p>
+      </div>
 
-      <ul class="ways">
-        <li class="card way">
-          <h2 class="way__h">Email</h2>
-          <p class="way__p">
-            Best when you want to attach something or loop in a colleague. We usually
-            reply the same working day.
-          </p>
-          <a
-            class="btn"
-            href={CONTACT.emailHref}
-            data-umami-event="cta-email"
-            data-umami-event-place="contact-page">{CONTACT.email}</a
-          >
-        </li>
+      <div class="contact__form">
+        <ContactForm source="contact" />
+      </div>
 
-        {
-          CONTACT.whatsapp && (
-            <li class="card way">
-              <h2 class="way__h">WhatsApp</h2>
-              <p class="way__p">The quickest route if you already live in WhatsApp.</p>
-              {/* Plain .btn on purpose: the template dropped .btn--wa because
-                  WhatsApp's brand green fails AA behind white text (1.98:1).
-                  If you reintroduce a branded variant, use a DARK label and
-                  run check:contrast — see the note in global.css. */}
-              <a
-                class="btn"
-                href={CONTACT.whatsappPrefilled || CONTACT.whatsapp}
-                rel="noopener"
-                data-umami-event="cta-whatsapp"
-                data-umami-event-place="contact-page"
-              >
-                Message us on WhatsApp
-              </a>
-            </li>
-          )
-        }
-
+      <dl class="ways">
+        <div>
+          <dt>Email</dt>
+          <dd>
+            <a
+              href={CONTACT.emailHref}
+              data-umami-event="cta-email"
+              data-umami-event-place="contact-page">{CONTACT.email}</a
+            >
+          </dd>
+        </div>
         {
           CONTACT.phone && (
-            <li class="card way">
-              <h2 class="way__h">Phone</h2>
-              <p class="way__p">If you would rather just talk.</p>
-              <a
-                class="btn mono"
-                href={CONTACT.phoneHref}
-                data-umami-event="cta-phone"
-                data-umami-event-place="contact-page"
-              >
-                {CONTACT.phone}
-              </a>
-            </li>
+            <div>
+              <dt>Phone</dt>
+              <dd>
+                <a
+                  href={CONTACT.phoneHref}
+                  data-umami-event="cta-phone"
+                  data-umami-event-place="contact-page"
+                >
+                  {CONTACT.phone}
+                </a>
+              </dd>
+            </div>
           )
         }
-      </ul>
-    </div>
-  </section>
-
-  <section class="band band--cream">
-    <div class="wrap form-wrap">
-      <ContactForm source="contact" />
+        {
+          CONTACT.whatsapp && (
+            <div>
+              <dt>WhatsApp</dt>
+              <dd>
+                <a
+                  href={CONTACT.whatsappPrefilled || CONTACT.whatsapp}
+                  rel="noopener"
+                  data-umami-event="cta-whatsapp"
+                  data-umami-event-place="contact-page"
+                >
+                  Message us
+                </a>
+              </dd>
+            </div>
+          )
+        }
+      </dl>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .ways {
-    list-style: none;
-    margin: 2rem 0 0;
-    padding: 0;
+  .contact {
+    padding-block: 2rem 3rem;
+  }
+  /* Astro's scoped CSS does not reach a child component's root element, so the
+     form is positioned by its wrapper rather than by a class prop. */
+  .contact__grid {
     display: grid;
-    gap: 1rem;
+    gap: 1.25rem 4rem;
   }
-
-  /* Flex, not grid: `margin-top: auto` on the button only pushes it to the
-     bottom of a flex column, which is what keeps buttons aligned across cards
-     whose descriptions run to different lengths. */
-  .way {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-  .way__h {
-    font-size: 1.0625rem;
+  .contact__intro .lede {
     margin: 0;
   }
-  .way__p {
-    font-size: 0.9375rem;
+  .ways {
+    margin: 0.75rem 0 0;
+  }
+  .ways > div {
+    border-top: 1px solid var(--line);
+    padding-block: 0.75rem;
+  }
+  .ways dt {
+    font-size: var(--step--1);
     color: var(--ink-3);
-    margin: 0 0 0.75rem;
   }
-  .way .btn {
-    margin-top: auto;
-    align-self: start;
+  .ways dd {
+    margin: 0;
   }
-
-  /* Astro's scoped CSS does not reach a child component's root element, so the
-     form is positioned by this wrapper rather than by a class prop. */
-  .form-wrap {
-    max-width: 44rem;
+  .ways a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--step-1);
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
   }
-
-  /* auto-fit, not repeat(3, 1fr): with phone and WhatsApp unset only the email
-     card renders, and it should fill the row rather than sit at a third. */
-  @media (min-width: 52rem) {
-    .ways {
-      grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  @media (min-width: 60rem) {
+    .contact {
+      padding-block: 4rem 5rem;
+    }
+    .contact__grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      grid-template-rows: auto 1fr;
+    }
+    .contact__form {
+      grid-column: 2;
+      grid-row: 1 / span 2;
     }
   }
 </style>

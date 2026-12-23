@@ -136,10 +136,6 @@ Legend: ✅ decided & implemented here · 🔧 decided, needs your per-site valu
   first); inline event handlers are BANNED — the generator fails the build if
   one appears, because hashes cannot allow them; `frame-ancestors 'self'`
   mirrors `X-Frame-Options: SAMEORIGIN` — change them together.
-- ✅ **HSTS has exactly ONE emitter: the Cloudflare zone setting.** It is
-  deliberately absent from `_headers` — a browser honours only the FIRST
-  Strict-Transport-Security header (RFC 6797). Verify with
-  `curl -sI https://DOMAIN/ | grep -ci strict-transport` → `1`.
 - ✅ **Cache-Control by file class**: pages 5 min + must-revalidate;
   `/_astro/*` (fingerprinted) 1 year + immutable; favicons/OG cards 7 days
   (stable URLs must never be immutable — a regenerated favicon has to land).
@@ -167,7 +163,7 @@ Legend: ✅ decided & implemented here · 🔧 decided, needs your per-site valu
   Cloudflare's git-connected builds — those deploy on push in parallel with
   CI, so a commit that fails an invariant would ship anyway.
 - 🔧 **Zone dashboard settings** (no diff, no history — recorded in
-  PLAYBOOK §6): Full (Strict) SSL, Always Use HTTPS, zone HSTS ON,
+  PLAYBOOK §6): Full (Strict) SSL, Always Use HTTPS,
   www→apex Redirect Rule, Email Obfuscation OFF, Rocket Loader OFF.
 - ⬜ **Custom domain attach + www handling** — per site, PLAYBOOK §6.
 
@@ -587,8 +583,9 @@ Legend: ✅ decided & implemented here · 🔧 decided, needs your per-site valu
   not a grid cell, because a grid turns each inline run into a cell and the
   text wrapped into the numeral column on first render), `.display`, and
   `.reveal` — a scroll-driven `animation-timeline: view()` entry, inside
-  the motion query AND `@supports`, zero JS. The homepage uses all of them
-  as the template's default direction; `/design-direction` decides a site's
+  the motion query AND `@supports`, zero JS. (Since 23 Dec 2026 the homepage's
+  default is the horizon set below; the editorial hero and the bento stay for
+  a site that wants them.) `/design-direction` decides a site's
   own and writes `marketing/design-brief.md` — including § 9, the design
   language (what a button, a card, a band, the rail, a table and each
   state mean on this site, each mapped to its token or class). Constraint
@@ -652,6 +649,23 @@ Legend: ✅ decided & implemented here · 🔧 decided, needs your per-site valu
   measured sweep below. The process is scroll-craft's and taste-skill's,
   with their runtimes refused: every mechanism is CSS (`view()`/`scroll()`
   timelines, `clip-path`, `@property`, `::details-content`).
+- ✅ **The house rules and the horizon default** (23 Dec 2026). The owner's
+  eight design rules live in `marketing/design-brief.md` and hold on every
+  site. The template's own pages were rebuilt to them: `.hero--horizon` with a
+  scene under the copy (`Scene.astro`: an approved photograph, else the drawn
+  sunrise in `Horizon.astro`), a KPI strip from `facts.json`, `.ledger` in
+  place of cards, the contact form in the first screen, thin range sliders and
+  scrollbars, a hairline scroll progress and a cross-page `@view-transition`,
+  all CSS. **The scene is a sibling below the copy, never behind it**: the
+  contrast sweep reads painted background colours, not pixels, so text on a
+  picture would pass unmeasured. Display face: Bricolage Grotesque, SIL OFL,
+  one 41 KB variable woff2, self-hosted and preloaded.
+- ✅ **Generated pictures, with the owner in charge** (23 Dec 2026).
+  `npm run design:images` calls fal.ai (no dependency, plain fetch). It prints
+  the prompt and the price and sends nothing without `--yes`; proofs are
+  gitignored; `--approve` is the only way into `src/assets/generated/`. The
+  key goes to fal.run hosts only. The request flow was tested against a stub,
+  not the live service. A generated picture is a scene and never evidence.
 - ✅ **Every control has every state, in tokens** (27 Sep 2026): one radius
   scale (`--radius-sm` controls · `--radius` panels · `--radius-lg` cards —
   a page whose corners disagree reads as assembled), one ease
@@ -843,6 +857,23 @@ dispatched), in order:
   `transition: all` and a third identical card into the built homepage —
   five findings — then restored. Loosen a threshold only with a dated
   line here.
+- ✅ **The first screen does the job** (`check-design-smells.mjs`, 23 Dec 2026).
+  Every page's h1 ends, and on a page with a form the first field starts,
+  inside the first screen at 375×667 and 1440×900. WHY: the template's own
+  contact page opened on an intro and three cards with the form out of sight,
+  and nobody noticed because each part looked fine. Proven red by pushing the
+  contact page down 900px.
+- ✅ **Page copy is voice-checked too** (`check-voice.mjs`, 23 Dec 2026). WHY:
+  the sweep read the content collections only, so the homepage, About, Contact
+  and every button shipped unchecked. Banned words and phrases now run over
+  `src/pages`, `src/components` and `src/layouts`, along with `fillerPhrases`,
+  the mechanical half of "no unnecessary words or clarifications". Proven red
+  with "In other words" on the homepage.
+- ✅ **Every generated picture is accounted for** (`check-source-rules.mjs`,
+  23 Dec 2026). A file in `src/assets/generated/` needs its row in
+  `imagery.json` with prompt, model, alt text and approval date, one per slot,
+  and every row its file. WHY: nobody can tell a generated office from a real
+  one a year later. Proven red with a stray file; unit-tested.
 - ✅ **`transition: all` and lone `vh` heights banned at the source rung**
   (`scripts/check-source-rules.mjs`, 27 Sep 2026). WHY: both are one line
   long, both are what a generated stylesheet reaches for first, and both
@@ -895,7 +926,7 @@ dispatched), in order:
 - ✅ **Post-deploy live smoke** (`scripts/smoke-live.mjs`, the last step of
   `/ship`) — the automated subset of
   PLAYBOOK §8: zone redirects
-  (www→apex, http→https, trailing slash), real 404s, single HSTS emitter,
+  (www→apex, http→https, trailing slash), real 404s,
   live CSP with hashes, `/hi` + twin negotiation at the edge, machine
   surfaces all 200. Soft-skips green while `origin.mjs` is still
   `example.com` (a red job on day one teaches people to ignore red);

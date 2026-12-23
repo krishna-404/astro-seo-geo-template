@@ -6,6 +6,7 @@ import Faq from '../../components/Faq.astro';
 import Toc from '../../components/Toc.astro';
 import RelatedLinks from '../../components/RelatedLinks.astro';
 import { SITE } from '../../data/site';
+import { longDate } from '../../lib/date';
 import { isPublished } from '../../data/publishing.mjs';
 import { faqPageNode } from '../../lib/faqSchema';
 import { relatedFor, type RelatedCandidate } from '../../lib/related';
@@ -151,7 +152,7 @@ const schema = [
         <p class="term__meta">
           Updated{' '}
           <time datetime={data.updated.toISOString()}>
-            {data.updated.toISOString().slice(0, 10)}
+            {longDate(data.updated)}
           </time>
         </p>
       )
@@ -205,7 +206,7 @@ const schema = [
               {s.retrieved && (
                 <span class="term__retrieved">
                   {' '}
-                  · checked {s.retrieved.toISOString().slice(0, 10)}
+                  · checked {longDate(s.retrieved)}
                 </span>
               )}
             </li>
@@ -216,8 +217,7 @@ const schema = [
 
     <aside class="term__cta" data-pagefind-ignore>
       <p>
-        This entry is part of a sourced glossary — every definition cites where it came
-        from. Spotted an error, or want a term added?
+        Spotted a mistake, or want a term added? Tell us.
       </p>
       <div class="btn-row">
         <a
@@ -244,7 +244,7 @@ const schema = [
     padding: 2rem 1.25rem 4rem;
   }
   .term h1 {
-    font-size: 1.875rem;
+    font-size: var(--step-4);
     line-height: 1.15;
     margin: 0 0 1rem;
   }
@@ -255,10 +255,9 @@ const schema = [
   }
   /* The lift target. Front-loaded answer, visually distinct, first thing after h1. */
   .term__tldr {
-    font-size: 1.125rem;
-    line-height: 1.6;
-    border-left: 3px solid var(--ink);
-    padding-left: 1rem;
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--ink);
     margin: 0 0 2rem;
   }
   .term__def {
@@ -310,9 +309,6 @@ const schema = [
   @media (min-width: 48rem) {
     .term {
       padding: 3rem 1.5rem 5rem;
-    }
-    .term h1 {
-      font-size: 2.25rem;
     }
   }
 </style>

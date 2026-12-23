@@ -248,8 +248,7 @@ const schema = [
               </table>
             </div>
             <p class="fine">
-              Every figure here is recorded with its source in the site's facts file, and a fact
-              this company cannot state honestly is left out rather than estimated.
+              Every figure here has a recorded source.
             </p>
           </div>
         )
@@ -278,9 +277,26 @@ const schema = [
     max-width: 44rem;
   }
   .about h1 {
-    font-size: 1.875rem;
-    line-height: 1.15;
+    line-height: 1.1;
     margin: 0 0 1rem;
+  }
+  .about table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .about :is(th, td) {
+    padding: 0.875rem 1rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--line-2);
+  }
+  .about tr:last-child :is(th, td) {
+    border-bottom: 0;
+  }
+  .about th {
+    width: 38%;
+    font-weight: 600;
+    color: var(--ink-3);
   }
   .about__section {
     margin-top: 2.5rem;
@@ -304,11 +320,5 @@ const schema = [
   }
   .about__cta {
     margin-top: 3rem;
-  }
-
-  @media (min-width: 48rem) {
-    .about h1 {
-      font-size: 2.25rem;
-    }
   }
 </style>

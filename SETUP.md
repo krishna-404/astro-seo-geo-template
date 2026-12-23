@@ -98,6 +98,18 @@ Work top to bottom; later files read earlier ones.
       `node marketing/favicon.mjs`. ⚠ Colour is measured, not eyeballed:
       `npm run build && npm run check:contrast` — do not ship a colour the
       checker rejects; darken it until it passes.
+- [ ] **The fal.ai key** (optional, and worth asking for now) — realistic
+      pictures for the hero and key pages. Create one at
+      <https://fal.ai/dashboard/keys>, add a little credit, then make it
+      available as `FAL_KEY`: in `.env.local` (gitignored) and exported in
+      your shell on your own machine, or as a secret on the cloud
+      environment. In a Claude Code cloud session, ask Claude to request the
+      credential for `queue.fal.run` (header `Authorization`, prefix `Key`);
+      the value is added on the way out, so set `FAL_KEY=proxy` for the
+      command. Allow the hosts `queue.fal.run`, `v3.fal.media` and
+      `v3b.fal.media` if the network is limited. Never paste the key in a
+      chat or commit it. `npm run design:images` says whether it is set.
+      Without it the site keeps the drawn horizon.
 - [ ] **Design direction** — run `/design-direction` before anyone outside
       the team sees the site. It interviews the owner on the visitor's
       journey (what they meet first, what they must believe, the one moment
@@ -107,15 +119,17 @@ Work top to bottom; later files read earlier ones.
       the Day and one awwwards Elements table per band (hero, about,
       pricing, FAQ, stats, team, CTA, contact, footer), live URLs and tags
       (register tags to borrow, tech tags to refuse), plus the galleries and a standing list of the best-designed
-      product sites. It decides type, colour, layout motif, motion, states,
+      product sites. **It shows you two or three design themes and two or
+      three picture themes, and applies nothing until you approve one of
+      each.** It decides type, colour, layout motif, motion, states,
       one signature move and the fingerprint inside the template's
       constraints (AA measured, CSS-only motion, no client JS, LCP), writes
       `marketing/design-brief.md` and applies it through the tokens in
       `global.css` — `--font-display` (self-hosted woff2 in `public/fonts/`,
       `font-src 'self'`), the fluid `--step-*` scale, the band and
       `--on-ink-*` tokens, the radius and ease scale — and the patterns the
-      homepage already uses (editorial hero, bento, numbered rail, inverted
-      band, scroll reveal, the phone menu). Then it proves it: `npm run
+      homepage already uses (horizon hero, KPI strip, numbered rail, ledger,
+      inverted band, scroll reveal, the phone menu). Then it proves it: `npm run
       check:design` (the measured smell sweep, in CI) and `npm run
       design:shoot` (the contact sheets the owner signs off on). A site
       that skips this ships the template's look, and a buyer reads
@@ -197,8 +211,8 @@ committed generated file, commit it; that is the contract.
       organisation has Actions minutes and wants CI as well, restore the
       triggers in `.github/workflows/ci.yml` and add the token as a repo
       secret (CHECKLIST §2).
-- [ ] Walk PLAYBOOK §6 top to bottom — SSL Full (Strict), zone HSTS (the
-      one emitter), www→apex redirect, the OFF-switches (Rocket Loader,
+- [ ] Walk PLAYBOOK §6 top to bottom — SSL Full (Strict),
+      www→apex redirect, the OFF-switches (Rocket Loader,
       Email Obfuscation, Auto Minify, Hotlink Protection), **and the DNS
       records nobody remembers: SPF `-all` + DMARC `p=reject` (yes, even
       though the domain sends no mail — an unprotected domain can be spoofed

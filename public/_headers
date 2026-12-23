@@ -3,12 +3,6 @@
 # wiping it, so the "one location silently drops every inherited security
 # header" trap class does not exist on this platform.
 #
-# HSTS is deliberately ABSENT: a browser honours only the FIRST
-# Strict-Transport-Security header it sees (RFC 6797), so there must be exactly
-# one emitter. On Cloudflare that emitter is the zone-level HSTS setting
-# (dashboard → SSL/TLS → Edge Certificates). Enable it there, then verify with
-# `curl -sI https://DOMAIN/ | grep -ci strict-transport` → exactly 1.
-#
 # Worker-generated responses (anything on wrangler.jsonc's run_worker_first
 # list — /api/*, /hi, negotiated .md, and their pass-throughs) do NOT go
 # through this file — the worker's withSecurityHeaders() sets the same values

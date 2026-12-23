@@ -30,6 +30,7 @@
     "check:contrast": "node scripts/check-contrast.mjs",
     "check:design": "node scripts/check-design-smells.mjs",
     "design:refs": "node scripts/design-refs.mjs",
+    "design:images": "node scripts/design-images.mjs",
     "design:shoot": "node scripts/design-shoot.mjs",
     "indexnow": "node scripts/indexnow.mjs",
     "insights": "node scripts/insights.mjs",

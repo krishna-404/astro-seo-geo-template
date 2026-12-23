@@ -6,6 +6,9 @@ this site. Read `STRATEGY.md` first (it wins every disagreement), then
 and `page-guidelines.md` (what each page type contains), then this. Every
 prompt that produces content ends with: Remove all mannered prose.
 
+Two rules above the rest: no unnecessary words or clarifications, and talk
+like a human to a human (`VOICE-GUIDE.md`, top).
+
 ## What you will write, and to what spec
 
 <!-- TODO per site: formats and lengths. A sensible default: -->

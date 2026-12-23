@@ -3,7 +3,7 @@
  * check-voice.mjs — the quantitative rung of the anti-AI defence.
  *
  * Runs every mechanically checkable rule from src/data/voice.json over the
- * content collections: banned vocabulary (base + site, era tells included),
+ * content collections, and the words and phrases over page copy too: banned vocabulary (base + site, era tells included),
  * banned phrases and sentence openers, assistant residue, shape regexes, and
  * the quantitative thresholds (em-dash density, emoji, stacked bold lead-ins,
  * Title Case headings, heading-level skips, horizontal-rule count).
@@ -23,8 +23,9 @@
  * also in npm run verify and CI, always via this one script.
  */
 
-import { readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { readAll, readEntry, prose as prose_ } from './lib/content.mjs';
+import { textOf } from './lib/pageText.mjs';
 
 const V = JSON.parse(readFileSync('src/data/voice.json', 'utf8'));
 const base = V.base;
@@ -37,7 +38,7 @@ const failWords = [
   ...Object.entries(base.eraWords ?? {}).flatMap(([k, v]) => (k.startsWith('$') ? [] : v)),
   ...(site.bannedWords ?? []),
 ].filter((w) => !allowed.has(w.toLowerCase()));
-const failPhrases = [...base.bannedPhrases, ...(site.bannedPhrases ?? [])].filter(
+const failPhrases = [...base.bannedPhrases, ...(base.fillerPhrases ?? []), ...(site.bannedPhrases ?? [])].filter(
   (p) => !allowed.has(p.toLowerCase())
 );
 
@@ -48,8 +49,9 @@ const failPhrases = [...base.bannedPhrases, ...(site.bannedPhrases ?? [])].filte
  * exists to end (scripts/lib/content.mjs § who wants what). Drafts are
  * excluded: they render nowhere.
  */
-const files = process.argv.length > 2
-  ? process.argv.slice(2)
+const named = process.argv.slice(2);
+const files = named.length
+  ? named.filter((f) => !f.endsWith('.astro'))
   : readAll({ include: ['published', 'scheduled'] }).map((e) => e.file);
 
 let fail = 0;
@@ -173,7 +175,26 @@ for (const f of files) {
   }
 }
 
-if (!fail) console.log(`ok: ${files.length} file(s), no mechanical voice failures${warned ? ' (warnings above are judgement calls, not passes)' : ''}`);
+// ── the pages themselves ───────────────────────────────────────────────────
+// Page copy lives in .astro files, which the content sweep above never opens:
+// the homepage, About, Contact and every button label shipped unchecked. Words
+// and phrases only; the shape rules count markdown and mean nothing here.
+const pages = named.length
+  ? named.filter((f) => f.endsWith('.astro'))
+  : globSync(['src/pages/**/*.astro', 'src/components/*.astro', 'src/layouts/*.astro']);
+for (const f of pages) {
+  const text = textOf(f).replace(/’/g, "'").replace(/\s+/g, ' ').toLowerCase();
+  const hits = [
+    ...failWords.filter((w) => new RegExp(`(?<![\\w-])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])`, 'i').test(text)),
+    ...failPhrases.filter((p) => text.includes(p.toLowerCase())),
+  ];
+  if (!hits.length) continue;
+  fail = 1;
+  console.log(`FAIL ${f}`);
+  for (const h of hits) console.log(`   says "${h}"`);
+}
+
+if (!fail) console.log(`ok: ${files.length} content and ${pages.length} page file(s), no mechanical voice failures${warned ? ' (warnings above are judgement calls, not passes)' : ''}`);
 console.log(`
 UNCHECKABLE by this script — the judgement half of the standard
 (marketing/VOICE-GUIDE.md; a clean run here is NOT a full pass):

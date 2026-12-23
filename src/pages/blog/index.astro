@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE } from '../../data/site';
+import { longDate } from '../../lib/date';
 import { isPublished } from '../../data/publishing.mjs';
 
 const entries = (await getCollection('blog', ({ data }) => isPublished(data))).sort(
@@ -51,9 +52,7 @@ const schema = [
   <div class="blog">
     <h1>Blog</h1>
     <p class="blog__lede">
-      Substance over volume. Every post here carries a named human author, cited
-      sources, and something no model could have produced — the schema in
-      <code>content.config.ts</code> will not build a post without them.
+      What we have learned, written down. Real names, real sources.
     </p>
 
     {entries.length === 0 && <p class="blog__empty">No posts published yet.</p>}
@@ -66,7 +65,7 @@ const schema = [
             <p class="blog__meta">
               {e.data.author.name} ·{' '}
               <time datetime={e.data.published.toISOString()}>
-                {e.data.published.toISOString().slice(0, 10)}
+                {longDate(e.data.published)}
               </time>
             </p>
             <p class="blog__desc">{e.data.description}</p>
@@ -84,7 +83,7 @@ const schema = [
     padding: 2rem 1.25rem 4rem;
   }
   .blog h1 {
-    font-size: 1.875rem;
+    font-size: var(--step-4);
     margin: 0 0 1rem;
   }
   .blog__lede {
@@ -122,9 +121,6 @@ const schema = [
   @media (min-width: 48rem) {
     .blog {
       padding: 3rem 1.5rem 5rem;
-    }
-    .blog h1 {
-      font-size: 2.25rem;
     }
   }
 </style>

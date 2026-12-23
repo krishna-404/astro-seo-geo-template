@@ -30,3 +30,5 @@ pnpm-debug.log*
 # design review surface — screenshots from `npm run design:shoot`, regenerated
 # every run; the readings go in marketing/design-brief.md, not the pixels
 marketing/design/shots/
+# generated pictures the owner has not approved yet (npm run design:images)
+marketing/design/image-proofs/

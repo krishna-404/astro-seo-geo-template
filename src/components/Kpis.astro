@@ -1,0 +1,69 @@
+---
+/**
+ * The numbers a visitor should meet without scrolling.
+ *
+ * Reads src/data/facts.json → kpis, two to four rows, each { value, label,
+ * source }. A row that is TODO, `verified: false` or has no source does not
+ * render (AGENTS rule 1), and with none left the strip disappears: a hero
+ * with no number is better than a hero with an invented one.
+ */
+import facts from '../data/facts.json';
+
+interface Kpi {
+  value: string;
+  label: string;
+  source: string;
+  verified?: boolean;
+}
+
+const todo = (s: string) => !s || /^TODO\b/i.test(s);
+const kpis = ((facts.kpis?.items ?? []) as Kpi[])
+  .filter((k) => !todo(k.value) && !todo(k.label) && !todo(k.source) && k.verified !== false)
+  .slice(0, 4);
+---
+
+{
+  kpis.length > 0 && (
+    <dl class="kpis">
+      {kpis.map((k) => (
+        <div class="kpis__item">
+          <dt>{k.label}</dt>
+          <dd>{k.value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+<style>
+  .kpis {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 1rem;
+    margin: 0;
+  }
+  /* The label is the <dt> and comes first in the source; the number is what
+     the eye should land on, so it is lifted above it visually. */
+  .kpis__item {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.25rem;
+  }
+  .kpis dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--on-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .kpis dt {
+    font-size: var(--step--1);
+    line-height: 1.35;
+    color: var(--on-ink-2);
+  }
+</style>

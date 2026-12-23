@@ -234,7 +234,8 @@ The voice this template writes in is deliberately plain, and it is **stated
 once, as numbered rules, in `marketing/VOICE-GUIDE.md § 3`** — rules 10 to 12
 are the generic half true for any business (lead with *what*; "you/your"
 outnumbers "I/we/our"; the read-aloud test and no false empathy), and rule 13
-is "remove all mannered prose". The per-site specifics — the reader, the
+is "remove all mannered prose". Two rules sit above them all: no unnecessary
+words or clarifications, and talk like a human to a human. The per-site specifics — the reader, the
 stance, the words this brand keeps and bans — are the rest of that file; the
 mechanical bans are data in `src/data/voice.json`; how a piece is written is
 `marketing/content-guidelines.md`.

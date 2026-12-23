@@ -127,7 +127,7 @@ question, and it names the file, the format and the date they gave.
 | Fonts | The licensed files (woff2, or a licence that allows subsetting to woff2) for at most two weights of a display face and a text face; a font without a self-hosting licence cannot be used — the CSP is `font-src 'self'` | `public/fonts/`, `@font-face` in `global.css` |
 | Brand guidelines | The document, if one exists, and which parts are fixed | Cited in `marketing/design-brief.md` |
 | Product screenshots | Access to the product to capture 1440-px-wide screens, or the screens themselves; the hero panel prefers a product screen because it is proof | `src/assets/`, cut through `astro:assets` |
-| Photography | Founder and team headshots, premises, the product in use — real, with usage rights; no stock | `src/assets/`, `src/data/authors.json` |
+| Photography | Founder and team headshots, premises, the product in use — real, with usage rights; no stock. A missing scene can be generated later with the owner's approval (/design-direction § 2b); a missing person, place or product cannot | `src/assets/`, `src/data/authors.json` |
 | Illustration and video | Only if they exist and the style is one the site will keep; video is embedded lazily, never autoplayed | `src/assets/`, page-level |
 | Copy and collateral | Brochures, decks, one-pagers, sales scripts, FAQ lists from support — the source of the buyer's own words | Quoted in `STRATEGY.md`, `writer-brief.md`, `field-notes.md` |
 | Proof | Customer names and logos with written permission, testimonials with the person's sign-off, case studies with numbers and sources, certifications, awards, memberships with links | `src/data/facts.json` with `source`; nothing without permission (VOICE-GUIDE § 5) |

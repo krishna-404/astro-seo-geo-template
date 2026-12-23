@@ -113,7 +113,9 @@ run('site invariants (shared with CI)', 'node scripts/check-invariants.mjs');
 run('worker behavioral smoke test', 'npm run smoke:worker');
 ensureAll(['html-validate', 'playwright', 'axe-core']);
 run('built HTML validates', 'npx html-validate "dist/**/*.html"');
-execSync('npx playwright install chromium', { stdio: 'ignore' }); // no-op when cached
+// No-op when cached. With CHROMIUM_PATH set the three sweeps below use that
+// browser, so there is nothing to download (and a sandbox may not allow it).
+if (!process.env.CHROMIUM_PATH) execSync('npx playwright install chromium', { stdio: 'ignore' });
 run('WCAG AA contrast sweep', 'npm run check:contrast');
 run('axe-core accessibility scan', 'npm run check:a11y');
 run('design-smell sweep (375 + 1440, measured)', 'npm run check:design');

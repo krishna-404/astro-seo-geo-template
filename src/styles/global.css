@@ -19,6 +19,17 @@
  * you rebrand, pick a value that keeps both of those true, or your brighter
  * colour can only live somewhere it neither is text nor carries any.
  */
+/* The template's display face: Bricolage Grotesque (SIL OFL 1.1, licence in
+   public/fonts/), one variable file, headings only. Warm and slightly odd,
+   which is the point: the system stack read as "nothing chosen". A site
+   replaces it in /design-direction § 3.2. */
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  src: url('/fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
 :root {
   /* Brand */
   --brand: #0f4c81;
@@ -39,6 +50,18 @@
   --cream: #fdf9f3;
   --blue-pale: #eaf1fc;
   --blue-tint: #f5f8fe;
+
+  /* The horizon (src/components/Horizon.astro). Decorative only: none of
+     these carries text or sits behind it. The one warm colour on the site is
+     light, so it never competes with --brand, which means "act here". */
+  --sky: #fdf3e7;
+  --sun: #ffb067;
+  --sun-glow: rgba(255, 176, 103, 0.3);
+  --ridge-1: #e3c9bd;
+  --ridge-2: #a9b0c4;
+  --ridge-3: #6786a9;
+  --ridge-4: #2f5c89;
+  --ridge-5: #1a3654;
 
   /* Lines */
   --line: #e8e4dd;
@@ -70,7 +93,7 @@
     'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas,
     'Liberation Mono', monospace;
-  --font-display: var(--font-sans);
+  --font-display: 'Bricolage Grotesque', var(--font-sans);
   --step--1: clamp(0.8125rem, 0.78rem + 0.18vw, 0.9375rem);
   --step-0: clamp(1rem, 0.96rem + 0.22vw, 1.125rem);
   --step-1: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
@@ -461,6 +484,8 @@ p {
 .table-scroll {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-4) transparent;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--white);
@@ -574,7 +599,156 @@ table.cmp tr.is-self td {
    use and records why in marketing/design-brief.md. Borrow composition, type
    and rhythm from the best sites; never their WebGL. */
 
-/* Editorial hero: one oversized, balanced headline; the copy column stays
+/* Horizon hero: the whole first frame. The headline and the one action sit on
+   a plain sky, the scene (Scene.astro: an approved photograph, else the drawn
+   horizon) fills the bottom, and the KPI strip closes the frame in ink. The
+   three together are one viewport tall, so what the page is, what to do and
+   the numbers are all visible before any scroll. */
+.hero--horizon {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+  padding-block: 0;
+  background: var(--sky);
+  min-height: calc(100vh - 60px);
+  min-height: calc(100svh - 60px);
+  min-height: calc(100dvh - 60px);
+}
+.hero__stage {
+  position: relative;
+  z-index: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding-block: 2.25rem 0;
+}
+/* The scene takes whatever height the copy leaves, and never sits behind it. */
+.hero__scene { flex: 1 0 7rem; display: grid; }
+/* A photograph needs more room than a drawing, so the headline gives some up. */
+.hero:has(.scene) h1 { font-size: var(--step-4); }
+.hero--horizon h1 {
+  font-size: var(--step-5);
+  letter-spacing: var(--display-tracking);
+  line-height: var(--display-leading);
+  max-width: 17ch;
+  margin-bottom: 1.25rem;
+}
+.hero--horizon .lede {
+  font-size: var(--step-0);
+  color: var(--ink-2);
+  max-width: 32em;
+  margin-bottom: 1.5rem;
+}
+.hero__foot {
+  position: relative;
+  z-index: 1;
+  background: var(--band-ink);
+  padding-block: 1.25rem;
+}
+@media (min-width: 48rem) {
+  .hero__stage { padding-block: clamp(2.5rem, 8vh, 5rem) 0; }
+  .hero__scene { flex-basis: 16rem; }
+  .hero:has(.scene) .hero__scene { flex-basis: 22rem; }
+  .hero--horizon .lede { font-size: var(--step-1); }
+  .hero__foot { padding-block: 1.75rem; }
+}
+/* A 4K monitor should not get a kilometre of sky. */
+@media (min-width: 64rem) {
+  .hero--horizon { max-height: 64rem; }
+}
+/* Side by side at the desk width: a heading that holds while its list moves. */
+.split {
+  display: grid;
+  gap: 2rem;
+}
+@media (min-width: 60rem) {
+  .split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 5rem; }
+  .split__hold { position: sticky; top: 7rem; align-self: start; }
+}
+
+/* Ledger: term and detail between hairlines. The default for "here are five
+   things"; a card is for the one thing that has to stand apart. */
+.ledger { margin: 0; }
+.ledger > div {
+  display: grid;
+  gap: 0.25rem 2.5rem;
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.ledger dt {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.ledger dd { margin: 0; max-width: 38em; }
+@media (min-width: 60rem) {
+  .ledger > div { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); padding-block: 2rem; }
+}
+
+/* A quiet second action: text and an arrow that leans forward on hover. */
+.link-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding-inline: 0.5rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+.link-go::after {
+  content: '';
+  width: 0.45em;
+  height: 0.45em;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+.band--ink .link-go { color: var(--on-ink); }
+
+/* Sliders are a hairline with a full-size thumb: 2px of track, 44px to grab.
+   For a calculator or a filter (/search is the JS pattern to copy). */
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: linear-gradient(var(--ink-4), var(--ink-4)) center / 100% 2px no-repeat;
+  cursor: pointer;
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--brand);
+  box-shadow: 0 0 0 4px var(--white), var(--shadow);
+}
+input[type='range']::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--brand);
+  box-shadow: 0 0 0 4px var(--white), var(--shadow);
+}
+input[type='range']:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Editorial hero: the alternative to the horizon, unused by the template's own
+   pages and kept for /design-direction. One oversized, balanced headline; the copy column stays
    narrow while the section runs full-bleed. A soft radial glow in the brand
    tint sits behind it — pale enough that every text token still clears AA
    against it (the contrast sweep composites the gradient). */
@@ -678,7 +852,7 @@ table.cmp tr.is-self td {
 .rail li {
   counter-increment: rail;
   position: relative;
-  padding: 0 0 0.875rem 2.25rem;
+  padding: 0 0 0.875rem 2.5rem;
   border-bottom: 1px solid var(--line-2);
 }
 .rail li:last-child { border-bottom: 0; padding-bottom: 0; }
@@ -722,6 +896,27 @@ table.cmp tr.is-self td {
       from { opacity: 0; translate: 0 1.25rem; }
       to { opacity: 1; translate: 0 0; }
     }
+  }
+  /* Page to page: the browser cross-fades two documents instead of blinking
+     between them, and the header stays put. No JavaScript; a browser without
+     cross-document view transitions navigates as it always did. */
+  @view-transition { navigation: auto; }
+  ::view-transition-group(*) { animation-duration: 220ms; }
+
+  /* The numbered rail inks in as it is read: each step starts pale and its
+     rule draws across as it enters. */
+  @supports (animation-timeline: view()) {
+    .rail--draw li { background: linear-gradient(var(--brand), var(--brand)) left bottom / 0 1px no-repeat; }
+    .rail--draw li {
+      animation: draw linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 45%;
+    }
+    @keyframes draw { to { background-size: 100% 1px; } }
+  }
+  .link-go::after { transition: transform var(--dur-hover) var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    .link-go:hover::after { transform: translateX(4px) rotate(45deg); }
   }
   /* The lift is gated to a real pointer: on touch, :hover sticks after a tap
      and the card stays raised until the next tap somewhere else. */

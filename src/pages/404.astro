@@ -10,23 +10,18 @@ import { SITE } from '../data/site';
 >
   <section class="band band--white nf">
     <div class="wrap">
-      <p class="eyebrow">404</p>
-      <h1>That page doesn't exist.</h1>
+      <h1>We can't find that page</h1>
       <p class="lede">
-        The address may have been mistyped, or the page has moved. Nothing is on fire —
-        try one of these.
+        It may have moved, or the link has a typo. Search usually finds it.
       </p>
       <div class="btn-row">
         <a
           class="btn btn--primary"
-          href="/"
-          data-umami-event="cta-home"
-          data-umami-event-place="404">Back to the homepage</a
+          href="/search"
+          data-umami-event="cta-search"
+          data-umami-event-place="404">Search the site</a
         >
-        <a class="btn" href="/search" data-umami-event="cta-search" data-umami-event-place="404"
-          >Search the site</a
-        >
-        <a class="btn" href="/blog" data-umami-event="cta-blog" data-umami-event-place="404">Blog</a>
+        <a class="btn" href="/" data-umami-event="cta-home" data-umami-event-place="404">Homepage</a>
         <a
           class="btn"
           href="/contact"

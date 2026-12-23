@@ -1,6 +1,6 @@
 # Content inventory
 
-Generated 2026-09-27 by `npm run inventory` — do not hand-edit; regenerate instead.
+Generated 2026-12-23 by `npm run inventory` — do not hand-edit; regenerate instead.
 Check this before pitching anything new: new pieces extend clusters, they do not
 duplicate them. Live URLs are permalinks; a scheduled piece goes live on the first
 build after its date, and a draft renders nowhere until it flips.

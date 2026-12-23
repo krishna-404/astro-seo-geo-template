@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { SITE, FOUNDER_SLUG } from '../../data/site';
+import { longDate } from '../../lib/date';
 import { isPublished } from '../../data/publishing.mjs';
 import authorsData from '../../data/authors.json';
 
@@ -93,7 +94,7 @@ const schema = [
             <a href={`/blog/${p.id}`}>{p.data.title}</a>
             <p class="author__meta">
               <time datetime={p.data.published.toISOString()}>
-                {p.data.published.toISOString().slice(0, 10)}
+                {longDate(p.data.published)}
               </time>
             </p>
             <p class="author__desc">{p.data.description}</p>

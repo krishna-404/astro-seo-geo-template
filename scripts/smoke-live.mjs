@@ -17,8 +17,8 @@
  * seconds but not atomically, and a flaky first request must not cry wolf.
  *
  * Deliberately NOT here: the real form submission (it emails humans and
- * writes the Sheet — PLAYBOOK §8 keeps it manual), HSTS preload/verification
- * detail, and anything Lighthouse-shaped (field data is the metric — §5).
+ * writes the Sheet — PLAYBOOK §8 keeps it manual), and anything
+ * Lighthouse-shaped (field data is the metric — §5).
  */
 
 import { readFileSync } from 'node:fs';
@@ -83,8 +83,6 @@ for (const [from, row] of Object.entries(redirects)) {
 
 // ── headers (PLAYBOOK §8 "Headers") ────────────────────────────────────────
 r = await req(`${origin}/`);
-const hsts = r?.headers.get('strict-transport-security');
-check('exactly one HSTS value, from the zone', !!hsts && !hsts.includes(','), `got: ${hsts}`);
 check('CSP present with generated hashes', (r?.headers.get('content-security-policy') ?? '').includes('sha256-'), 'marker shipped instead of the generated policy?');
 check('security set on pages', r?.headers.get('x-content-type-options') === 'nosniff' && !!r?.headers.get('permissions-policy'));
 

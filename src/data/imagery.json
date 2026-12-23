@@ -1,0 +1,5 @@
+{
+  "$comment": "The ledger of every generated image on this site: what it shows, how it was made, and who approved it. `images` rows are written by `npm run design:images -- --approve` (scripts/design-images.mjs). `themes` are the 2–3 image directions put to the owner, written by /design-direction § 2b as {id, name, prompt (the look: light, colour, lens, mood), scene (what the proof shows), chosen (true on the one the owner picked)}; one is chosen before any slot is generated. `images` has one row per file in src/assets/generated/, and scripts/check-source-rules.mjs fails a file with no row, a row with no file, a row with no alt text, and a row the owner has not approved. `slot` is where it renders (`home-hero` is wired in src/components/Scene.astro). RULE: a generated image sets a scene; it never stands in for evidence. No invented team, customer, office, product screen, certificate or result — those are real photographs or they are absent (marketing/VOICE-GUIDE.md § 5).",
+  "themes": [],
+  "images": []
+}

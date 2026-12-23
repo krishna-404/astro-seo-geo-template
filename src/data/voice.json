@@ -127,6 +127,15 @@
       "marks a shift",
       "represents a shift"
     ],
+    "$fillerComment": "Words that add length and no meaning: throat-clearing, and clarifications of a sentence that should have been clear. Owner's rule, 2026-12-23: do not fill with unnecessary words and clarifications; talk like a human to a human. Failing, not watched, because deleting the phrase always leaves a better sentence.",
+    "fillerPhrases": [
+      "in other words", "to be clear", "to put it simply", "simply put", "put simply", "needless to say",
+      "it goes without saying", "as mentioned", "as previously mentioned", "as noted above", "as we all know",
+      "what this means is", "what that means is", "that being said", "with that being said", "with that said", "having said that",
+      "rest assured", "please note that", "keep in mind that", "it's important to", "it is important to", "it's worth noting",
+      "when it comes to", "for all intents and purposes", "at this point in time", "due to the fact that",
+      "in the event that", "whether you're a", "look no further", "we understand that", "we're passionate about"
+    ],
     "bannedOpeners": [
       "Moreover,",
       "Furthermore,",

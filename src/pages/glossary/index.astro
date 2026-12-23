@@ -60,9 +60,7 @@ const schema = [
   <div class="gloss">
     <h1>Glossary</h1>
     <p class="gloss__lede">
-      Definitions written to be quoted: a short answer up top, sources at the bottom,
-      and nothing in between that a reader has to wade through. The schema requires at
-      least one source per entry — no source, no page.
+      The words of this trade, in plain English. Every entry names its source.
     </p>
 
     {
@@ -73,7 +71,7 @@ const schema = [
             {g.items.map((e) => (
               <li>
                 <a href={`/glossary/${e.id}`}>{e.data.term}</a>
-                <span> — {e.data.shortDefinition}</span>
+                <p>{e.data.shortDefinition}</p>
               </li>
             ))}
           </ul>
@@ -90,7 +88,7 @@ const schema = [
     padding: 2rem 1.25rem 4rem;
   }
   .gloss h1 {
-    font-size: 1.875rem;
+    font-size: var(--step-4);
     margin: 0 0 1rem;
   }
   .gloss__lede {
@@ -102,9 +100,8 @@ const schema = [
     margin-bottom: 2.5rem;
   }
   .gloss__group h2 {
-    font-size: 1.125rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-size: var(--step-1);
+    letter-spacing: -0.01em;
     color: var(--ink-3);
     margin: 0 0 0.75rem;
   }
@@ -120,14 +117,15 @@ const schema = [
   }
   .gloss__group a {
     font-weight: 700;
+    font-size: var(--step-1);
+  }
+  .gloss__group p {
+    margin: 0.25rem 0 0;
   }
 
   @media (min-width: 48rem) {
     .gloss {
       padding: 3rem 1.5rem 5rem;
-    }
-    .gloss h1 {
-      font-size: 2.25rem;
     }
   }
 </style>

@@ -83,6 +83,29 @@ buckets so one page answers the whole fan-out)
   DefinedTerm, FAQPage, Organization, BreadcrumbList, Dataset for original
   research, SoftwareApplication or Service where it applies.
 
+## 2a. What the visitor wants, and what the first screen gives them
+
+Written before the page is designed: one sentence on who arrives, from where,
+wanting what. This is the starting answer per type; the page's own query
+(`keyword-map.md`) sharpens it.
+
+| Page | They arrive wanting | First screen, no scrolling | What makes it pleasant |
+|---|---|---|---|
+| Home | to know if this is for them | what you do, for whom, one button, the key numbers | the hero picture |
+| Money page | to know if it fits, and the price | the outcome, the price or how it is set, one button | the product itself, large |
+| Comparison | to choose, today | the verdict for each kind of buyer, then the table | an honest "pick them if…" |
+| Pricing | the number | the plans and what each costs | what it costs *them*: a thin slider, if there is a real formula |
+| About | to decide whether to trust you | who is behind it, since when, key facts | a real face |
+| Contact | to reach a person | the form's first field, the direct address, when you reply | few fields, and a human line after sending |
+| Blog post | the answer | the headline, who wrote it, the answer in two or three sentences | the figure |
+| Glossary entry | what the word means | the definition, in one sentence | an example from their day |
+| Tool | their result | the inputs, prefilled, and a result already showing | it changes as they move the slider |
+| 404 | to get back on track | plain words, search, home | no blame |
+
+`check:design` measures the parts a browser can: the headline and the first
+form field have to be inside the first screen at 375 and 1440, and the hero's
+button inside the phone's.
+
 ## 2. Per page type
 
 ### Homepage
