@@ -47,7 +47,6 @@ import { join, extname, relative, sep } from 'node:path';
 import { sourceProblems, foldedTimelines } from './lib/motion.mjs';
 
 const DIST = 'dist';
-const PORT = 4331; // 4319 contrast · 4321 astro dev · 4323 a11y · 4327 design
 const failures = [];
 const bad = (check, where, detail) => failures.push(`[${check}] ${where}: ${detail}`);
 
@@ -95,7 +94,8 @@ const server = createServer(async (req, res) => {
     res.writeHead(404).end();
   }
 });
-await new Promise((r) => server.listen(PORT, r));
+await new Promise((r) => server.listen(0, r)); // any free port: several sites are often checked at once
+const PORT = server.address().port;
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 
 const y = (page) => page.evaluate(() => Math.round(window.scrollY));
@@ -185,7 +185,7 @@ const WORDS = () => {
 };
 const some = (list) => list.slice(0, 3).map((t) => `"${t}"`).join(', ') + (list.length > 3 ? ` and ${list.length - 3} more` : '');
 
-const HERO = 'main :is(.hero, [data-hero])';
+const HERO = 'main :is(.hero, [data-hero], [data-hold])';
 let films = 0;
 const wordsWithMotion = new Map();
 for (const [width, height] of [[390, 844], [1440, 900]]) {
