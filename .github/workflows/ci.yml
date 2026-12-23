@@ -96,6 +96,9 @@ jobs:
       - name: Content inventory is current
         run: node scripts/content-inventory.mjs --check
 
+      - name: Site checklist names real tests and is current
+        run: node scripts/site-checklist.mjs
+
       # `npm run build` is `astro check && check:worker && sheets && llms &&
       # astro build && markdown-twins && search:index`, so this covers types,
       # the zod content schemas, the actual render and the search index in one

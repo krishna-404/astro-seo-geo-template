@@ -23,6 +23,7 @@ npm test --silent
 node scripts/check-voice.mjs
 node scripts/check-link-graph.mjs
 node scripts/content-inventory.mjs --check
+node scripts/site-checklist.mjs > /dev/null || node scripts/site-checklist.mjs
 
 node scripts/check-collection-routes.mjs
 

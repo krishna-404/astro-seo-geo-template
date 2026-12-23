@@ -76,6 +76,7 @@ run('motion rules over the source', 'node scripts/check-motion.mjs --source');
 run('unit tests (node --test)', 'npm test');
 run('mechanical voice check (anti-AI rules)', 'node scripts/check-voice.mjs');
 run('site-wide link graph (orphans, dead links, junk anchors)', 'node scripts/check-link-graph.mjs');
+run('the site checklist names real tests and is current', 'node scripts/site-checklist.mjs');
 run('content inventory is current', 'node scripts/content-inventory.mjs --check');
 run('collection routes exist', 'node scripts/check-collection-routes.mjs');
 run('content image references', 'node scripts/check-content-images.mjs');

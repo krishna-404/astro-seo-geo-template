@@ -68,6 +68,8 @@ and cited everywhere else; `AGENTS.md § Content rules` is the index of which.
 | `VOICE-GUIDE.md` | The voice: the two rules above all others, reader, stance, house rules (§ 3), integrity rails, the ship checklist (§ 6) | `/onboard-marketing` |
 | `writer-brief.md` | The one-page brief a writer works from: piece types, the pre-flight, the review gates | `/onboard-marketing` |
 | `content-guidelines.md` | How every piece is written — and § 2 is the fuel rule | Fixed |
+| `site-checklist.md` | What a finished site has, and what checks each item. Written by `npm run checklist -- --update` | Generated |
+| `site-check.json` | What Claude found when it read each page, and the rules that do not fit this site | Written by `npm run checklist` |
 | `page-guidelines.md` | What each page type contains, including the citation checklist `npm run audit:pages` scores | Fixed |
 | `keyword-map.md` | One row per page: the query it claims, its status, its evidence. High-intent at the top | `/keyword-map` |
 | `runbook.md` | Who does what each day, week, month and quarter — and "Your ten minutes today" | Fixed |

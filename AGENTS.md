@@ -194,6 +194,7 @@ wins any conflict.
 | How a piece is written | `marketing/content-guidelines.md` |
 | What each page's visitor wants and what the first screen gives them | `marketing/page-guidelines.md § 2a` |
 | Generated pictures: prompt and price shown first, the owner approves each one, a scene and never evidence | `.claude/skills/design-direction/SKILL.md § 2b`; the ledger is `src/data/imagery.json` |
+| What a finished site has, and what checks each item; `npm run checklist` | `marketing/site-checklist.md` |
 | What each page type contains; `npm run audit:pages` scores it, new pieces clear 70 | `marketing/page-guidelines.md` |
 | The fuel rule — field notes are an add-on, never a gate | `marketing/content-guidelines.md § 2` |
 | The funnel ladder | `marketing/STRATEGY.md § 5` |
@@ -327,6 +328,7 @@ Three more that own themselves:
 | The design direction (tokens, a pattern, the homepage composition) | `marketing/design-brief.md` in the same commit (the fingerprint table if the motif, hero, band order, close, type or signature move changed); `npm run check:design`; re-shoot and re-read the contact sheets |
 | A picture on the site (generated) | `npm run design:images`, never a file dropped into `src/assets/generated/` by hand: `check-source-rules` fails one with no row, no alt text or no approval date |
 | Brand colour / favicon.svg | Edit the literal `BRAND_BG` in `marketing/favicon.mjs`, the `:root` tokens in `marketing/og/page.html` (they mirror `global.css`), and `--brand` in `marketing/og/default.html`; then `node marketing/favicon.mjs`, `node marketing/og/render.mjs`, re-run the page cards, `npm run check:contrast` |
+| What a finished site has (`scripts/site-checklist.json`, `lib/site-rules.mjs`) | In the template first, with a break in `site-rules.test.mjs`; `npm run checklist -- --update`; then `template:pull` in each site |
 | Any vendor or data collection | `src/data/privacy.json` in the same commit |
 | Domain | `src/data/origin.mjs` (one place) |
 | Sheet tabs | `src/data/sheets.config.json` (build) — the worker reads the same file |

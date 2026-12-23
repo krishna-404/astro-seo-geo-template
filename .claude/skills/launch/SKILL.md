@@ -30,6 +30,8 @@ Every prompt that drafts copy here ends with the standing line from
    through the form, demo bookings, sign-ups, pre-orders, investor
    meetings. Write it into `STRATEGY.md § 8` with the date.
 
+5. `npm run checklist -- --gate` green: every page read, no failed answer.
+
 A gate item the owner cannot resolve today stops the announcement, not
 the session: everything in § 2 that does not depend on it proceeds, and
 the item goes to `DATA-SHEET.md` in the owner's words.

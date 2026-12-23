@@ -11,8 +11,8 @@ build after its date, and a draft renders nowhere until it flips.
 | glossary | 2 | 409 |
 | solutions | 0 | 0 |
 | comparison | 0 | 0 |
-| static pages | 11 | — |
-| **total** | **15** | **1,098** |
+| static pages | 13 | — |
+| **total** | **17** | **1,098** |
 
 ## blog
 
@@ -53,3 +53,5 @@ build after its date, and a draft renders nowhere until it flips.
 | https://example.com/glossary | `src/pages/glossary/index.astro` |
 | https://example.com/privacy-policy | `src/pages/privacy-policy.astro` |
 | https://example.com/search | `src/pages/search.astro` |
+| https://example.com/sitemap | `src/pages/sitemap.astro` |
+| https://example.com/terms | `src/pages/terms.astro` |
