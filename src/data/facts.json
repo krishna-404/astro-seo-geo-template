@@ -83,6 +83,15 @@
       "value": [],
       "source": "TODO"
     },
+    "local": {
+      "$comment": "Only for a business customers visit, or that travels to them. Filled, it shows on /contact with LocalBusiness data beside it; empty, neither exists. Keep it word for word the same as the Google Business Profile (ACTIONS A-L18). type is the schema.org LocalBusiness subtype, e.g. Dentist, or LocalBusiness. mapUrl is the profile's share link. hours: one entry per set of days, e.g. { \"days\": [\"Monday\", \"Tuesday\"], \"opens\": \"09:00\", \"closes\": \"18:00\" }. Leave street empty for a business that only travels to its customers, and list areaServed.",
+      "type": { "value": "TODO", "source": "TODO" },
+      "street": { "value": "TODO", "source": "TODO" },
+      "postalCode": { "value": "TODO", "source": "TODO" },
+      "areaServed": { "value": [], "source": "TODO" },
+      "hours": { "value": [], "source": "TODO" },
+      "mapUrl": { "value": "TODO", "source": "TODO" }
+    },
     "social": {
       "$comment": "The company's OWN profiles, as absolute URLs, and only accounts that exist and are active — these become the Organization node's `sameAs`, which is how an engine corroborates the entity. A dead profile there weakens every other claim. The founder's personal profile belongs on the Person node (company.founder.linkedin), not here.",
       "value": []

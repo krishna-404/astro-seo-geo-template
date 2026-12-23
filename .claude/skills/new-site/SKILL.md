@@ -192,6 +192,7 @@ up only the decisions that actually depend on it.
 10. **Privacy, consent and the trust pages** (CHECKLIST §5). Cookieless by
     default; every vendor that sets a cookie gated by the banner;
     `privacy.json` cleared and published in the same commit as any vendor;
+    `terms.json` filled and approved by the owner;
     the trust pages the markets require (privacy policy, terms, an imprint
     or legal-identity page where the jurisdiction demands one, the about
     page with real people) written from `brief.md § Legal identity`, never
@@ -219,7 +220,8 @@ up only the decisions that actually depend on it.
     internal links wired, the proof from the asset register placed where it
     is relevant (with its permission on file). *Examples:* the ranking page
     for each seeded query, torn down for structure, schema and FAQ. *Exit:*
-    `npm run verify` green; no orphan pages; every page traces to a
+    `npm run verify` green; every page read (`npm run checklist -- --gate`);
+    no orphan pages; every page traces to a
     keyword-map row; the placeholder grep in SETUP.md is clean.
 
 12. **Launch** (/launch; PLAYBOOK §8; `marketing/launch-playbook.md`). The

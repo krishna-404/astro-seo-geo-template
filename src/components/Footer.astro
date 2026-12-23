@@ -1,7 +1,20 @@
 ---
-import { SITE, CONTACT, FOOTER_NAV, ANALYTICS } from '../data/site';
+import { SITE, CONTACT, FOOTER_NAV, LEGAL_NAV, ANALYTICS } from '../data/site';
+import { company, filled, filledList } from '../lib/companyFacts';
 
 const year = new Date().getFullYear();
+
+/** The company's own profiles, by the site they are on. Shown because the
+ *  Organization data names them, and data a visitor cannot see is not trusted. */
+const mapUrl = filled(company.local.mapUrl);
+const NAMES: Record<string, string> = { 'linkedin.com': 'LinkedIn', 'youtube.com': 'YouTube', 'x.com': 'X', 'github.com': 'GitHub', 'wa.me': 'WhatsApp' };
+const profiles = [
+  ...(mapUrl ? [{ label: 'Google Maps', href: mapUrl }] : []),
+  ...filledList(company.social).map((href) => {
+    const host = new URL(href).hostname.replace(/^(www|in|m)\./, '');
+    return { label: NAMES[host] ?? host.replace(/\.\w+$/, '').replace(/^./, (c) => c.toUpperCase()), href };
+  }),
+];
 ---
 
 <footer class="ftr">
@@ -48,7 +61,14 @@ const year = new Date().getFullYear();
 
   <div class="wrap ftr__legal">
     <span>© {year} {SITE.name}</span>
-    <a href="/privacy-policy">Privacy policy</a>
+    {LEGAL_NAV.map((l) => <a href={l.href}>{l.label}</a>)}
+    {
+      profiles.map((p) => (
+        <a href={p.href} rel="me noopener" data-umami-event="profile" data-umami-event-place="footer">
+          {p.label}
+        </a>
+      ))
+    }
     {
       /* Withdrawing consent has to be as easy as giving it, so the banner is
          re-openable from every page. A link, not a button, so it still reads as

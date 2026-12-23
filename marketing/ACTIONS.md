@@ -152,6 +152,22 @@ file) · `entries:<file>:<days>` (newest `## YYYY-MM-DD` heading) ·
 **How:** Pick one design theme and one picture theme from the shots and proofs sent in the session. The answers are recorded in `marketing/design-brief.md § Themes put to the owner`. "You decide" counts, and is recorded as that.
 **Done:**
 
+### A-C01 · Approve the terms of use ⬜
+
+**Phase:** launch
+**Check:** nogrep:src/data/terms.json:"draft":\s*true|"TODO
+**Why:** A payment provider, an app store and a careful buyer all look for terms. Only the owner can agree to them.
+**How:** Read `/terms`. Fill the TODOs in `src/data/terms.json` and the company details in `privacy.json`, then set `status.draft` to `false`. A site that sells online adds its payment, refund and delivery terms.
+**Done:**
+
+### A-C02 · Claim and complete the Google Business Profile ⬜
+
+**Phase:** launch
+**Check:** manual
+**Why:** For a business with a place customers visit, or an area it travels to, the profile decides who is shown on the map. Mark this 🚫 for a business with neither.
+**How:** business.google.com: claim it, then fill the address or service area, hours, main and extra categories, description, services, booking link, logo, and photos of the outside, the inside, the work and the people. Copy the same details into `facts.json → company.local`, word for word, so /contact shows them.
+**Done:**
+
 ### A-L14 · Run the launch announcement ⬜
 
 **Phase:** launch
@@ -354,6 +370,22 @@ between a green battery and the live site (`marketing/STRATEGY.md § 9`). Add
 **How:** Run `/interview` in a session; it appends dated entries to `marketing/field-notes.md`.
 **Done:**
 
+### A-C03 · Look after the Google Business Profile ⬜
+
+**Phase:** monthly
+**Check:** manual:31
+**Why:** Google shows recent reviews and photos first, and an unanswered bad review is the first thing a buyer reads. Mark this 🚫 with A-C02.
+**How:** Reply to every new review. Add a photo and a post. Ask the month's customers for a review, all of them, with nothing offered in return.
+**Done:**
+
+### A-C04 · Read who links to us and who mentions us ⬜
+
+**Phase:** monthly
+**Check:** manual:31
+**Why:** A new link shows what works. A page that names us without a link is the easiest link there is to ask for.
+**How:** Search Console → Links → Top linking sites, against last month. Search the brand name in quotes for the past month, or set a Google Alert for it. New ones go in `marketing/link-targets.md`.
+**Done:**
+
 ## Quarterly
 
 ### A-Q01 · Full crawl of the live site ⬜
@@ -386,6 +418,30 @@ between a green battery and the live site (`marketing/STRATEGY.md § 9`). Add
 **Check:** entries:marketing/design-refs.md:92
 **Why:** A design direction decided against last year's awwwards page is next year's template look. The sweep is dated and machine-read, so "what the category is doing now" is a diff between two sweeps, not a memory.
 **How:** `npm run design:refs -- --category <slug>`, then `/design-direction` § 5 (Revisit): diff the register and tech tag counts against the previous sweep, re-read three or four sites and the element table of any band the site is about to change, and either date a decision in `marketing/design-brief.md` or write down why the direction stands.
+**Done:**
+
+### A-C05 · Check our details on every listing ⬜
+
+**Phase:** quarterly
+**Check:** manual:92
+**Why:** An old phone number on one directory is copied by the next, and by the AI assistants that read them.
+**How:** Open each `live` row in `marketing/link-targets.md`. Name, address, phone and website must match /contact exactly. A business with a place customers visit also checks Google, Apple Maps, Bing Places, Facebook and the directories its own market uses (in India: Justdial, IndiaMART).
+**Done:**
+
+### A-C06 · Make one real pitch ⬜
+
+**Phase:** quarterly
+**Check:** manual:92
+**Why:** AI assistants repeat what other sites say about a company. Only a person can earn that.
+**How:** Pick one: a journalist, a guest piece, a podcast, a talk, a partner's page, an award. Send it with a page or a number of ours that is worth their readers' time. The weekly report proposes candidates.
+**Done:**
+
+### A-C07 · Publish one thing worth linking to ⬜
+
+**Phase:** quarterly
+**Check:** manual:92
+**Why:** Original numbers and working tools are cited. Another article on the same subject rarely is.
+**How:** Give a session one of: numbers from your own work, a customer result with permission to publish it, or a small calculation buyers do by hand. It builds the page with /write-content.
 **Done:**
 
 ## Annual

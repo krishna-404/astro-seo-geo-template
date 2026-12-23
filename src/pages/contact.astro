@@ -9,15 +9,22 @@
  * email address is deliberately on the page: some visitors will not type into
  * a form, and an address that exists only inside data files appears nowhere a
  * human can copy. Optional channels (phone, WhatsApp) render only when
- * site.ts → CONTACT carries them — an empty string hides the card.
+ * site.ts → CONTACT carries them — an empty string hides the card. Address,
+ * area and hours work the same way from facts.json → company.local.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ContactForm from '../components/ContactForm.astro';
 import { CONTACT, SITE } from '../data/site';
+import { dayNames, localBusiness } from '../lib/companyFacts';
 
 const title = `Contact ${SITE.name}`;
 const description =
   'Send us a message or email us directly. A person reads every one, and we usually reply within one working day. Tell us what you need.';
+
+const local = localBusiness();
+const streetLine = local?.street
+  ? [local.street, local.place.city, local.place.region, local.postalCode].filter(Boolean).join(', ')
+  : null;
 
 /**
  * ContactPage plus a ContactPoint hung off the site-wide Organization node.
@@ -41,6 +48,40 @@ const schema = [
     ...(CONTACT.phone ? { telephone: CONTACT.phone } : {}),
     availableLanguage: ['en'],
   },
+  // Only what the page prints below: the same words, for a machine.
+  ...(local
+    ? [
+        {
+          '@type': local.type,
+          '@id': `${SITE.url}/contact#place`,
+          name: SITE.name,
+          url: SITE.url,
+          parentOrganization: { '@id': `${SITE.url}/#organization` },
+          email: CONTACT.email,
+          ...(CONTACT.phone ? { telephone: CONTACT.phone } : {}),
+          address: {
+            '@type': 'PostalAddress',
+            ...(local.street ? { streetAddress: local.street } : {}),
+            ...(local.postalCode ? { postalCode: local.postalCode } : {}),
+            addressLocality: local.place.city,
+            addressRegion: local.place.region,
+            addressCountry: local.place.country,
+          },
+          ...(local.areas.length > 0 ? { areaServed: local.areas } : {}),
+          ...(local.hours.length > 0
+            ? {
+                openingHoursSpecification: local.hours.map((h) => ({
+                  '@type': 'OpeningHoursSpecification',
+                  dayOfWeek: h.days,
+                  opens: h.opens,
+                  closes: h.closes,
+                })),
+              }
+            : {}),
+          ...(local.mapUrl ? { hasMap: local.mapUrl } : {}),
+        },
+      ]
+    : []),
 ];
 ---
 
@@ -97,6 +138,47 @@ const schema = [
                   Message us
                 </a>
               </dd>
+            </div>
+          )
+        }
+        {
+          streetLine && (
+            <div>
+              <dt>Visit</dt>
+              <dd>
+                {local?.mapUrl ? (
+                  <a
+                    href={local.mapUrl}
+                    rel="noopener"
+                    data-umami-event="cta-directions"
+                    data-umami-event-place="contact-page"
+                  >
+                    {streetLine}
+                  </a>
+                ) : (
+                  streetLine
+                )}
+              </dd>
+            </div>
+          )
+        }
+        {
+          local && local.areas.length > 0 && (
+            <div>
+              <dt>We work in</dt>
+              <dd>{local.areas.join(', ')}</dd>
+            </div>
+          )
+        }
+        {
+          local && local.hours.length > 0 && (
+            <div>
+              <dt>Hours</dt>
+              {local.hours.map((h) => (
+                <dd>
+                  {dayNames(h.days)}, {h.opens} to {h.closes}
+                </dd>
+              ))}
             </div>
           )
         }

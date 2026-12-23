@@ -13,10 +13,21 @@ top to bottom. `npm run aeo` scores the panel's recency as one of its levers.
 
 **How to run it (20 minutes).** Logged out where possible, target-market
 location if the assistant allows one. Ask each prompt in
-each assistant, then record: brands named (in order), the pages cited (domain
-and URL), whether this site appeared and where, and the one line the answer
-opened with. Do not argue with the assistant or ask follow-ups — the first
+each assistant, then record one row per answer in the table below. Do not argue with the assistant or ask follow-ups — the first
 answer is the one a buyer reads.
+
+```
+| Assistant | Prompt | Us: named, cited, or absent | Place | Brands named, in order | Pages cited | Wrong about us |
+|---|---|---|---|---|---|---|
+```
+
+*Named* means the answer says the brand; *cited* means it links to a page of
+ours. *Wrong about us* holds any fact the answer got wrong: correct it on the
+page that should say it, then on the listing the answer read it from. Close the
+run with two lines: our share (answers that name us ÷ all brand mentions), and
+where the assistants disagree. Ask ChatGPT, Perplexity, Gemini, Copilot and
+Claude every time; add Google's AI Mode, Meta AI and Grok when your buyers use
+them.
 
 **The prompt set.** Drawn from `src/data/intent.json`'s watch list (the
 transactional queries a buyer with budget types) and the questions the ICP

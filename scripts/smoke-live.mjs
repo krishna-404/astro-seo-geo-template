@@ -86,6 +86,27 @@ r = await req(`${origin}/`);
 check('CSP present with generated hashes', (r?.headers.get('content-security-policy') ?? '').includes('sha256-'), 'marker shipped instead of the generated policy?');
 check('security set on pages', r?.headers.get('x-content-type-options') === 'nosniff' && !!r?.headers.get('permissions-policy'));
 
+check('text is compressed', /^(br|gzip|zstd)$/.test(r?.headers.get('content-encoding') ?? ''), `content-encoding: ${r?.headers.get('content-encoding')}`);
+check('pages are cached at the edge', !!r?.headers.get('cf-cache-status') && /max-age=[1-9]/.test(r?.headers.get('cache-control') ?? ''), `cf-cache-status: ${r?.headers.get('cf-cache-status')}, cache-control: ${r?.headers.get('cache-control')}`);
+
+// The fonts and scripts Astro fingerprints never change under one name.
+const asset = (await r?.text())?.match(/(?:href|src)="(\/(?:_astro|fonts)\/[^"]+)"/)?.[1];
+if (asset) {
+  r = await req(`${origin}${asset}`);
+  const age = Number((r?.headers.get('cache-control') ?? '').match(/max-age=(\d+)/)?.[1] ?? 0);
+  check(`${asset} is cached for at least a week`, age >= 604800, `cache-control: ${r?.headers.get('cache-control')}`);
+}
+
+// The best of three, so one slow hop does not fail a deploy. Google calls a
+// first byte within 800 ms good.
+const times = [];
+for (let i = 0; i < 3; i += 1) {
+  const t = performance.now();
+  await req(`${origin}/`);
+  times.push(performance.now() - t);
+}
+check('the server answers within 800 ms', Math.min(...times) <= 800, `best of three: ${Math.round(Math.min(...times))} ms`);
+
 r = await req(`${origin}/hi/smoke`);
 check('/hi rewrite live: 200 + noindex header', r?.status === 200 && /noindex/.test(r?.headers.get('x-robots-tag') ?? ''), `got ${r?.status}, x-robots-tag: ${r?.headers.get('x-robots-tag')}`);
 
@@ -100,6 +121,24 @@ if (twinUrl) {
   check('markdown twin negotiates live', (r?.headers.get('content-type') ?? '').includes('text/markdown') && /accept/i.test(r?.headers.get('vary') ?? ''), `ct=${r?.headers.get('content-type')} vary=${r?.headers.get('vary')}`);
 } else {
   console.log('   (no content URLs in sitemap yet — twin negotiation untested)');
+}
+
+// Every page we ask Google to index answers, and is not a redirect.
+const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+const broken = [];
+for (let i = 0; i < listed.length; i += 8) {
+  const batch = await Promise.all(listed.slice(i, i + 8).map(async (u) => [u, await req(u)]));
+  for (const [u, res] of batch) {
+    if (res?.status !== 200) broken.push(`${new URL(u).pathname} ${res?.status ?? 'no answer'}`);
+    else if (/noindex/.test(res.headers.get('x-robots-tag') ?? '')) broken.push(`${new URL(u).pathname} sends noindex`);
+  }
+}
+check(`every page in the sitemap answers 200 (${listed.length})`, listed.length > 0 && broken.length === 0, broken.slice(0, 5).join(', ') || 'the sitemap is empty');
+
+for (const path of ['/search', '/contact/thanks']) {
+  r = await req(`${origin}${path}`);
+  if (r?.status !== 200) continue;
+  check(`${path} is noindex`, /<meta name="robots" content="[^"]*noindex/.test(await r.text()));
 }
 
 // ── machine surfaces (PLAYBOOK §8 "Assets & metadata") ─────────────────────

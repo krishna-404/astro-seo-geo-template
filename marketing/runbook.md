@@ -113,6 +113,7 @@ weekend firings gets an ordinary daily run; nothing here changes.
 | M5 | Field-notes interview: the five objections heard on calls this month are the next five posts | human | `/interview`; ACTIONS A-M04; content-guidelines § 3 |
 | M6 | Content decay: pages that stopped earning views (Umami then → now) refreshed or consolidated, never left to thin out | machine | insights-review § Umami |
 | M7 | Social audit: last twenty posts labelled top / middle / bottom; if eighteen are top, the two lower layers were never built | machine reads `social-queue.md`, human decides | content-guidelines § 6 |
+| M8 | Google Business Profile looked after; new links and mentions read | human | ACTIONS A-C03, A-C04 |
 
 ## Quarterly
 
@@ -124,6 +125,7 @@ weekend firings gets an ordinary daily run; nothing here changes.
 | Q4 | Channel gaps re-argued with any new playbook (`/ingest-playbook`) | machine | `marketing/channel-gaps.md`, `playbook-intake.md` |
 | Q5 | robots.txt and `scripts/lib/crawlers.mjs` against new answer-engine bots (know what each governs before blocking) | machine | PLAYBOOK §7 |
 | Q6 | Design references re-swept (`npm run design:refs`), diffed against the last sweep, the brief dated or its direction re-affirmed (`/design-direction` § 5) | machine + human | ACTIONS A-Q04, `marketing/design-refs.md` |
+| Q7 | Listings match /contact; one real pitch; one asset worth linking to | human, machine proposes | ACTIONS A-C05, A-C06, A-C07 |
 
 ## Annual
 

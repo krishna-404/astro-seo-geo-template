@@ -158,4 +158,11 @@ export const FOOTER_NAV = [
   },
 ] as const;
 
+/** The small print, on the last line of the footer. */
+export const LEGAL_NAV = [
+  { label: 'Privacy policy', href: '/privacy-policy' },
+  { label: 'Terms', href: '/terms' },
+  { label: 'Sitemap', href: '/sitemap' },
+] as const;
+
 export const FACTS = facts;

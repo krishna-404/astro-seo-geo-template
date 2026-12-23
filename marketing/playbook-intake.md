@@ -48,6 +48,21 @@ Open: <a question for the owner, added to DATA-SHEET as Q-…>
 
 ---
 
+## 2026-12-23 — AEO & GEO Audit Checklist (Track My Visibility, spreadsheet)
+
+Source: a Google Sheet shared by the owner on 2026-12-23, link in the project notes. Licensed for internal use only, so none of its text is here: `scripts/site-checklist.json` says each item in our words and keeps only the row numbers.
+Kind: checklist
+One line: 250 rows across search basics, answer engines, AI assistants, local listings, monitoring and quick wins, with a prompt log.
+Evidence: none given in the sheet. Rows that name a Google feature were checked against Google's own pages on 2026-12-23.
+Policy: nothing at issue. Rating data about the company itself is refused as before.
+Works: each new test fails on a broken fixture and passes the template's build; the live tests pass on a site in production.
+Transfers (adopted) → `scripts/site-checklist.json`: every row has a test, a question or an action, or is refused with a reason; the runner fails if one is lost.
+Transfers (adopted) → `scripts/lib/site-rules.mjs`, `smoke-live.mjs`, `page-audit.mjs`: the tests we did not have (CHECKLIST § 9).
+Transfers (adopted) → `/terms`, `/sitemap`, the date on solution pages, local details on /contact, profiles in the footer: the gaps those tests found.
+Transfers (adopted) → ACTIONS A-C01 to A-C07, `link-targets.md` (local listings), `ai-panel.md` (cited or named, place, wrong facts, share).
+Already covered: titles, descriptions, canonicals, robots, redirects, alt text, contrast, headings, sources, link rot → `check-invariants` and the rest of verify · author and company data → BaseLayout · the prompt panel, competitor watch and weekly numbers → `runbook.md`.
+Refused: a fixed word count (Google says it has none; depth is judged) · related keywords for their own sake (natural wording is judged) · FID (INP replaced it in March 2024, <https://web.dev/blog/inp-cwv-launch>) · FAQ data for a richer result (ended 7 May 2026, <https://searchengineland.com/google-to-no-longer-support-faq-rich-results-476957>) · llms.txt as a Google signal (Google ignores it, <https://developers.google.com/search/docs/appearance/ai-features>; it stays for the assistants that read it) · a new date on an unchanged page (<https://developers.google.com/search/docs/fundamentals/creating-helpful-content>) · 410, HowTo data, WordPress, paging links, questions and chat on a Google profile, US-only directories: reasons in the list's `refused`.
+
 ## 2026-12-23 — "Un-slop" an AI-built interface (author not given, pasted)
 
 Source: pasted by the owner on 2026-12-23; author and URL not given. Read from its links: <https://github.com/erkamyaman/unslop-anything> (MIT) and <https://github.com/heydamir/unslop> (CC BY 4.0). Not read, because the sandbox could not reach them: the paralect.com deslopify-ui page and the articles on ainativeoperators.ai, uxdesign.cc and memorisely.com. Its Reddit and YouTube links were not opened.

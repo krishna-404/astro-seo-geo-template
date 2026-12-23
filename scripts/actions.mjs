@@ -168,7 +168,7 @@ export function evaluate(item) {
           return;
         }
         if (/\.(png|jpe?g|ico|woff2?|zip)$/.test(p) || /lastmod\.json$|sheets\/.*\.json$|csp\.generated\.json$/.test(p)) return;
-        if (/privacy\.json$|productSchema\.example\.ts$|ACTIONS\.md$|playbook-intake\.md$/.test(p)) return;
+        if (/(privacy|terms)\.json$|productSchema\.example\.ts$|ACTIONS\.md$|playbook-intake\.md$/.test(p)) return;
         const text = readFileSync(full, 'utf8');
         if (/TODO|example\.com|Example Co/.test(text)) hits.push(p);
       };

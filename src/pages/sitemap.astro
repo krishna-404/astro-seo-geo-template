@@ -1,0 +1,55 @@
+---
+/**
+ * Every page on one page, for a visitor who wants the whole list. The list is
+ * written into the empty box after the build (scripts/sitemap-page.mjs), so
+ * `astro dev` shows it empty.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+
+/** Directories whose own name does not read well as a heading. */
+const names = { vs: 'Comparisons', author: 'Authors' };
+---
+
+<BaseLayout
+  title={`Every page — ${SITE.name}`}
+  description={`Every page on the ${SITE.name} website in one list: the main pages, everything we have published by section, and the people who write it.`}
+>
+  <section class="band band--white">
+    <div class="wrap pages">
+      <h1>Every page on this site</h1>
+      <div data-pages data-names={JSON.stringify(names)}></div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .pages :global(h2) {
+    margin: 2.5rem 0 0.75rem;
+    font-size: 1.25rem;
+  }
+  .pages :global(ul) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .pages :global(li) {
+    border-bottom: 1px solid var(--line);
+  }
+  .pages :global(li a) {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ink);
+  }
+  @media (min-width: 40rem) {
+    .pages :global(ul) {
+      columns: 2;
+      column-gap: 3rem;
+    }
+    .pages :global(li) {
+      break-inside: avoid;
+    }
+  }
+</style>

@@ -1,0 +1,37 @@
+{
+  "$comment": "Inputs for /terms. The company's legal name and address come from privacy.json → controller, so the two pages cannot disagree. Every TODO renders on the page as [TO CONFIRM: …]. While status.draft is true the page is noindex AND out of the sitemap (astro.config.mjs reads this flag). A starting structure, not legal advice: the owner approves the wording before draft becomes false (ACTIONS A-L17). A site that sells online adds its payment, refund and delivery terms as sections.",
+  "status": {
+    "draft": true,
+    "lastUpdated": "2026-12-23"
+  },
+  "sections": [
+    {
+      "heading": "Using this website",
+      "body": [
+        "You may read, print and share pages from this website. Please do not present its text or design as your own, or run automated tools that overload it."
+      ]
+    },
+    {
+      "heading": "What we publish here",
+      "body": [
+        "We check what we publish and correct mistakes when we find them. The pages are general information, not advice about your own situation."
+      ]
+    },
+    {
+      "heading": "Paid work",
+      "body": ["Paid work has its own written agreement, and that agreement applies to it."]
+    },
+    {
+      "heading": "Links to other websites",
+      "body": ["Some pages link to websites we do not run. Their owners are responsible for what is on them."]
+    },
+    {
+      "heading": "Law and disputes",
+      "body": ["TODO — the country or state whose law applies, and the courts that hear a dispute"]
+    },
+    {
+      "heading": "Changes",
+      "body": ["When these terms change, the date at the top changes with them."]
+    }
+  ]
+}

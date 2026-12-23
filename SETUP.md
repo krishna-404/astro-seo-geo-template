@@ -18,7 +18,7 @@ grep -rn "TODO\|example\.com\|Example Co" src public wrangler.jsonc marketing --
 ```
 
 lists what's still yours to do. **Phase 2 is not done until that grep is
-clean** (the two exceptions it may legitimately still show: `privacy.json`
+clean** (the exceptions it may legitimately still show: `privacy.json` and `terms.json`
 TODOs render as visible `[TO CONFIRM: …]` markers and block nothing — clear
 them in phase 4; `productSchema.example.ts` is reference code, delete it if
 unused).
@@ -298,6 +298,11 @@ origin breaks it.
       prompt panel, the data sheet, Bing verification, Organization
       completeness, commercial coverage) read from the repo and the build —
       run it after the first pull to see where the site stands.
+- [ ] **Terms page**: fill `terms.json`, have the owner approve the wording,
+      then flip its `status.draft` to `false` (ACTIONS A-C01).
+- [ ] **The checklist**: `npm run checklist` shows what is left. Local
+      business? Fill `facts.json → company.local` and claim the Google profile
+      (ACTIONS A-C02).
 - [ ] **Privacy page**: clear the `privacy.json` TODOs, then flip
       `status.draft` to `false` — one flag publishes it and its
       indexability together.
