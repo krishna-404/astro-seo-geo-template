@@ -10,6 +10,20 @@ does. Decisions with reasons are `CHECKLIST.md`.
 
 ## Unreleased
 
+- **A checklist of what a finished site has, tested on every deploy**
+  (23 Dec 2026). `npm run checklist` names the test, the question or the action
+  behind each of 86 items (`marketing/site-checklist.md`). Eighteen new page
+  rules run in `check-invariants`, seven new checks in the live smoke, two in
+  the page audit. Claude reads each new or changed page before `/ship`
+  deploys it. New pages: `/terms` (a draft until the owner approves it) and
+  `/sitemap`. New: local business details on /contact, profiles in the footer,
+  the date on solution pages, ACTIONS A-C01 to A-C07. A site that already
+  adopted the template: `npm run template:pull`, add the `checklist` script,
+  copy the site-rules lines at the end of `check-invariants.mjs`, step 3b of
+  the ship skill, the new `smoke-live.mjs` and `page-audit.mjs`, the A-C
+  actions, `terms` and `sitemap` with their data and `LEGAL_NAV`, and
+  `facts.json → company.local`; then fix what the rules find, or write the
+  reason in `marketing/site-check.json → na`.
 - **Scrolling and animation: one file for every site, and it works in the
   build** (23 Dec 2026). Scroll-linked animations never ran on a built site: the
   CSS minifier folded each one into a declaration browsers reject. They are now

@@ -70,13 +70,26 @@ one sitting once Tier 1 is done — not before, because they carry no buyer.
 | 11 | Generic SaaS directory batch | Aggregate backlink value only | Free | todo | Do in one sitting; do not let it become the strategy |
 | 12 | Chrome Web Store listing | A real extension's store page links to the site and earns traffic on its own | Free | skip | Only if the site ships a real extension; flip to `todo` then (playbook-intake 2026-09-27) |
 
+## Local — only for a business customers visit, or that travels to them
+
+A virtual office does not count: it breaks Google's rules. A business with
+neither deletes this table and marks ACTIONS A-C02 and A-C03 🚫. Name,
+address, phone and hours are copied from `facts.json → company.local`.
+
+| # | Platform | Why it matters | Cost | Status | URL / note |
+|---|---|---|---|---|---|
+| 13 | Google Business Profile | Decides who is shown on the map. A business that travels to its customers can hide its address | Free | todo | ACTIONS A-C02 |
+| 14 | Bing Places | Can import the Google profile | Free | todo | |
+| 15 | Apple Business Connect | The map on every iPhone | Free | todo | |
+| 16 | Facebook page | Shows hours, reviews and phone | Free | todo | |
+| 17 | <!-- your market's directory --> | In India: Justdial, IndiaMART, Sulekha. In the US: Yelp | Unknown | todo | |
+
 ## Not chasing, and why
 
 | Target | Reason |
 |---|---|
 | Paid placement on any Tier 1 directory | Not before there is a real conversion path and evidence the category is right |
 | Review-generation services | Buying reviews is the one thing a site that trades on trust cannot survive being caught doing |
-| Google Business Profile | Only for a business with a real, visitable address — a virtual office breaches the guidelines and a map pack is not where this buyer looks |
 | Guest-post link farms | Worth less than the time to place, and a risk |
 | Google Docs / Google Sites pages built to link here | Nofollowed, thin, and the pattern scaled-content policy names |
 | Staged questions in the Search Console Help Community | Deceptive, and not a link source |

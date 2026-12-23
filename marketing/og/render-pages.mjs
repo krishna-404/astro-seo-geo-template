@@ -75,6 +75,8 @@ const EYEBROW = {
   contact: 'Contact',
   'for-llms': 'For AI assistants',
   'privacy-policy': 'Privacy',
+  terms: 'Terms',
+  sitemap: 'Sitemap',
 };
 
 /** Long titles step down so two lines always hold them. */

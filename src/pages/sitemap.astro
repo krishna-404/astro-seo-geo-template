@@ -1,0 +1,107 @@
+---
+/**
+ * Every page on one page, for a visitor who wants the whole list and a crawler
+ * that arrived without the XML sitemap. Collections and authors list
+ * themselves; the hand-made pages come from the navigation in site.ts. The
+ * `sitemap-page` rule fails the build when an indexable page is missing here.
+ */
+import { getCollection, type CollectionKey } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, NAV, FOOTER_NAV, LEGAL_NAV } from '../data/site';
+import { isPublished } from '../data/publishing.mjs';
+import authors from '../data/authors.json';
+import collectionsConfig from '../data/collections.json';
+
+const indexPages = Object.keys(import.meta.glob('./*/index.astro')).map((f) => f.slice(1).replace('/index.astro', ''));
+
+const sections = [
+  {
+    heading: 'Pages',
+    links: [
+      { label: 'Home', href: '/' },
+      ...NAV,
+      ...FOOTER_NAV.flatMap((g) => [...g.links]),
+      ...LEGAL_NAV.filter((l) => l.href !== '/sitemap'),
+    ],
+  },
+  ...(await Promise.all(
+    Object.entries(collectionsConfig.collections).map(async ([name, { route, eyebrow }]) => {
+      const entries = await getCollection(name as CollectionKey, ({ data }) => isPublished(data));
+      return {
+        heading: eyebrow,
+        links: [
+          ...(entries.length > 0 && indexPages.includes(route) ? [{ label: `All of ${eyebrow}`, href: route }] : []),
+          ...entries
+            .map((e) => ({ label: e.data.title, href: `${route}/${e.id}` }))
+            .sort((a, b) => a.label.localeCompare(b.label)),
+        ],
+      };
+    })
+  )),
+  { heading: 'Authors', links: authors.authors.map((a) => ({ label: a.name, href: `/author/${a.slug}` })) },
+];
+
+// The header and the footer share links; each page is listed once.
+const seen = new Set<string>();
+const unique = sections
+  .map((s) => ({
+    ...s,
+    links: s.links.filter((l) => !seen.has(l.href) && Boolean(seen.add(l.href))),
+  }))
+  .filter((s) => s.links.length > 0);
+---
+
+<BaseLayout
+  title={`Every page — ${SITE.name}`}
+  description={`Every page on the ${SITE.name} website in one list: the company pages, everything we have published by section, and the people who write it.`}
+>
+  <section class="band band--white">
+    <div class="wrap">
+      <h1>Every page on this site</h1>
+      {
+        unique.map((s) => (
+          <>
+            <h2>{s.heading}</h2>
+            <ul class="pages">
+              {s.links.map((l) => (
+                <li>
+                  <a href={l.href}>{l.label}</a>
+                </li>
+              ))}
+            </ul>
+          </>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  h2 {
+    margin-top: 2rem;
+  }
+  .pages {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .pages li {
+    border-bottom: 1px solid var(--line);
+  }
+  .pages a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ink);
+  }
+  @media (min-width: 40rem) {
+    .pages {
+      columns: 2;
+      column-gap: 3rem;
+    }
+    .pages li {
+      break-inside: avoid;
+    }
+  }
+</style>

@@ -46,6 +46,15 @@ no "check the dashboard", every failure reported with what it was.
    is why date drift stays a note rather than a failure (CHECKLIST §9).
 3. **Build**: `npm run build` — the full build (astro check, sheets, llms.txt,
    markdown twins, pagefind, CSP). A failure here means stop.
+3b. **Read what is new**: `npm run checklist -- --due` lists each page whose
+   words are new or changed since Claude last read it, with the questions for
+   its type (`scripts/site-checklist.json`). Open each built page, answer every
+   question from what the page says, and look at it at 375px. Then
+   `npm run checklist -- --record <route> pass "<what holds it up>"`, or `fail`
+   with the question and what is wrong, or `gap` for something only the owner
+   can supply. A pass nobody can explain is not a pass. Fix a `fail`, build
+   again and read the page again. `npm run checklist -- --gate` must be green;
+   commit `marketing/site-check.json` to main.
 4. **Deploy**: `CLOUDFLARE_API_TOKEN="$CLOUDFLARE_DEPLOY_TOKEN" npm run deploy`.
    Success prints the workers.dev URL and a version id. The token is scoped
    Edit Workers + Cache Purge on this account only — never a Global API Key
@@ -67,7 +76,8 @@ no "check the dashboard", every failure reported with what it was.
 7. **Verify live**: `curl -sI <origin>/ | grep -i cf-cache-status` twice —
    expect MISS then HIT — and spot-check one piece of content this deploy
    actually changed (grep the live HTML for it). Then
-   `node scripts/smoke-live.mjs` for the full live smoke.
+   `node scripts/smoke-live.mjs` for the full live smoke. The two together are
+   the checklist in `marketing/site-checklist.md`, run on what is live.
 8. **Report**: merged SHA, deployed version id, what was spot-checked. If the
    branch is the designated working branch, restart it from the new main
    (`git checkout -B <branch> origin/main`) so follow-up work never stacks on

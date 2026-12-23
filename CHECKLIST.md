@@ -393,11 +393,10 @@ Legend: ✅ decided & implemented here · 🔧 decided, needs your per-site valu
   claim a question the page doesn't show. Same rule, same reason: the
   glossary's `alternateName` aliases render as "Also called" in the definition
   list (27 Sep 2026), because a name only the schema knows is a name the page
-  does not have. Honest expectation: since 2023
-  Google shows FAQ rich results only for well-known government and health
-  sites, so for most sites this markup earns no SERP treatment — its value
-  here is AEO (extractable Q&A pairs for answer engines) and the
-  single-source consistency, which is why it stays. `HowTo` markup is fully
+  does not have. Google stopped showing FAQ rich results for every site on
+  7 May 2026, so this markup earns nothing extra in its results. The questions
+  stay for the reader and for the assistants that lift them, and the markup
+  stays because it is harmless and comes from the same array. `HowTo` markup is fully
   deprecated; don't add it expecting rich results.
 - ✅ **Opt-in TOC** (`toc: true` frontmatter, guideline 4+ h2s): plain
   crawlable anchors from Astro's extracted headings
@@ -1143,6 +1142,34 @@ dispatched), in order:
 - ✅ **Library tests read fixtures, not the site** (`scripts/lib/fixtures`,
   `SITE_CONTENT_ROOT`, 23 Dec 2026). WHY: every site that replaced the demo
   posts, or named a competitor, had to edit the same tests.
+
+- ✅ **One list of what a finished site has, and what proves each item**
+  (`scripts/site-checklist.json`, `npm run checklist`, 23 Dec 2026; readable
+  copy in `marketing/site-checklist.md`). WHY: the tests existed and nobody
+  could say what they covered or missed. Every item names a test, a question
+  Claude answers by reading the page, or an ACTIONS id; an item whose test was
+  renamed fails. A page is read again only when its words change, and `/ship`
+  stops on a page nobody has read. Red on a renamed test, a lost row and an
+  unknown action.
+- ✅ **Eighteen rules every site shares** (`scripts/lib/site-rules.mjs`, run by
+  `check-invariants`, 23 Dec 2026): trust pages in the footer, two ways to get
+  in touch, private pages noindex, no archives, every page linked, no near
+  copies, breadcrumbs, offer data, video data, no rating of ourselves, a
+  visible date, a sitemap page, a whole social card, clean addresses, https
+  only, image weight, one brand spelling, company data a visitor can see. WHY:
+  the template itself had no terms page and an author page without breadcrumb
+  data, and its social tags claimed 1200×630 for any file. One module, shared,
+  so a new rule reaches every site at its next `template:pull`. Each is shown
+  red on a broken fixture in `site-rules.test.mjs`. A rule that does not fit a
+  site goes in `marketing/site-check.json → na`, with the reason.
+- ✅ **The live smoke reads speed, caching and every sitemap page**
+  (`smoke-live`, 23 Dec 2026): compression, edge caching, a week or more on
+  assets, a first byte within 800 ms, 200 for each address in the sitemap,
+  noindex on the search and thanks pages. WHY: all of it is decided in front
+  of the origin, where no build check can look.
+- ✅ **Reading ease and a contents list in the page audit** (23 Dec 2026):
+  Flesch 60 or more, and a contents list past 1,500 words. A guide for a
+  rewrite, never a gate.
 
 ## 10. Repo conventions
 

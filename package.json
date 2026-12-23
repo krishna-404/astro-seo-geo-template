@@ -41,6 +41,7 @@
     "ask": "node scripts/ask.mjs",
     "actions": "node scripts/actions.mjs",
     "audit:pages": "node scripts/page-audit.mjs",
+    "checklist": "node scripts/site-checklist.mjs",
     "report:html": "node scripts/report-html.mjs",
     "check:voice": "node scripts/check-voice.mjs",
     "check:links": "node scripts/check-link-graph.mjs",

@@ -148,6 +148,13 @@ const schema = [
     <Breadcrumbs items={[{ label: 'Solutions', href: '/solutions' }, { label: data.title }]} />
 
     <h1>{data.title}</h1>
+    {
+      data.updated && (
+        <p class="solution__meta">
+          Updated <time datetime={data.updated.toISOString()}>{longDate(data.updated)}</time>
+        </p>
+      )
+    }
 
     {/* The lift target. Front-loaded answer, first thing after the h1. */}
     <p class="solution__tldr">{data.tldr}</p>
@@ -282,6 +289,11 @@ const schema = [
     margin: 0 0 1rem;
   }
   /* The lift target. Front-loaded answer, visually distinct, first after h1. */
+  .solution__meta {
+    font-size: 0.875rem;
+    color: var(--ink-3);
+    margin: -0.5rem 0 1rem;
+  }
   .solution__tldr {
     font-size: var(--step-1);
     line-height: 1.5;

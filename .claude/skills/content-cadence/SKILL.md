@@ -311,6 +311,9 @@ towards glossary and coverage-layer pages.
    run refreshes at least one a week and carries the table in the report's
    **Page audit** section. A page an AI feature already cites is
    strengthened, never restructured (step 2e).
+   Then `npm run checklist -- --due`: read the pages it lists and record each
+   (/ship step 3b). The report carries the checklist's summary lines, with its
+   gaps as data-sheet questions.
 13c. **Freshness sweep.** From the same table: pages dated more than 90 days
    ago with impressions — 30 days for pricing, rankings or availability — get
    their facts, examples and figures re-checked against their sources, and say

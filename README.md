@@ -90,6 +90,7 @@ pageview and are otherwise invisible forever.
 ```
 src/data/        site.ts (config) · origin.mjs (domain) · facts.json (numbers)
                  privacy.json (drives /privacy-policy + its indexability)
+                 terms.json (the same for /terms)
                  sheets.config.json (Sheet tabs) · lastmod.json (generated)
                  voice.json (anti-AI rules; site layer incl. bannedClaims)
                  intent.json (high-intent query detection + watch list)
@@ -105,6 +106,7 @@ scripts/         CI-run: sheets, llms, twins, lastmod, csp, invariants,
                  operator-run: insights (with lib/intent.mjs: high-intent,
                  quick wins, BOFU, competitors), data-sheet + actions
                  (npm run ask), page-audit (npm run audit:pages),
+                 site-checklist (npm run checklist),
                  report-html (the cadence email body)
 marketing/       human-run: favicon gen, OG cards, apps-script source ·
                  the content engine's memory: brief (the /discover output:

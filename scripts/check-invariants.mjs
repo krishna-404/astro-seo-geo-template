@@ -15,6 +15,7 @@ import { ROBOTS_AGENTS } from './lib/crawlers.mjs';
 import { walkHtml, routeOf, decode, strip, ldNodes } from './lib/html.mjs';
 import { readCollection } from './lib/content.mjs';
 import { collections, twinCollections, routeOfCollection } from './lib/routes.mjs';
+import { RULES, readSite } from './lib/site-rules.mjs';
 
 /** The one copy of the brand strings and the default social card (src/data/brand.json).
  *  Read as JSON because this script cannot import site.ts — and read rather than
@@ -503,6 +504,16 @@ check('robots.txt and rss.xml exist and are sane', (bad) => {
     }
   }
 });
+
+// The rules every site shares (lib/site-rules.mjs, pulled from the template).
+// A rule that does not fit this site is named in site-check.json with a reason.
+const SITE_CHECK = 'marketing/site-check.json';
+const notHere = existsSync(SITE_CHECK) ? (JSON.parse(readFileSync(SITE_CHECK, 'utf8')).na ?? {}) : {};
+const site = readSite({ dist: DIST, brand: BRAND.name, contentDirs: CONTENT_DIRS });
+for (const rule of RULES) {
+  if (notHere[rule.id]) console.log(`→ ${rule.title}\n   n/a: ${notHere[rule.id]}`);
+  else check(rule.title, (bad) => rule.run(site, bad));
+}
 
 if (fail) {
   console.log('\nInvariant check failed.');

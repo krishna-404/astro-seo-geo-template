@@ -136,6 +136,8 @@ const EXTRA_SOURCES = {
   '/about': ['src/data/site.ts'],
   '/contact': ['src/data/site.ts'],
   '/privacy-policy': ['src/data/privacy.json'],
+  '/terms': ['src/data/terms.json', 'src/data/privacy.json'],
+  '/sitemap': ['src/data/site.ts', 'src/data/authors.json', ...collectionNames().map((c) => `src/content/${c}`)],
   // /for-llms summarises the collections, so a new entry changes what it says.
   '/for-llms': ['src/data/site.ts', ...collectionNames().map((c) => `src/content/${c}`)],
 };

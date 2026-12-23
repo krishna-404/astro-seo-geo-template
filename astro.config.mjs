@@ -4,6 +4,7 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { lastmodFor } from './src/lib/lastmod.ts';
 import privacy from './src/data/privacy.json' with { type: 'json' };
+import terms from './src/data/terms.json' with { type: 'json' };
 import { SITE_URL } from './src/data/origin.mjs';
 
 /**
@@ -105,7 +106,8 @@ export default defineConfig({
       // `noindex`, and listing a noindex URL in the sitemap asks crawlers to
       // fetch a page we have just told them to ignore. Flipping
       // `privacy.json → status.draft` to false publishes it in both places at
-      // once, so the two can never disagree.
+      // once, so the two can never disagree. /terms works the same way
+      // through `terms.json`.
       //
       // /contact/thanks is excluded for the same reason: it renders `noindex`.
       // It is also what keeps the lastmod coverage check honest — that check
@@ -119,7 +121,11 @@ export default defineConfig({
       // also dropped any page whose slug contained "search".
       filter: (page) => {
         const route = new URL(page).pathname.replace(/\/$/, '') || '/';
-        return !NOINDEX_ROUTES.includes(route) && !(privacy.status.draft && route === '/privacy-policy');
+        return (
+          !NOINDEX_ROUTES.includes(route) &&
+          !(privacy.status.draft && route === '/privacy-policy') &&
+          !(terms.status.draft && route === '/terms')
+        );
       },
 
       // <lastmod> from the commit that last touched each page's source, not

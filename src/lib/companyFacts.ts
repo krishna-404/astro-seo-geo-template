@@ -79,3 +79,37 @@ export function notableClients(): string[] {
     .map((c) => String(c.name).trim())
     .filter((n) => !isTodo(n));
 }
+
+type Hours = { days: string[]; opens: string; closes: string };
+
+/**
+ * The place customers visit, or the area a travelling business covers. Null
+ * until it has a type, the town and either a street or an area served, so a
+ * company that sells everywhere publishes no local data at all.
+ */
+export function localBusiness() {
+  const local = company.local;
+  const type = filled(local?.type);
+  const place = address();
+  const street = filled(local?.street);
+  const areas = filledList(local?.areaServed);
+  if (!type || !place || (!street && areas.length === 0)) return null;
+  return {
+    type,
+    place,
+    street,
+    postalCode: filled(local.postalCode),
+    areas,
+    hours: local.hours.value as Hours[],
+    mapUrl: filled(local.mapUrl),
+  };
+}
+
+const WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+/** "Monday to Friday" for days in a row, "Monday, Thursday" for the rest. */
+export function dayNames(days: string[]): string {
+  const at = WEEK.indexOf(days[0] ?? '');
+  const inARow = at > -1 && days.length > 2 && days.every((d, i) => d === WEEK[at + i]);
+  return inARow ? `${days[0]} to ${days.at(-1)}` : days.join(', ');
+}

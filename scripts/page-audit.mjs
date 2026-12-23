@@ -28,6 +28,7 @@
 import { existsSync } from 'node:fs';
 import { readPages, decode, strip, norm } from './lib/html.mjs';
 import { newestSnapshot } from './lib/snapshots.mjs';
+import { fleschEase } from './lib/readability.mjs';
 
 const DIST = 'dist';
 const args = process.argv.slice(2);
@@ -97,6 +98,7 @@ function audit(r, h) {
   const words = (body.match(/[A-Za-z’']+/g) ?? []).length;
   const sentences = body.split(/(?<=[.!?])\s+(?=[A-Z])/).filter((s) => s.trim().length > 2);
   const avgSentence = sentences.length ? words / sentences.length : 0;
+  const reading = fleschEase(body);
   const paras = [...bodyHtml.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((m) => strip(m[1])).filter(Boolean);
   const longParas = paras.filter((p) => (p.match(/[A-Za-z’']+/g) ?? []).length > 90).length;
   const heads = [...bodyHtml.matchAll(/<h[23]\b[^>]*>([\s\S]*?)<\/h[23]>/g)].map((m) => strip(m[1]));
@@ -141,6 +143,8 @@ function audit(r, h) {
   add('section openers stand alone', backRefs === 0, `${backRefs} section(s) open on a back-reference (this/it/they…); make the first sentence under each h2 a self-contained answer`);
   add('short paragraphs (≤90 words)', longParas === 0, `${longParas} paragraph(s) over 90 words; split them`);
   add('short sentences (avg ≤22 words)', avgSentence > 0 && avgSentence <= 22, `average sentence ${avgSentence.toFixed(0)} words; cut clauses`);
+  add('reads easily (Flesch ≥60)', reading >= 60, `reading ease ${Math.round(reading)}; use shorter words and sentences`, words < 100 ? 'too little text to measure' : null);
+  add('contents list on a long page', /<nav\b[^>]*class="[^"]*\btoc\b/.test(art), `${words} words and no contents list; set \`toc: true\``, words < 1500 ? 'under 1,500 words' : null);
   add('a number every 200 words', words < 200 || numbers >= Math.floor(words / 200), `${numbers} concrete figure(s) in ${words} words; add sourced numbers (one per ~200 words)`);
   add('title carries the h1 topic', h1 && title && norm(title).includes(norm(h1).split(' ').slice(0, 3).join(' ')), 'title and h1 diverge; the title must say what the h1 says');
   add('in-body links 2–8', inLinks >= 2 && inLinks <= 8, `${inLinks} in-body link(s); 2–8, anchored on the phrase a searcher types`);
