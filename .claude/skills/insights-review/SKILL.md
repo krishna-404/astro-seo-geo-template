@@ -14,7 +14,7 @@ executes its loop and flags when the picture no longer fits it.
 
 ```bash
 mkdir -p marketing/insights
-npm run insights -- --inspect --json > marketing/insights/$(date +%F).json
+npm run --silent insights -- --inspect --json > marketing/insights/$(date +%F).json
 npm run insights -- --inspect > /tmp/insights-report.md   # human-readable twin for the reply
 npm run aeo -- --trend                                    # the funnel, every snapshot
 ```

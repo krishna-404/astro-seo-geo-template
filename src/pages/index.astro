@@ -1,8 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Faq from '../components/Faq.astro';
+import Film from '../components/Film.astro';
 import Horizon from '../components/Horizon.astro';
 import Kpis from '../components/Kpis.astro';
+import PageSketch from '../components/PageSketch.astro';
 import Scene from '../components/Scene.astro';
 import { SITE } from '../data/site';
 import { faqPageNode } from '../lib/faqSchema';
@@ -32,6 +34,14 @@ const faq = [
     q: 'Does it need a server or a database?',
     a: 'No. It builds to static files. The contact form lands in a Google Sheet you own.',
   },
+];
+
+const questions = [
+  { q: 'What did they search for?', a: 'One page answers one query.' },
+  { q: 'What do they want?', a: 'A definition, a price and a comparison are different pages.' },
+  { q: 'What do they see first?', a: 'The answer and the number, before any scroll.' },
+  { q: 'Where do they go next?', a: 'Every page links on, and is linked to.' },
+  { q: 'Why believe it?', a: 'Every claim names its source.' },
 ];
 
 const schema = [
@@ -86,7 +96,7 @@ const schema = [
   -->
   <section class="hero hero--horizon">
     <div class="hero__stage">
-      <div class="wrap">
+      <div class="wrap leave-row">
         <h1>{SITE.tagline}</h1>
         <p class="lede">{SITE.description}</p>
         <div class="btn-row">
@@ -111,23 +121,23 @@ const schema = [
     </div>
   </section>
 
-  <!-- The heading holds while the list moves past it, and each rule draws in as
-       its step is read. No card: whitespace and a hairline do the grouping. -->
-  <section class="band band--white">
-    <div class="wrap split">
-      <div class="split__hold">
-        <h2>Every page has a job</h2>
-        <p class="lede">Five questions, answered before a page gets built.</p>
-      </div>
-      <ol class="rail rail--draw contract">
-        <li><strong>What did they search for?</strong> One page answers one query.</li>
-        <li><strong>What do they want?</strong> A definition, a price and a comparison are different pages.</li>
-        <li><strong>What do they see first?</strong> The answer and the number, before any scroll.</li>
-        <li><strong>Where do they go next?</strong> Every page links on, and is linked to.</li>
-        <li><strong>Why believe it?</strong> Every claim names its source.</li>
-      </ol>
-    </div>
-  </section>
+  <!-- The five questions, told by scrolling: the visitor drives, and the page
+       being planned is drawn one decision at a time (src/styles/motion.css). -->
+  <Film id="job" heading="Every page has a job">
+    {
+      questions.map(({ q, a }, i) => (
+        <li class:list={['film__beat', i % 2 ? 'band--cream' : 'band--white']}>
+          <div class="film__text">
+            <h3>{q}</h3>
+            <p class="lede">{a}</p>
+          </div>
+          <div class="film__art">
+            <PageSketch step={(i + 1) as 1 | 2 | 3 | 4 | 5} />
+          </div>
+        </li>
+      ))
+    }
+  </Film>
 
   <section class="band band--cream">
     <div class="wrap">
@@ -181,18 +191,11 @@ const schema = [
 </BaseLayout>
 
 <style>
-  .contract li {
-    font-size: var(--step-1);
-    padding-block: 1.25rem;
-    padding-left: 3.25rem;
-    line-height: 1.45;
-  }
-  .contract li::before {
-    top: 1.6em;
-  }
-  .contract strong {
-    display: block;
-    color: var(--ink);
+  .film__text h3 {
+    font-size: var(--step-4);
+    letter-spacing: var(--display-tracking);
+    line-height: 1;
+    margin-bottom: 1rem;
   }
   .close {
     position: relative;

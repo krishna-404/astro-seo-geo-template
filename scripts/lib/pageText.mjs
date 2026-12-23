@@ -20,6 +20,10 @@ import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+// Content entries are read from SITE_CONTENT_ROOT when it is set (the unit
+// tests point it at scripts/lib/fixtures); pages always from the repo root.
+const contentRoot = process.env.SITE_CONTENT_ROOT ? resolve(process.env.SITE_CONTENT_ROOT) : root;
+const baseFor = (file) => (file.startsWith('src/content/') ? contentRoot : root);
 
 /** Normalise for comparison: lower-case, letters/digits only, single spaces. */
 export const norm = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -29,10 +33,10 @@ export function sourceFor(route) {
   const path = (route.replace(/^https?:\/\/[^/]+/, '').split(/[?#]/)[0] || '/').replace(/\/$/, '') || '/';
   if (path === '/') return existsSync(join(root, 'src/pages/index.astro')) ? 'src/pages/index.astro' : null;
   const parts = path.slice(1).split('/');
-  if (parts.length === 2 && existsSync(join(root, 'src/content', parts[0]))) {
+  if (parts.length === 2 && existsSync(join(contentRoot, 'src/content', parts[0]))) {
     for (const ext of ['.md', '.mdx']) {
       const p = `src/content/${parts[0]}/${parts[1]}${ext}`;
-      if (existsSync(join(root, p))) return p;
+      if (existsSync(join(contentRoot, p))) return p;
     }
   }
   for (const p of [`src/pages/${path.slice(1)}.astro`, `src/pages/${path.slice(1)}/index.astro`]) {
@@ -43,7 +47,7 @@ export function sourceFor(route) {
 
 /** Plain text of a source file (frontmatter prose + body, tags stripped). */
 export function textOf(file) {
-  const raw = readFileSync(join(root, file), 'utf8');
+  const raw = readFileSync(join(baseFor(file), file), 'utf8');
   if (/\.mdx?$/.test(file)) {
     const fm = raw.match(/^---\n([\s\S]*?)\n---\n?/);
     const body = fm ? raw.slice(fm[0].length) : raw;

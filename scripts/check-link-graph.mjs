@@ -29,7 +29,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { readAll } from './lib/content.mjs';
-import { collections, routeOfCollection, staticRoutes as pageRoutes } from './lib/routes.mjs';
+import { collections, routeOfCollection, hasIndexPage, staticRoutes as pageRoutes } from './lib/routes.mjs';
 
 let fail = 0;
 const bad = (msg) => {
@@ -65,8 +65,12 @@ const staticRoutes = new Set(Object.keys(pageRoutes()));
 })('src/pages', '');
 
 const contentRoutes = new Set(entries.map((e) => e.route));
-// Every declared collection's index, whether or not it has entries yet.
-const collectionIndexes = new Set(Object.keys(collections()).map((c) => routeOfCollection(c)));
+// A declared collection's index, only when it has an index page: a link to
+// /solutions on a site with no such page is a dead one, and this check could
+// not see it until 23 Dec 2026.
+const collectionIndexes = new Set(
+  Object.keys(collections()).map((c) => routeOfCollection(c)).filter((r) => hasIndexPage(r)),
+);
 const known = new Set([...staticRoutes, ...contentRoutes, ...collectionIndexes]);
 
 // ── edges + per-link checks ────────────────────────────────────────────────
@@ -112,7 +116,8 @@ const anchorTargets = new Map();
 })('src/components');
 
 for (const e of entries) {
-  const links = [...e.body.matchAll(/\[([^\]]*)\]\((\/[^)#?\s]*)[^)]*\)/g)];
+  // `(?<!!)`: a markdown image is not a link (check-content-images owns those).
+  const links = [...e.body.matchAll(/(?<!!)\[([^\]]*)\]\((\/[^)#?\s]*)[^)]*\)/g)];
   let internal = 0;
   for (const [, anchor, target] of links) {
     const t = target.replace(/\/$/, '') || '/';

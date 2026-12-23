@@ -152,11 +152,15 @@ theme second; never stock, never a `<div>` screenshot). Hero text elements
 
 ## 6. Motion policy
 
-Moves (each with its one-sentence reason): TODO — the reveal (`view()`),
-the card lift (pointer-gated), the disclosures (`::details-content`), the
+Moves (each with its one-sentence reason): TODO — the reveal, a story told by
+scrolling (`.film`), the card lift (pointer-gated), the disclosures (`::details-content`), the
 phone menu, TODO. Never moves: body copy, navigation, anything read. Ease:
 `--ease-out`; durations `--dur-hover` / `--dur-press`; nothing over 300 ms
 for UI.
+
+The same on every site, and not a choice here: the visitor moves the page.
+Nothing plays while holding it, nothing scrolls it, and scrolling up works as
+freely as down (AGENTS rule 14; `src/styles/motion.css`).
 
 ## 7. Texture and surface
 
@@ -225,7 +229,7 @@ told this is the template in a new colour.
 
 | Dimension | Template default | This site |
 |---|---|---|
-| Motif | horizon hero + split with a rail + ledger + FAQ + close at dusk | TODO |
+| Motif | horizon hero + a film told by scrolling + ledger + FAQ + close at dusk | TODO |
 | Hero pattern and panel | `hero--horizon`, the drawn sunrise (`Horizon.astro`), KPI strip in ink | TODO |
 | Band sequence | sky hero · white split · cream ledger · white FAQ · ink close | TODO |
 | The close | `band--ink`, the same ridges at dusk, one button | TODO |

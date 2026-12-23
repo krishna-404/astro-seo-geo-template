@@ -8,7 +8,7 @@ import { SITE, NAV } from '../data/site';
  */
 ---
 
-<header class="hdr">
+<header class="hdr" data-still>
   <div class="wrap hdr__in">
     <!-- No aria-label: the visible wordmark is the accessible name, so a
          voice-control user can say the brand name and hit the link. An
@@ -62,7 +62,6 @@ import { SITE, NAV } from '../data/site';
     background: rgba(255, 255, 255, 0.88);
     backdrop-filter: saturate(180%) blur(12px);
     border-bottom: 1px solid transparent;
-    view-transition-name: site-header;
   }
 
   /* How far down the page you are, as a 2px line. Scroll-driven, so it is
@@ -78,7 +77,10 @@ import { SITE, NAV } from '../data/site';
         transform: scaleX(0);
         transform-origin: left;
         pointer-events: none;
-        animation: read linear both;
+        /* Longhands: the minifier breaks a shorthand with a timeline (motion.css). */
+        animation-name: read;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: scroll(root);
       }
       @keyframes read {

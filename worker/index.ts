@@ -274,9 +274,17 @@ export default {
       const upstream = await fetch(`${umami}/script.js`, {
         cf: { cacheTtl: 3600, cacheEverything: true },
         signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
-      } as RequestInit);
+      } as RequestInit).catch(() => null);
+      // Their outage must not become our 500, and an error must never sit in a
+      // browser for an hour in place of the script: 502, and nothing cached.
+      if (!upstream?.ok) {
+        return new Response('Upstream error', {
+          status: 502,
+          headers: withSecurityHeaders(new Headers({ 'cache-control': 'no-store' })),
+        });
+      }
       return new Response(upstream.body, {
-        status: upstream.status,
+        status: 200,
         headers: withSecurityHeaders(
           new Headers({
             'content-type': 'application/javascript; charset=utf-8',
@@ -299,7 +307,13 @@ export default {
         headers,
         body: request.body,
         signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
-      });
+      }).catch(() => null);
+      if (!upstream) {
+        return new Response('Upstream error', {
+          status: 502,
+          headers: withSecurityHeaders(new Headers({ 'cache-control': 'no-store' })),
+        });
+      }
       // Our response, not Umami's: nginx stripped the collector's Cache-Control
       // and forced no-store (a cached analytics beacon is silently lost data),
       // and vendor headers have no business on this origin.

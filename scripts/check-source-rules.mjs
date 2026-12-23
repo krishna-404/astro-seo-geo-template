@@ -375,4 +375,42 @@ const ledgerIssues = ledgerProblems(JSON.parse(readFileSync('src/data/imagery.js
 for (const issue of ledgerIssues) bad(issue);
 if (!ledgerIssues.length) console.log('   ok');
 
+console.log('→ every outbound fetch in worker/ is caught');
+// A fetch that throws (timeout, DNS, upstream down) with no catch is a bare 500
+// with no body and no log line anybody reads. One site served that to an
+// answer-engine crawler asking for the analytics script. Their outage is our
+// controlled 502. `env.ASSETS.fetch` is our own binding, so it is exempt.
+found = 0;
+for (const f of walk('worker').filter((p) => p.endsWith('.ts'))) {
+  const lines = readFileSync(f, 'utf8').split('\n');
+  lines.forEach((line, i) => {
+    if (!/(^|[^.\w])fetch\(/.test(line) || /^\s*(\/\/|\*)/.test(line) || /async fetch\(|ASSETS/.test(line)) return;
+    // The statement: from this line to the first line that ends one at this depth.
+    const indent = /^\s*/.exec(line)[0].length;
+    let end = i;
+    while (end < lines.length - 1 && !(/;\s*$/.test(lines[end]) && /^\s*/.exec(lines[end])[0].length <= indent)) end += 1;
+    if (!/\.catch\(/.test(lines.slice(i, end + 1).join('\n'))) {
+      bad(`${f}:${i + 1} outbound fetch with no .catch: a thrown fetch is an unhandled 500`);
+      found = 1;
+    }
+  });
+}
+if (!found) console.log('   ok');
+
+console.log('→ every insights snapshot parses as JSON');
+// The snapshots are the measurement history every "then and now" is read from.
+// Without `--silent`, npm prints its banner into the redirected file first, and
+// the day is lost without a word.
+found = 0;
+for (const name of existsSync('marketing/insights') ? readdirSync('marketing/insights') : []) {
+  if (!name.endsWith('.json')) continue;
+  try {
+    JSON.parse(readFileSync(join('marketing/insights', name), 'utf8'));
+  } catch (e) {
+    bad(`marketing/insights/${name} is not JSON (${e.message}). Write it with \`npm run --silent insights -- --json\``);
+    found = 1;
+  }
+}
+if (!found) console.log('   ok');
+
 process.exit(fail);

@@ -101,7 +101,9 @@ towards glossary and coverage-layer pages.
    `marketing/insights/<date>.json`, diffs against history and produces the
    prioritised plan. Reuse its output; do not duplicate the pull. Read the
    whole query set and the page-by-query block (`pageQueries`), not the top
-   rows: on a zero-click site the top rows are noise.
+   rows: on a zero-click site the top rows are noise. Clicks and impressions
+   are `searchConsole.totals`, never a sum of the rows: Google withholds rare
+   queries, so the sum is far too low.
 1b. **PR inbox.** List the repository's open pull requests before anything
    else is written, and work each one:
    - **Posts from the API** (`api/post/*` branches, label `api-post`,
@@ -377,6 +379,11 @@ towards glossary and coverage-layer pages.
    page too. When the key is not set, say so once in **What I need from you**
    with what it unblocks (the funnel's INDEXED stage, Google-only without it),
    and do not repeat the ask once it has been declined.
+
+18. **The shared files.** `npm run template:check`. If the template has moved
+   on, `npm run template:pull`, read the diff, run the battery, and put it in
+   this run's changeset. This is what keeps scrolling and animation the same on
+   every site.
 
 ## Changing the engine
 

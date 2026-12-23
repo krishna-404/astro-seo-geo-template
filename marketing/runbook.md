@@ -68,7 +68,7 @@ weekend firings gets an ordinary daily run; nothing here changes.
 
 | # | Item | Owner | Script / step | Report section |
 |---|---|---|---|---|
-| D1 | Snapshot the numbers; diff against history | machine | `npm run insights -- --inspect --json` → `marketing/insights/<date>.json` (content-cadence step 1) | Appendix |
+| D1 | Snapshot the numbers; diff against history | machine | `npm run --silent insights -- --inspect --json` → `marketing/insights/<date>.json` (content-cadence step 1) | Appendix |
 | D2 | Verify the human actions; tick the auto ones | machine | `npm run actions -- --update` (step 0) | Actions |
 | D3 | PR inbox: review API posts, merge what the site's merge model allows | machine | step 1b | Pull requests |
 | D4 | High-intent rows: right page, right words, one link on the exact anchor | machine | step 2a–d | High-intent queries |

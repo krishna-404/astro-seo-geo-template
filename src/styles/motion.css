@@ -1,0 +1,283 @@
+/*
+ * MOTION: one file, the same on every site built from this template.
+ *
+ * Do not edit it in a site. Change it in the template, then run
+ * `npm run template:pull` in each site. A site's own moves go in its own CSS.
+ * The rules it keeps, and `npm run check:motion` measures:
+ *
+ *   1. THE VISITOR MOVES THE PAGE. Nothing here, and no script, scrolls it,
+ *      holds it or answers the wheel. Up works exactly as freely as down.
+ *   2. Scroll position drives the moves, so a move is always where the page is:
+ *      stop scrolling and it stops, go back and it goes back.
+ *   3. Opacity and transforms (and a mask or a line's width), so the browser
+ *      can move them without waiting for the page.
+ *   4. Reduced motion, a short window or a browser without scroll timelines
+ *      gets the same content, plain, in the same order.
+ *
+ * LONGHANDS ONLY wherever there is an animation-timeline. The build's CSS
+ * minifier folds `animation: x linear both` + `animation-timeline: view()` into
+ * one shorthand, `animation: linear both x view()`, which every browser throws
+ * away. It works in `astro dev` and does nothing on the live site: every
+ * scroll-linked move on every site was dead that way until 23 Dec 2026.
+ *
+ * NEVER INSIDE `overflow: hidden`. That box counts as the scroller, it never
+ * scrolls, and the move inside it never starts. `overflow: clip` cuts the same
+ * edge and leaves the page as the scroller.
+ *
+ * SEARCH AND AI CRAWLERS READ EVERYTHING. A move may fade or shift what is in
+ * the HTML; it never holds the words, removes them (display, visibility) or
+ * draws them from CSS. Nothing in the first screen starts hidden, so the first
+ * paint is the finished page. A crawler that renders the page in one very tall
+ * window gets it plain: that is the max-height below.
+ *
+ * What there is:
+ *   .leave        THE HERO: finished on arrival, lifts and fades as it is left
+ *   .leave-row    the same for each child, at its own speed
+ *   .leave-art    the hero's picture, drifting from the first pixel of scroll
+ *   .reveal       a block fades up as it comes into view
+ *   .reveal-row   the same for each child, one after another
+ *   .rail--draw   each row's line draws across as it is read
+ *   .grow-x       a bar grows to its length
+ *   .film         a story told by scrolling (src/components/Film.astro)
+ *   [data-still]  put on the site header: it stays put between pages
+ */
+
+/* Without a timeline, or with reduced motion, a film is plain bands, one under
+   another, so this part is outside every query. */
+.film__beats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+/* :where, so a band class on the beat sets its colour. */
+:where(.film__beat) { background: var(--white, white); }
+.film__beat {
+  position: relative;
+  padding: 3.5rem 0;
+}
+.film__beat > * {
+  width: 100%;
+  max-width: var(--measure, 68rem);
+  margin-inline: auto;
+  padding-inline: var(--gutter, 1.25rem);
+}
+.film__art { margin-top: 2rem; }
+.film__cue { display: none; }
+
+@media (prefers-reduced-motion: no-preference) and (max-height: 150rem) {
+  /* Page to page: the browser cross-fades the two documents, and the header
+     stands still while the page under it changes. */
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation-duration: 220ms; }
+  [data-still] { view-transition-name: site-header; }
+  ::view-transition-group(site-header) { z-index: 5; animation-duration: 0.01s; }
+  ::view-transition-old(site-header) { display: none; }
+  ::view-transition-new(site-header) { animation: none; }
+
+  @supports (animation-timeline: view()) {
+    /* The hero is on screen before anyone scrolls, so it cannot arrive with the
+       scroll like the sections below it. It is the same move the other way
+       round: it answers from the first pixel, and each part fades only as it
+       goes under the header. Never put a form in one: people type there. */
+    .leave,
+    .leave-row > * {
+      animation-name: leave-lift, leave-fade;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root block), view(block 4rem 0px);
+      animation-range: 0px 100svh, exit 0% exit 100%;
+    }
+    .leave-row > :nth-child(n + 2) { --lift: -2rem; }
+    .leave-row > :nth-child(n + 3) { --lift: -0.75rem; }
+    .leave-art {
+      animation-name: leave-art;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 100svh;
+    }
+
+    .reveal,
+    .reveal-row > *,
+    .rail--draw li,
+    .grow-x {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+    }
+
+    .reveal,
+    .reveal-row > * {
+      animation-name: reveal;
+      animation-range: entry 0% entry 40%;
+    }
+    .reveal-row > :nth-child(3n + 2) { animation-range: entry 8% entry 52%; }
+    .reveal-row > :nth-child(3n) { animation-range: entry 16% entry 64%; }
+
+    .rail--draw li {
+      background: linear-gradient(var(--brand), var(--brand)) left bottom / 0 1px no-repeat;
+      animation-name: draw;
+      animation-range: entry 20% cover 45%;
+    }
+
+    .grow-x {
+      transform-origin: 0 50%;
+      animation-name: grow-x;
+      animation-range: entry 20% cover 45%;
+    }
+
+    /* THE FILM. The stage stays put while the page scrolls past it, and each
+       beat has an equal stretch of the scroll. Everything is worked out from
+       how many beats there are (2 to 8), so a site writes only the beats. */
+    @media (min-height: 34rem) {
+      .film {
+        view-timeline: --film block;
+        /* About one screen of scrolling a beat: enough to read, never a wait. */
+        height: calc(var(--beats) * 104svh);
+        --step: calc(100% / var(--beats));
+      }
+      .film:has(.film__beat:nth-child(2):last-child) { --beats: 2; }
+      .film:has(.film__beat:nth-child(3):last-child) { --beats: 3; }
+      .film:has(.film__beat:nth-child(4):last-child) { --beats: 4; }
+      .film:has(.film__beat:nth-child(5):last-child) { --beats: 5; }
+      .film:has(.film__beat:nth-child(6):last-child) { --beats: 6; }
+      .film:has(.film__beat:nth-child(7):last-child) { --beats: 7; }
+      .film:has(.film__beat:nth-child(8):last-child) { --beats: 8; }
+      .film__beat:nth-child(1) { --i: 0; }
+      .film__beat:nth-child(2) { --i: 1; }
+      .film__beat:nth-child(3) { --i: 2; }
+      .film__beat:nth-child(4) { --i: 3; }
+      .film__beat:nth-child(5) { --i: 4; }
+      .film__beat:nth-child(6) { --i: 5; }
+      .film__beat:nth-child(7) { --i: 6; }
+      .film__beat:nth-child(8) { --i: 7; }
+
+      .film__stage {
+        position: sticky;
+        top: 0;
+        height: 100svh;
+        overflow: clip;
+      }
+      .film__beat {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        align-items: center;
+        /* The header stays on top of the stage. */
+        padding: 5.5rem 0 1.5rem;
+      }
+      .film__beat,
+      .film__text,
+      .film__art,
+      .film__new {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --film;
+      }
+      /* Each beat fades in over the one before it, so the stage is never empty,
+         and the old words are gone before the new ones arrive. */
+      .film__beat:not(:first-child) {
+        animation-name: film-show;
+        animation-range: contain calc((var(--i) - 0.07) * var(--step)) contain calc((var(--i) + 0.05) * var(--step));
+      }
+      .film__text {
+        animation-name: film-enter, film-leave;
+        animation-fill-mode: both, forwards;
+        animation-range:
+          contain calc((var(--i) + 0.01) * var(--step)) contain calc((var(--i) + 0.13) * var(--step)),
+          contain calc((var(--i) + 0.88) * var(--step)) contain calc((var(--i) + 0.98) * var(--step));
+      }
+      .film__beat:first-child .film__text {
+        animation-name: film-leave;
+        animation-fill-mode: forwards;
+        animation-range: contain calc(0.88 * var(--step)) contain calc(0.98 * var(--step));
+      }
+      .film__beat:last-child .film__text {
+        animation-name: film-enter;
+        animation-fill-mode: both;
+        animation-range: contain calc((var(--i) + 0.01) * var(--step)) contain calc((var(--i) + 0.13) * var(--step));
+      }
+      /* The pictures drift through the whole film together, so no part of the
+         scroll looks stuck and one picture fades into the next without a
+         ghost. What is new in a beat arrives early in it. */
+      .film__art {
+        margin-top: 0;
+        min-height: 0;
+        animation-name: film-drift;
+        animation-range: contain 0% contain 100%;
+      }
+      .film__new {
+        animation-name: film-new;
+        animation-range: contain calc((var(--i) + 0.2) * var(--step)) contain calc((var(--i) + 0.45) * var(--step));
+      }
+      .film__beat:first-child .film__new { animation-range: entry 60% contain calc(0.12 * var(--step)); }
+      .film__new + .film__new {
+        animation-range: contain calc((var(--i) + 0.38) * var(--step)) contain calc((var(--i) + 0.62) * var(--step));
+      }
+
+      /* A quiet "Scroll", from when the story starts until its last beat. */
+      .film__cue {
+        position: absolute;
+        z-index: 2;
+        inset: auto 0 calc(1rem + env(safe-area-inset-bottom, 0px));
+        display: grid;
+        justify-items: center;
+        gap: 0.3rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--ink-3, currentColor);
+        pointer-events: none;
+        animation-name: film-show, film-hide;
+        animation-timing-function: linear;
+        animation-fill-mode: both, forwards;
+        animation-timeline: --film;
+        animation-range:
+          entry 85% contain 1%,
+          contain calc(100% - 1.2 * var(--step)) contain calc(100% - 1.1 * var(--step));
+      }
+      .film__cue i {
+        position: relative;
+        width: 1.1rem;
+        height: 1.75rem;
+        border: 1.5px solid currentColor;
+        border-radius: 99px;
+      }
+      .film__cue i::after {
+        content: '';
+        position: absolute;
+        top: 0.3rem;
+        left: 50%;
+        width: 3px;
+        height: 6px;
+        margin-left: -1.5px;
+        border-radius: 2px;
+        background: currentColor;
+        animation: film-cue 1.8s ease-in-out infinite;
+      }
+    }
+    @media (min-height: 34rem) and (min-width: 64rem) {
+      .film__beat {
+        grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: 4rem;
+        padding-inline: max(var(--gutter, 1.25rem), calc((100% - var(--measure, 68rem)) / 2 + var(--gutter, 1.25rem)));
+      }
+      .film__beat > * { padding-inline: 0; margin-inline: 0; }
+    }
+  }
+}
+
+@keyframes leave-lift { to { transform: translateY(var(--lift, -3.5rem)); } }
+@keyframes leave-fade { to { opacity: 0; } }
+@keyframes leave-art { to { transform: translateY(3rem) scale(1.05); } }
+@keyframes reveal { from { opacity: 0; translate: 0 1.25rem; } }
+@keyframes draw { to { background-size: 100% 1px; } }
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes film-show { from { opacity: 0; } }
+@keyframes film-hide { to { opacity: 0; } }
+@keyframes film-enter { from { opacity: 0; transform: translateY(1.75rem); } }
+@keyframes film-leave { to { opacity: 0; transform: translateY(-1.25rem); } }
+@keyframes film-drift { from { transform: translateY(2rem) scale(0.96); } to { transform: translateY(-2rem) scale(1.04); } }
+@keyframes film-new { from { opacity: 0; transform: translateY(1rem); } }
+@keyframes film-cue { 0% { opacity: 0; } 30% { opacity: 1; } 80%, 100% { opacity: 0; transform: translateY(0.6rem); } }

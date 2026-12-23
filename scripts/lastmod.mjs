@@ -34,6 +34,33 @@ import { collectionNames, routeOfCollection, staticRoutes } from './lib/routes.m
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
+/**
+ * A shallow clone gives plausible wrong dates: every file last changed before
+ * the clone boundary reports the boundary commit's date, and the sitemap would
+ * publish it as <lastmod>. Cloud sessions and CI clone shallow, so deepen the
+ * history first, and refuse to write if that fails.
+ */
+const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+const isShallow = () => {
+  try {
+    return git('rev-parse', '--is-shallow-repository') === 'true';
+  } catch {
+    return false; // no git at all: newestCommit already answers "no date"
+  }
+};
+if (isShallow()) {
+  console.error('lastmod: shallow clone, fetching the full history first');
+  try {
+    git('fetch', '--unshallow');
+  } catch {
+    /* the check below decides */
+  }
+  if (isShallow()) {
+    console.error('lastmod: refusing to write dates from a shallow clone. Run `git fetch --unshallow`, then try again.');
+    process.exit(1);
+  }
+}
+
 /** Last commit touching any of these paths, ISO-8601, or undefined. */
 function newestCommit(files) {
   const times = files

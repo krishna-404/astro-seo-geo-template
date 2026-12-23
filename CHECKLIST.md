@@ -582,8 +582,8 @@ Legend: ✅ decided & implemented here · 🔧 decided, needs your per-site valu
   card grid), `.rail` (numbered list — the numeral is absolutely positioned,
   not a grid cell, because a grid turns each inline run into a cell and the
   text wrapped into the numeral column on first render), `.display`, and
-  `.reveal` — a scroll-driven `animation-timeline: view()` entry, inside
-  the motion query AND `@supports`, zero JS. (Since 23 Dec 2026 the homepage's
+  `.reveal`, which since 23 Dec 2026 lives in `src/styles/motion.css` with the
+  rest of the shared scroll motion, zero JS. (Since 23 Dec 2026 the homepage's
   default is the horizon set below; the editorial hero and the bento stay for
   a site that wants them.) `/design-direction` decides a site's
   own and writes `marketing/design-brief.md` — including § 9, the design
@@ -862,7 +862,9 @@ dispatched), in order:
   inside the first screen at 375×667 and 1440×900. WHY: the template's own
   contact page opened on an intro and three cards with the form out of sight,
   and nobody noticed because each part looked fine. Proven red by pushing the
-  contact page down 900px.
+  contact page down 900px. A page whose main button is in the first screen and
+  outside the form is let off: on seoaeogeo's contact page WhatsApp is the job
+  and the form is the second way in.
 - ✅ **Page copy is voice-checked too** (`check-voice.mjs`, 23 Dec 2026). WHY:
   the sweep read the content collections only, so the homepage, About, Contact
   and every button shipped unchecked. Banned words and phrases now run over
@@ -1087,6 +1089,70 @@ dispatched), in order:
   server must not block a deploy — but a dead `sources` link quietly
   undermines the exact credibility signal the schemas enforce. Fix, archive
   (web.archive.org), or drop; never ignore-list casually.
+
+- ✅ **Scroll-linked animations are written so they survive the build**
+  (`scripts/check-motion.mjs`, 23 Dec 2026; source half at pre-commit, browser
+  half in verify and CI). WHY: Lightning CSS folds `animation: x linear both`
+  and `animation-timeline: view()` into `animation: linear both x view()`,
+  which every browser rejects whole. It works in `astro dev` and does nothing
+  in the build, so every `.reveal`, the rail, the header's reading line and the
+  horizon's drift were dead on this template and on the sites built from it
+  from the first day, with every check green. Longhands are left alone.
+  Proven red: a folded declaration in a built page, and a timeline renamed so
+  the film's rules match nothing. The browser half also fails a move whose
+  nearest scroller is an `overflow: hidden` box that never scrolls: ten moves
+  on seoaeogeo were dead that way with their longhands in order.
+- ✅ **The hero answers the scroll too, and animation never hides a word from a
+  crawler** (same script, 23 Dec 2026, owner's rule for every site). WHY: every
+  move started as a block came into view, and the hero is in view already, so
+  it stood still or played on a clock. It now lifts and fades as it is left
+  (`.leave-row`, `.leave-art`), from the first pixel. Two things a crawler would
+  have lost, found while building the check: a score drawn by a CSS counter with
+  its real number set to `display: none`, and the film, whose stage grew to a
+  crawler's 12,000px window and faded its beats out; both are gone. Proven red:
+  a headline fading in on load, a paragraph hidden only when motion is on, a
+  hero with its moves off, and the film without its height limit.
+- ✅ **The visitor moves the page** (same script). WHY: a homepage film that
+  played by itself and held the page while it did was built on one site,
+  disliked in use, and taken out a day later. The rule is the owner's, for
+  every site. The source half bans `scrollTo`, `scrollBy`, `scrollIntoView`,
+  wheel and touchmove listeners and vertical scroll-snap; the browser half turns
+  the wheel and checks that the page went exactly as far, both ways, and that a
+  page left alone stays put. Proven red with a script that scrolls and with one
+  that swallows the wheel going up.
+- ✅ **Shared files have one home** (`scripts/template-shared.json`,
+  `scripts/template-sync.mjs`, 23 Dec 2026). WHY: every site carried its own
+  copy of the scroll animations, so one site's fix never reached the others.
+  `npm run template:check` in the weekly run says when a site has fallen behind.
+  It is not in `verify`: a push must not fail because the template moved on.
+- ✅ **Every outbound fetch in the worker is caught** (`check-source-rules`,
+  23 Dec 2026). WHY: one site served its visitors, and an answer engine's
+  crawler, a bare 500 whenever its analytics host was slow, and an upstream
+  error could be cached for an hour in place of the script. Now 502 and
+  `no-store`. Red on the old code in three places.
+- ✅ **Insights snapshots parse** (`check-source-rules`, 23 Dec 2026). WHY:
+  without `--silent`, npm's banner goes into the redirected file; one site lost
+  thirteen days of history that way.
+- ✅ **Search Console clicks come from the property total** (`insights.mjs`,
+  `searchConsole.totals`, 23 Dec 2026). WHY: summing the query rows reported 1
+  click on a site that had 14, for two weeks: Google withholds rare queries.
+  The edge numbers are likewise filtered to the site's own host, because an
+  app on the same zone pushed crawler visits off the end of the list.
+- ✅ **`lastmod` refuses a shallow clone** (23 Dec 2026). WHY: every page older
+  than the clone boundary gets the boundary's date, which looks plausible and
+  goes into the sitemap. It fetches the full history first.
+- ✅ **`compressHTML: true`, written out** (`astro.config.mjs`, 23 Dec 2026).
+  WHY: Astro 7's default drops the line break before a link that starts a line,
+  and "late, tell us" shipped as "late,tell us". It leaves a trailing space at
+  some line ends, so html-validate's `no-trailing-whitespace` is off.
+- ✅ **A deploy is finished when the edge serves all of it**
+  (`scripts/settle-live.mjs`, `npm run settle`, 23 Dec 2026). WHY: a new
+  version takes a minute or two to reach every location; a visitor in between
+  got the new page and a 404 for its images, and the edge kept that 404 for a
+  week. It waits for two clean rounds, then purges, then looks again.
+- ✅ **Library tests read fixtures, not the site** (`scripts/lib/fixtures`,
+  `SITE_CONTENT_ROOT`, 23 Dec 2026). WHY: every site that replaced the demo
+  posts, or named a competitor, had to edit the same tests.
 
 ## 10. Repo conventions
 

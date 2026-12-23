@@ -122,6 +122,21 @@ being checked is not a reason to ignore it here; the prose carries the WHY.
     properties (`transform`, `opacity`, `clip-path`, colour) — never
     `transition: all`, which `check-source-rules` fails; hover effects are
     gated to `(hover: hover) and (pointer: fine)`.
+    **The visitor moves the page; nothing else does.** No script scrolls it,
+    no listener answers the wheel or a swipe, nothing snaps it or plays while
+    holding it, and up works as freely as down. Scroll position may drive an
+    animation, never the reverse. All shared scroll motion lives in
+    `src/styles/motion.css`, which every site takes unchanged from the template
+    (`npm run template:check`, `template:pull`); a site's own moves go in its
+    own CSS. A rule with an `animation-timeline` uses longhands, never the
+    `animation:` shorthand: the build breaks the pair. It never sits inside
+    `overflow: hidden` (use `clip`): nothing in there runs. The hero follows
+    the same rule: finished on arrival, then `.leave-row` and `.leave-art`
+    answer the scroll. **Motion never costs a crawler a word**: every word is in
+    the HTML, none is drawn or removed by CSS, and nothing on screen at arrival
+    starts hidden. `npm run check:motion` measures all of it. An exception the
+    owner approved is written in the file
+    as `motion-exception: <why, and who approved it>`.
 15. **External links that open new tabs announce it.** Default is same-tab.
     If you use `target="_blank"`, the link needs `rel` containing `noopener`
     and an accessible name that says so — visible text or an `.sr-only`
@@ -305,6 +320,7 @@ Three more that own themselves:
 | A new step in a run, or a new report section | The `marketing/runbook.md` row AND the content-cadence step AND the report section, same commit |
 | Any product change that alters a price, a feature or a claim | The About page's Key Facts, the pricing table, every comparison cell that mentions it, the glossary entries that define it — before the announcement (runbook § The accuracy check after a ship) |
 | Any inline `<script is:inline>` | `npm run build` regenerates the CSP hashes; commit the changed `worker/csp.generated.json` (CI diffs it). Never add an inline `onclick=`-style handler — the CSP generator fails the build on those |
+| Scroll motion shared by every site (`motion.css`, `Film.astro`, `check-motion`; the list is `scripts/template-shared.json`) | In the template first, then `npm run template:pull` in each site. Never edit the copy in a site |
 | The design direction (tokens, a pattern, the homepage composition) | `marketing/design-brief.md` in the same commit (the fingerprint table if the motif, hero, band order, close, type or signature move changed); `npm run check:design`; re-shoot and re-read the contact sheets |
 | A picture on the site (generated) | `npm run design:images`, never a file dropped into `src/assets/generated/` by hand: `check-source-rules` fails one with no row, no alt text or no approval date |
 | Brand colour / favicon.svg | Edit the literal `BRAND_BG` in `marketing/favicon.mjs`, the `:root` tokens in `marketing/og/page.html` (they mirror `global.css`), and `--brand` in `marketing/og/default.html`; then `node marketing/favicon.mjs`, `node marketing/og/render.mjs`, re-run the page cards, `npm run check:contrast` |

@@ -72,6 +72,10 @@ export default defineConfig({
   site: SITE_URL,
   output: 'static',
   trailingSlash: 'never',
+  // Astro 7's default ('jsx') drops the line break between a word and a link or
+  // <b> that starts the next line, so "late,\n<a>tell us</a>" ships as
+  // "late,tell us". `true` compresses and keeps the space between words.
+  compressHTML: true,
   build: {
     // Emit /pricing.html rather than /pricing/index.html. Cloudflare Workers
     // static assets serves it at /pricing with `html_handling:
