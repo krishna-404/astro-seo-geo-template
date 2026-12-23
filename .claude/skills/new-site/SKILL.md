@@ -126,7 +126,9 @@ up only the decisions that actually depend on it.
    clusters, numbers with sources, guardrails, voice choices. *Examples:*
    the category's money pages read aloud from the landscape, against the
    straightforward default; the four tone-of-voice dimensions placed; the
-   published voice guides closest to this register; a this-not-that table
+   published voice guides closest to this register; the two fixed rules (no
+   unnecessary words or clarifications; talk like a human to a human); a
+   this-not-that table
    the owner corrects; two AI-tell-heavy competitor pages as the
    counter-example. *Exit:* STRATEGY.md, VOICE-GUIDE.md (§ Tone filled),
    writer-brief.md and `voice.json → site` carry no TODOs.
@@ -141,11 +143,15 @@ up only the decisions that actually depend on it.
    landscape confirmed. *Exit:* `marketing/keyword-map.md` with a ranked
    build backlog and `intent.json → watch` seeded.
 
-7. **Design direction and design language** (/design-direction). The
+7. **Design direction and design language** (/design-direction). The house
+   rules hold first (`design-brief.md`). Ask for the fal.ai key at the start
+   (SETUP Phase 1), so realistic pictures can be made. The
    interview first (the journey, the one moment, calm and intense, the
    signature-move seed, the proof that exists), then the sweep (`npm run
    design:refs -- --category <slug>` → `marketing/design-refs.md`: the
    category, the Sites of the Day and one Elements table per band), then
+   **two or three design themes and two or three picture themes, shown as
+   real shots and proofs, one of each approved by the owner** (§ 2b), then
    the decisions: three words, type, colour, layout motif, motion,
    texture, imagery, refusals, the design language — what a button, a
    card, a band, the rail, a table, the form, the phone menu and each
@@ -157,7 +163,8 @@ up only the decisions that actually depend on it.
    that curate other registers; the component libraries as composition
    sources; the standing list; the writing that explains why it works;
    this year's reality check — three to five put to the owner before
-   deciding. *Exit:* `marketing/design-brief.md` filled through § 12,
+   deciding. *Exit:* both approvals recorded with their date (A-L16),
+   `marketing/design-brief.md` filled through § 12,
    tokens set, fonts self-hosted, `npm run check:contrast` and `npm run
    check:design` green, the contact sheets from `npm run design:shoot`
    read against the feeling curve and signed off by the owner on a real
@@ -165,7 +172,7 @@ up only the decisions that actually depend on it.
 
 8. **Infrastructure and migration** (SETUP Phases 2–3; PLAYBOOK §3, §6).
    Cloudflare zone and worker, `wrangler.jsonc` name, generated surfaces
-   (favicons, OG cards, llms.txt), first deploy, zone HSTS, redirects — and,
+   (favicons, OG cards, llms.txt), first deploy, redirects — and,
    when a site is being replaced, the redirect map from `brief.md
    § Migration` into `src/data/redirects.json` with the
    matching `run_worker_first` entries, checked against the old site's

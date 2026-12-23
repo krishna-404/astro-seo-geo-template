@@ -163,7 +163,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     min-height: 70dvh; /* stacked per AGENTS rule 13: a collapsing URL bar never leaves a gap */
   }
   .search h1 {
-    font-size: 1.875rem;
+    font-size: var(--step-4);
     margin: 0 0 1rem;
   }
   .search form {
@@ -234,9 +234,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   @media (min-width: 48rem) {
     .search {
       padding: 3rem 1.5rem 5rem;
-    }
-    .search h1 {
-      font-size: 2.25rem;
     }
   }
 </style>

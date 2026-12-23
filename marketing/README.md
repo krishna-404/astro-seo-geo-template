@@ -63,9 +63,9 @@ and cited everywhere else; `AGENTS.md § Content rules` is the index of which.
 | `site-blueprint.md` | The transferable shape of a complete site: page taxonomy, intent→page-type, interlinking, conversion, AEO/GEO levers | Fixed; STRATEGY wins any conflict |
 | `brief.md` | The discovery brief and the asset register: why now, the one job, what exists, what is off-limits | `/discover` |
 | `landscape.md` | The category torn down site by site, with the owner's verdict on each | `/landscape` |
-| `design-brief.md` | The site's own look: the journey and its peak, type, colour, motif, motion, the design language, one signature move, the fingerprint, what it refuses | `/design-direction` |
+| `design-brief.md` | The eight house rules every site keeps, the themes the owner approved, and the site's own look: the journey and its peak, type, colour, motif, motion, the design language, one signature move, the fingerprint, what it refuses | `/design-direction` |
 | `design-refs.md` | GENERATED — the category's awwwards entries, the Sites of the Day and one awwwards Elements table per band on the date of each sweep, tags split into register vs tech; the readings go in the brief | `npm run design:refs` |
-| `VOICE-GUIDE.md` | The voice: reader, stance, house rules (§ 3), integrity rails, the ship checklist (§ 6) | `/onboard-marketing` |
+| `VOICE-GUIDE.md` | The voice: the two rules above all others, reader, stance, house rules (§ 3), integrity rails, the ship checklist (§ 6) | `/onboard-marketing` |
 | `writer-brief.md` | The one-page brief a writer works from: piece types, the pre-flight, the review gates | `/onboard-marketing` |
 | `content-guidelines.md` | How every piece is written — and § 2 is the fuel rule | Fixed |
 | `page-guidelines.md` | What each page type contains, including the citation checklist `npm run audit:pages` scores | Fixed |

@@ -43,14 +43,11 @@ const schema = [
 
 <BaseLayout title={title} description={description} schema={schema}>
   <div class="brief">
-    <p class="eyebrow">For LLMs and answer engines</p>
     <h1>{SITE.name}, in one citable page</h1>
     <p class="brief__lede">
-      This page exists for automated readers. Two machine-first files carry the same
-      content: <a href="/llms.txt">llms.txt</a> is the index, <a href="/llms-full.txt"
-      >llms-full.txt</a> is every content page concatenated in full. All three — this
-      page and both files — are generated from the same source data at build time, so
-      they cannot disagree with each other or with the site.
+      A brief for automated readers. <a href="/llms.txt">llms.txt</a> is the index and
+      <a href="/llms-full.txt">llms-full.txt</a> is every page in full. All three are
+      built from the same data as the site.
     </p>
 
     <section class="brief__section">
@@ -65,16 +62,13 @@ const schema = [
     <section class="brief__section">
       <h2>How this brief stays true</h2>
       <p class="brief__note">
-        Every figure the site publishes lives in <code>src/data/facts.json</code> in the
-        site repository and carries a <code>source</code> field there. Nothing is
-        estimated: a number without a source is a TODO, and a TODO renders as a visible
-        gap rather than a guess. Last reviewed {f.meta.lastReviewed}.
+        Every figure has a recorded source. A number we cannot source is left out.
+        Last reviewed {f.meta.lastReviewed}.
       </p>
     </section>
 
     <section class="brief__section">
       <h2>Everything published, by count</h2>
-      <p>Counted at build time — this cannot go stale.</p>
       <ul>
         <li><a href="/blog">{blog.length} blog posts</a> — reviewed, with a named human author and a declared proprietary element</li>
         <li><a href="/glossary">{glossary.length} glossary terms</a> — sourced definitions with a quotable short answer</li>
@@ -108,7 +102,7 @@ const schema = [
     padding: 2rem 1.25rem 4rem;
   }
   .brief h1 {
-    font-size: 1.875rem;
+    font-size: var(--step-3);
     margin: 0.25rem 0 1rem;
   }
   .brief__lede {

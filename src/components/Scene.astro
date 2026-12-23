@@ -1,0 +1,63 @@
+---
+/**
+ * The hero's visual: the owner's approved photograph for this slot, or the
+ * drawn horizon until there is one.
+ *
+ * The photograph sits below the copy and fades upward into the hero's own
+ * background, so the headline always sits on a solid colour. That is what keeps the text
+ * measurable: `npm run check:contrast` reads painted backgrounds, not the
+ * pixels of a picture, so text ON a photograph would pass unmeasured.
+ *
+ * Eager and high priority: with a photograph in place it is a likely LCP
+ * element (AGENTS rule 13). astro:assets writes the sizes and formats.
+ */
+import { Picture } from 'astro:assets';
+import Horizon from './Horizon.astro';
+import { imageFor } from '../lib/imagery';
+
+interface Props {
+  slot: string;
+}
+const image = imageFor(Astro.props.slot);
+---
+
+{
+  image ? (
+    <div class="scene">
+      <Picture
+        src={image.src}
+        alt={image.alt}
+        formats={['avif', 'webp']}
+        widths={[640, 960, 1440, 1920]}
+        sizes="100vw"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+  ) : (
+    <Horizon />
+  )
+}
+
+<style>
+  .scene {
+    position: relative;
+    z-index: -1;
+    height: 100%;
+    overflow: clip;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, black 35%);
+    mask-image: linear-gradient(to bottom, transparent, black 35%);
+  }
+  .scene :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center bottom;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .scene :global(img) { animation: scene-settle 1600ms var(--ease-out) backwards; }
+    @keyframes scene-settle { from { transform: scale(1.05); } }
+  }
+</style>

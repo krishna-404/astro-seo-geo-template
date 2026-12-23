@@ -1,13 +1,14 @@
 ---
 name: design-direction
-description: Give a site built from this template a real design direction instead of the default look — interview the owner on the visitor's journey and the feeling the page should carry, sweep awwwards and the galleries live (npm run design:refs), decide type, colour, layout motif, motion, states and one signature move inside the template's constraints (AA measured, CSS-only motion, no client JS, LCP), write marketing/design-brief.md, apply it through the tokens and patterns in global.css, and prove it on the contact sheets (npm run design:shoot) and the measured smell sweep (npm run check:design). Use at onboarding (SETUP Phase 1, right after the brand contract), when the owner says the site looks bland or generic, or before a redesign.
+description: Give a site built from this template a real design direction instead of the default look — interview the owner on the visitor's journey and the feeling the page should carry, sweep awwwards and the galleries live (npm run design:refs), put two or three design themes and two or three picture themes to the owner for approval (realistic pictures through fal.ai, npm run design:images), decide type, colour, layout motif, motion, states and one signature move inside the template's constraints (AA measured, CSS-only motion, no client JS, LCP), write marketing/design-brief.md, apply it through the tokens and patterns in global.css, and prove it on the contact sheets (npm run design:shoot) and the measured smell sweep (npm run check:design). Use at onboarding (SETUP Phase 1, right after the brand contract), when the owner says the site looks bland or generic, or before a redesign.
 ---
 
 # Design direction
 
-The template ships a sound default: an editorial hero, a bento grid, one
-inverted band, a fluid type scale, a numbered rail — all in `global.css`'s
-*expressive layer*. Sound is not the same as designed. A site that never
+The template ships a sound default: a drawn sunrise behind the headline, a KPI
+strip, a numbered rail, hairline ledgers, a close at dusk — all in
+`global.css`'s *expressive layer* and three components (`Scene`, `Horizon`,
+`Kpis`). Sound is not the same as designed. A site that never
 chooses its own type, palette, composition and journey reads as a template,
 and a buyer reads "template" as "nobody is home". This skill is the
 deliberate choosing, done once per site and revisited when the brand moves.
@@ -22,6 +23,13 @@ best sites — never their WebGL, their scroll-jacking, their GSAP timeline or
 their 2 MB of fonts. A design direction that needs a bundle is not one this
 template can hold; a direction that needs a *runtime* is refused at § 1
 before it is admired.
+
+**The house rules come first.** `marketing/design-brief.md § House rules` is
+the owner's standing list: lively and still serious, simple and spacious,
+visible hierarchy, key numbers up front, thin lines, warm, the first screen
+does the job, every page starts from what its visitor wants. They hold on
+every site; the brand is chosen inside them. Read them before § 0 and check
+every page against them in § 4.
 
 **What "award-worthy" means here.** The awwwards front page is mostly WebGL
 and GSAP; that is not the target. The target is the register of the sites
@@ -58,18 +66,26 @@ write "self-authored under explicit delegation" and decide.
    default; how far and in which direction: editorial, dense, playful,
    brutalist, warm/craft, institutional. A named direction is a
    constraint; "not generic" is not.
+   Read the answer against the house rules: brutalist can still be warm, and
+   institutional can still be lively.
 5. **The signature-move seed.** One thing the owner has seen no site in
    their category do, or a thing about the product that could only be
    shown one way. It becomes § 3.10.
-6. **Proof.** Which real evidence exists to put in the hero panel: a
-   product screen, a figure in `facts.json`, a photograph of the actual
-   work, a document. A hero with no proof gets an illustration and reads
-   as a template.
+6. **Proof, and the numbers.** Which real evidence exists for the first
+   screen: a product screen, a photograph of the actual work, a document.
+   And the two to four figures a visitor should see at once, each with its
+   source (they go in `facts.json → kpis`). With no proof yet, the hero
+   carries an approved scene from § 2b.
 7. **Off-limits.** Colours, imagery, words, competitors' looks, anything
    the owner never wants to see. Goes straight to § 3.8.
 8. **Devices and states.** Where their buyers actually read (phone on a
    site visit, desktop in an office), and whether the site will ever have
    a logged-in, loading or empty state to design (most will not; say so).
+9. **The fal.ai key.** Ask for it now, because § 2b needs it. Say what it is
+   for (realistic pictures for the hero and key pages), roughly what it
+   costs (`npm run design:images` prints the price before every picture) and
+   that a site without it keeps the drawn scene. Set-up is SETUP Phase 1. The
+   key never goes in the chat, the repo or a file.
 
 ## 1. Look, before deciding
 
@@ -255,6 +271,52 @@ interview:
   reveal" does not. If nothing completes it, there is no signature move
   yet (§ 3.10).
 
+## 2b. Themes — show two or three, get a yes
+
+Nothing is applied and no final picture is made until the owner has approved
+one design theme and one picture theme. They are two separate questions: people
+often like the layout of one and the pictures of another.
+
+**The design themes.** Write two or three that really differ, drawn from the
+references they liked in § 1 and the journey in § 2. Each is five lines: its
+name and three words; type; colour (the actual values, measured); the hero
+and the signature move; where it moves and where it stays still. If the logo
+could be swapped for a rival's and nobody would notice, it is not a theme.
+Show them, do not describe them: build the homepage's first screen for each
+on the real copy (change the tokens and the hero, run `npm run build && npm
+run design:shoot -- --only /`, keep the 375 and 1440 shots, put the tokens
+back). Send the shots, then ask with `AskUserQuestion`: one option per theme,
+one line of consequence each, your recommendation first.
+
+**The picture themes.** Write two or three into `src/data/imagery.json →
+themes`: an `id`, a `name`, a `prompt` for the look (light, colour, lens,
+mood) and a `scene` from the business's own world (their place, their
+material, their time of day). A scene that would suit any company is stock
+with extra steps. Then:
+
+1. `npm run design:images -- --theme <id>` prints the exact prompt and the
+   price and sends nothing. Show the owner both, for all the themes at once,
+   and ask before spending.
+2. With their yes, run each with `--yes`. Proofs land in
+   `marketing/design/image-proofs/` (gitignored). Look at each one first:
+   hands, text, odd geometry, anything that reads as a real person or brand.
+3. Send the proofs side by side and ask which theme. Mark it `chosen`.
+4. Make the final: `--slot home-hero --scene "…" --yes`, again after showing
+   the prompt and the price. When they approve that exact picture,
+   `--approve <file> --alt "what it shows"` puts it on the site.
+
+No key, no budget or a no: the drawn horizon stays, re-tinted through its
+tokens (`--sky`, `--sun`, `--ridge-*`) or redrawn for the brand. That is a
+finished look, not a gap.
+
+**What a generated picture may be.** A place, a material, a light, a mood. It
+is never evidence: no invented team, customer, office, product screen,
+certificate or result. A real photograph of the real thing beats it every time.
+
+Record both tables in `design-brief.md § Themes put to the owner`, with the
+rejections. "You decide" is a yes to your recommendation, recorded as
+delegated; it is not a yes to spending, which is asked each time.
+
 ## 3. Decide — write `marketing/design-brief.md`
 
 Fill the skeleton, one decision per heading, each with the reference that
@@ -264,11 +326,14 @@ footer) is made with that band's element table from the sweep open — the
 reference is named in the brief line, source `elements:<band>`:
 
 1. **Three words.** The register the site should read as (e.g. "precise,
-   warm, unhurried"). Everything below has to agree with them.
+   warm, unhurried"). Everything below has to agree with them, with the house
+   rules and with the theme approved in § 2b.
 2. **Type.** Display face + text face — two families at most, and
    emphasis is the same family's italic or bold, never a third. The
-   template's default is the system stack; a chosen face is
-   **self-hosted** in `public/fonts/` as woff2 (subset, two weights at
+   template's default display face is Bricolage Grotesque (SIL OFL) over the
+   system stack; Geist, Satoshi and Plus Jakarta Sans are what every
+   generated site now swaps Inter for, so they need a reason too. A chosen
+   face is **self-hosted** in `public/fonts/` as woff2 (subset, two weights at
    most, `font-display: swap`, preload the display face), because the CSP
    is `font-src 'self'` — no Google Fonts or Fontshare request. Point
    `--font-display` at it in `global.css`; the fluid steps
@@ -291,18 +356,22 @@ reference is named in the brief line, source `elements:<band>`:
    with a neon glow, and cream-and-brass "premium consumer" — either is
    allowed only when the brand's own colours are those and the brief says
    so.
-4. **Layout motif.** One of: *editorial* (oversized headline, narrow copy,
-   asymmetric panel — the default), *bento* (a lead card and supporters),
+4. **Layout motif.** One of: *horizon* (one full-width scene under a plain-sky
+   headline, KPIs closing the frame — the default), *editorial* (oversized
+   headline, narrow copy, asymmetric panel: `.hero--editorial`), *bento* (a lead card and supporters),
    *split* (copy left, product right on every band), *long-scroll narrative*
    (one idea per band, alternating), *typographic poster* (type is the
    image; no panel), *chaptered* (a numbered rail as the folio, long-form
    substance). Name the hero pattern and what sits in the hero panel: a
    product screen (preferred — it is proof), a figure from `facts.json`, a
-   photograph, an illustration. Never a stock image, never a screenshot
-   built from `<div>`s. The hero holds at most four text elements (one
+   photograph, an approved generated scene (§ 2b), an illustration. Text sits
+   on plain colour, never on the picture: the contrast sweep cannot measure
+   pixels. Never a stock image, never a screenshot built from `<div>`s. The hero holds at most four text elements (one
    label or none, the h1 ≤ 2 lines on desktop, a lede ≤ 20 words, the
    CTAs) and its first CTA is inside a 375×667 fold — the sweep checks it.
-5. **Motion policy.** What moves and why: the scroll reveal (`.reveal`,
+5. **Motion policy.** Subtle, and at the key places only: the hero arriving,
+   the one step the page is about, the close, the change from page to page
+   (`@view-transition`, already on). What moves and why: the scroll reveal (`.reveal`,
    CSS `animation-timeline: view()`), card hover lift (gated to
    `(hover: hover) and (pointer: fine)`), disclosure transitions
    (`::details-content`), a `clip-path` wipe, a `scroll()` timeline that
@@ -339,7 +408,8 @@ reference is named in the brief line, source `elements:<band>`:
    numbered rail, the disclosure, the phone menu (`Header.astro`'s
    `<details>`), the table (`.table-scroll`), the form (inline errors by
    `:user-invalid`, the thanks page as the success state), the image
-   treatment, the spacing rhythm (`--gutter`, `--measure`, what a section
+   treatment, the KPI strip, the ledger, the slider (2px track, 44px to
+   grab), the spacing rhythm (`--gutter`, `--measure`, what a section
    gap is — more space above a heading than below it), the icon policy
    (none, one set, inline SVG only), the empty state (a collection index
    with nothing in it), the 404, and the JS-off notice on `/search`. One
@@ -376,6 +446,15 @@ reference is named in the brief line, source `elements:<band>`:
   panel, the bento's lead card, the one inverted band, and carries the
   signature move. Other pages inherit through the shared classes; touch
   them only where the motif demands.
+- Every other page is checked against the house rules one at a time: the
+  visitor's intent in one sentence, what is in the first screen, the number
+  if there is one, the next step. `page-guidelines.md § 2a` has the starting
+  answer per page type.
+- **A product or dashboard screen**, if the site ever grows one: KPIs in the
+  first row, each with its direction and what it is compared with; one main
+  action; a long form split into steps with the thin progress line; on a
+  phone, navigation within thumb reach; loading, empty and failed each have
+  their own state, because a failed load shown as "nothing here" is a lie.
 - Fonts: `public/fonts/<face>-<weight>.woff2`, `@font-face` in `global.css`,
   `<link rel="preload" as="font" type="font/woff2" crossorigin>` for the
   display face in `BaseLayout` (one preload — more delays the LCP).
@@ -410,8 +489,11 @@ reference is named in the brief line, source `elements:<band>`:
      one action was decided; a "trusted by" logo strip with no real
      customers behind it; every corner at the same large radius and every
      card with the same soft shadow; centred text on every band; Inter or
-     the system stack with one purple accent and nothing chosen; stock or
-     generated photography of people smiling at laptops; abstract 3D blobs
+     the system stack with one purple accent and nothing chosen; its tidy
+     cousin, white cards with thin grey borders and one blue accent; cards
+     inside cards; a coloured dot beside every label; a stripe down one side
+     of a box; stat tiles whose numbers nobody measured; stock or generated
+     photography of people smiling at laptops; abstract 3D blobs
      standing in for a product screen; a testimonial with a first name and
      an initial; a section labelled "01 / 06"; a scroll cue or animated
      mouse; a marquee more than once; a version label in the hero; filler
@@ -450,8 +532,10 @@ brief that is never revisited becomes the next template look.
   references are checked by eye — a site that is recognisably one of them
   is a site someone else designed.
 - Ship a colour by eye, a number in markup (AGENTS rule 1 — the peak's
-  figure comes from `facts.json`), a stock image, or a signature move
-  that needs JavaScript.
+  figure comes from `facts.json`), a stock image, a generated picture the
+  owner has not approved, or a signature move that needs JavaScript.
+- Spend the owner's fal.ai credit without showing the prompt and the price
+  and getting a yes for that picture.
 - Accept the default because the owner has no opinion. "You decide" is a
   delegation to decide, recorded as such, not permission to leave the
   template's look in place.

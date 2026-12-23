@@ -10,6 +10,23 @@ does. Decisions with reasons are `CHECKLIST.md`.
 
 ## Unreleased
 
+- **New design and voice rules, and the template rebuilt to them**
+  (23 Dec 2026). Eight house rules for design (`marketing/design-brief.md`)
+  and two for voice (`marketing/VOICE-GUIDE.md`: no unnecessary words or
+  clarifications; talk like a human to a human). The homepage opens on a drawn
+  sunrise with a KPI strip; contact shows its form at once; cards gave way to
+  hairline ledgers; dates read "11 August 2026". `/design-direction` now shows
+  two or three design themes and two or three picture themes and waits for
+  approval. `npm run design:images` makes realistic pictures through fal.ai
+  (`FAL_KEY`, optional). Three new checks: the first screen, voice over page
+  copy, the picture ledger. A site that already adopted the template: your
+  look is yours and nothing overwrites it, but expect `check:voice` and
+  `check:design` to find things in your pages the first time.
+- **HSTS is gone** (23 Dec 2026): the launch step, the yearly action, the
+  live-smoke check and every mention. The template never sent the header. A
+  zone where you switched it on in Cloudflare keeps it until you switch it off
+  there.
+
 - **Every playbook-intake entry names its source, and a check enforces it**
   (28 Sep 2026). `marketing/playbook-intake.md` entries carry a `Source:`
   line — the URL, or the paste, screenshot or file, from whom and when, and

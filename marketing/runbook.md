@@ -127,8 +127,8 @@ weekend firings gets an ordinary daily run; nothing here changes.
 
 ## Annual
 
-security.txt renewed; domain and registrar; HSTS review; the PLAYBOOK §8
-battery re-run top to bottom (ACTIONS A-Y01–A-Y03).
+security.txt renewed; domain and registrar; the PLAYBOOK §8
+battery re-run top to bottom (ACTIONS A-Y01–A-Y02).
 
 ## The loops, spelled out
 

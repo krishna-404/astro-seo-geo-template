@@ -64,7 +64,10 @@ rules) and ask against them.
    customers that do not exist yet, results not yet achieved).
 8. **Voice choices** — the default stance is straightforward messaging
    (site-blueprint § 6 / VOICE-GUIDE): plain, concrete, "you" over "we", no
-   marketese. Confirm that fits, then capture the specifics: em-dash policy
+   marketese. Two rules are fixed and not up for choice: no unnecessary
+   words or clarifications, and talk like a human to a human (VOICE-GUIDE,
+   top). Every example you show and every line you draft follows them.
+   Confirm the rest fits, then capture the specifics: em-dash policy
    (zero or the default cap), words this brand never says (self-praise like
    "trusted", category clichés), words used on purpose (`keepWords`), and any
    base-layer banned word that is legitimate domain vocabulary here

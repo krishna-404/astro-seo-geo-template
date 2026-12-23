@@ -19,6 +19,29 @@ be concrete) live in `marketing/site-blueprint.md § 6` and are folded into the
 house rules below. They are the default because plain objective copy measurably
 converts better than promotional "marketese" — this is a standard, not a taste.
 
+**Two rules come before all the others.** They are the owner's, and they hold
+on every site:
+
+1. **Don't fill with unnecessary words and clarifications.** Say it once. If a
+   sentence needs explaining, rewrite the sentence. Cut the warm-up, the
+   recap, the caveat nobody asked for and the line that says what the next
+   line will say.
+2. **Talk like a human to a human.** Write what you would say across a table:
+   contractions, short words, "you" and "we", a bit of warmth. If you would
+   feel silly saying it out loud, it goes.
+
+| Not this | This |
+|---|---|
+| We are committed to responding to all enquiries in a timely manner. | We usually reply within one working day. |
+| Please note that all fields marked with an asterisk are required. | *(mark the optional ones instead, and say nothing)* |
+| Oops! Something went wrong. | That didn't send. Your message is still here, so try again. |
+| The page you are looking for could not be found or may have been moved. | We can't find that page. |
+| Submit | Send message |
+
+They cover everything a visitor reads: headings, buttons, labels, errors, empty
+pages, emails, posts. Short does not mean clipped, and human does not mean
+jokey: a fact, a source or a condition that changes the reader's decision stays.
+
 ## 1. The reader
 
 <!-- TODO: one specific person, not a persona deck. What do they already
@@ -44,10 +67,10 @@ converts better than promotional "marketese" — this is a standard, not a taste
 
 | Dimension | The category sits | This site sits | Because |
 |---|---|---|---|
-| Funny — serious | TODO | TODO | |
-| Formal — casual | TODO | TODO | |
-| Respectful — irreverent | TODO | TODO | |
-| Enthusiastic — matter-of-fact | TODO | TODO | |
+| Funny — serious | TODO | TODO (start from: serious, with a light touch) | |
+| Formal — casual | TODO | TODO (start from: casual, never sloppy) | |
+| Respectful — irreverent | TODO | TODO (start from: respectful) | |
+| Enthusiastic — matter-of-fact | TODO | TODO (start from: matter-of-fact and warm) | |
 
 The register decision from `marketing/landscape.md` (inside the category's
 norms or outside them): TODO.
@@ -92,7 +115,9 @@ Guides cited: TODO (name, URL, the rule taken).
 
 ## 4. Words
 
-The banned and watch lists are data, not prose: `src/data/voice.json`. The
+The banned and watch lists are data, not prose: `src/data/voice.json`. Its
+`fillerPhrases` are the mechanical half of the first rule above, and
+`check:voice` runs them over page copy as well as content. The
 `site` layer there carries this brand's own bans (self-praise words, category
 clichés) and its `keepWords` — vocabulary used on purpose that no rewrite may
 "fix". <!-- TODO: fill site layer via /onboard-marketing. -->
@@ -111,6 +136,10 @@ clichés) and its `keepWords` — vocabulary used on purpose that no rewrite may
 
 ## 6. The ship checklist (judgement half — run after check:voice is green)
 
+- [ ] Cut pass: delete every sentence that repeats, warms up or clarifies.
+      Then take one word out of each heading and button if you can.
+- [ ] Read the page to an imaginary person across a table. Fix every line you
+      would not say to them.
 - [ ] Read the close aloud. Would it fit any company on earth?
 - [ ] Blank a load-bearing word in any sentence: could a stranger guess it?
       A guessable sentence carries no information.

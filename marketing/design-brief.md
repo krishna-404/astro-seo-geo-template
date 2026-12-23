@@ -3,8 +3,9 @@
 **Status:** skeleton. Fill it with /design-direction before the site goes
 live; every heading is one decision, with the reference that informed it and
 the constraint that bounds it. Until it is filled the site carries the
-template's default direction (editorial hero, bento, one inverted band,
-system type) — sound, and visibly a template.
+template's default direction (a drawn sunrise behind the headline, a KPI
+strip, hairline ledgers, a close at dusk) — warm and sound, and visibly a
+template.
 
 **The constraints that do not move** (AGENTS.md): colour measured to WCAG AA
 on every band · no client JS outside `/search` · motion CSS-only inside
@@ -16,6 +17,62 @@ eager · every design smell `npm run check:design` can measure is red in CI.
 design:refs` on TODO date) — the category's awwwards entries, the Sites of
 the Day and one awwwards Elements table per band, with their tags; the
 readings are § 1 below.
+
+## House rules (every site, before any brand choice)
+
+The owner's standing rules for how these sites feel. A brand decides the
+colours, the type and the picture; it does not decide these.
+
+1. **Lively, and still serious.** Professional, a little fun, personal. One
+   warm or surprising thing per page. A joke never sits next to a price, a
+   form or an error.
+2. **Simple, spacious, obvious.** One idea per band, one filled button per
+   screen. When a page feels busy, delete something before you rearrange it.
+3. **Hierarchy you can see with your eyes half shut.** One thing is
+   clearly first. Size and space do that work; boxes and shadows do not.
+4. **Key numbers up front.** These are business sites. A key page shows the
+   two to four figures its visitor came for, big, with a plain label under
+   each (`Kpis.astro`, from `facts.json`, sources required). No real figures
+   yet means no strip. In a product or dashboard screen the KPIs are the
+   first row: the number, whether it is up or down, and against what.
+5. **Thin lines.** Sliders are a 2px track with a full-size thumb; dividers
+   and progress are hairlines; scrollbars are thin. The part you touch stays
+   44px.
+6. **Warm and welcoming.** Warm neutrals, rounded but not bubbly, a face
+   with some character. White cards with grey borders and one blue accent is
+   the look of a site nobody designed.
+7. **The first screen does the job.** On a key page the visitor sees where
+   they are, the answer or the number, and the next step without scrolling,
+   on a phone and on a laptop. `check:design` measures the headline, the
+   hero button and the first form field.
+8. **Start from what the visitor wants.** Before a page is drawn, write one
+   sentence: who arrives, from where, wanting what. Then serve that first, in
+   a way that fits this page and no other. The table of page types is
+   `page-guidelines.md § 2a`.
+
+**The hero should make somebody stop.** One picture or one drawn scene, at
+full width, with the headline on a plain colour. **Motion is subtle and rare**:
+the hero arriving, the key step of the page, the close. It runs on transform
+and opacity, so it stays smooth on a cheap phone.
+
+## Themes put to the owner
+
+Two or three design themes and two or three picture themes, shown side by
+side, one of each approved before anything is applied (/design-direction
+§ 2b). The words the owner used go in, including the rejections.
+
+| Theme | In one line | Type · colour · hero · motion | Owner said |
+|---|---|---|---|
+| Design A | TODO | TODO | TODO |
+| Design B | TODO | TODO | TODO |
+| Design C | TODO | TODO | TODO |
+
+| Picture theme (`imagery.json` id) | Light, colour, lens, mood | Proof shown | Owner said |
+|---|---|---|---|
+| TODO | TODO | TODO | TODO |
+| TODO | TODO | TODO | TODO |
+
+Approved: design TODO, pictures TODO, on TODO date.
 
 ## 0. The journey
 
@@ -38,7 +95,7 @@ no family twice in a row):
 
 | # | Beat | Feeling → what on screen causes it | Band / family |
 |---|---|---|---|
-| 1 | Recognition | TODO | `hero--editorial` — panel: TODO |
+| 1 | Recognition | TODO | `hero--horizon` — scene: TODO |
 | 2 | Tension | TODO | TODO |
 | 3 | Turn | TODO | TODO |
 | 4 | Substance (the peak) | TODO | TODO — the best asset, silence before it, the most room |
@@ -88,8 +145,9 @@ purple-to-blue glow and no cream-and-brass unless the brand's own — TODO.
 ## 5. Layout motif
 
 TODO — editorial / bento / split / long-scroll / typographic poster /
-chaptered. Hero pattern: TODO. Hero panel content: TODO (product screen
-preferred; never stock, never a `<div>` screenshot). Hero text elements
+chaptered / horizon. Hero pattern: TODO. What the hero shows: TODO (a real
+product screen or photograph first; an approved scene from the chosen picture
+theme second; never stock, never a `<div>` screenshot). Hero text elements
 (≤4): TODO. First CTA inside a 375×667 fold: measured by `check:design`.
 
 ## 6. Motion policy
@@ -111,11 +169,19 @@ tinted, not on everything); overlap before shadow.
 TODO — where product screens come from and how they are cut; illustration
 style; social-card treatment; no text baked into images.
 
+Generated pictures set a scene. They never stand in for evidence: no invented
+team, customer, office, product screen, certificate or result. Every one has a
+row in `src/data/imagery.json` (prompt, model, theme, alt text, the date the
+owner approved it), and `check-source-rules` fails one that does not.
+
 ## 9. What we refuse
 
 - 3D / WebGL scenes, scroll-jacking, kinetic body copy, glassmorphism outside
   the header — they fail Core Web Vitals or readers.
-- Stock photography; generated people; `<div>` screenshots.
+- Stock photography; generated people passed off as the team or customers;
+  a generated picture the owner has not approved; `<div>` screenshots.
+- The "tasteful default": white cards, thin grey borders, one blue accent,
+  Inter. Cards inside cards. A coloured stripe down one side of a box.
 - A brand colour the contrast sweep rejects; pure black; the two default
   palettes (purple-glow, cream-and-brass) unless the brand's own.
 - Gradient text, neon glow, `transition: all`, emoji as icons, a label
@@ -134,6 +200,9 @@ is not used until it is added with a CHECKLIST §8 line.
 | Buttons — primary / secondary; hover, focus-visible, active, disabled | TODO (each state a measured pair) | TODO |
 | Cards — what earns one | TODO | three alike in a row |
 | Bands — plain / soft / inverted (`.band--ink`, one per page, the close) | TODO | the same band twice running |
+| KPI strip (`Kpis.astro`) | two to four sourced figures in the first frame | a figure with no source; five |
+| Ledger (`.ledger`) — term and detail between hairlines | the default for a short list of things | a card each |
+| Sliders, dividers, progress | TODO (2px track, 44px to grab) | a chunky track |
 | Numbered rail | TODO | TODO |
 | Disclosure / FAQ; the phone menu (`Header.astro` `<details>`) | TODO | TODO |
 | Tables (`.table-scroll`) | TODO | TODO |
@@ -156,12 +225,12 @@ told this is the template in a new colour.
 
 | Dimension | Template default | This site |
 |---|---|---|
-| Motif | editorial hero + bento + FAQ + inverted close | TODO |
-| Hero pattern and panel | `hero--editorial`, a `.rail` panel | TODO |
-| Band sequence | white hero · cream bento · tint FAQ · ink close | TODO |
-| The close | `band--ink`, h2 + lede + two buttons | TODO |
-| Type pairing | system sans + system mono | TODO |
-| Signature move | none (the `.reveal` is shared) | TODO |
+| Motif | horizon hero + split with a rail + ledger + FAQ + close at dusk | TODO |
+| Hero pattern and panel | `hero--horizon`, the drawn sunrise (`Horizon.astro`), KPI strip in ink | TODO |
+| Band sequence | sky hero · white split · cream ledger · white FAQ · ink close | TODO |
+| The close | `band--ink`, the same ridges at dusk, one button | TODO |
+| Type pairing | Bricolage Grotesque + system sans | TODO |
+| Signature move | the sun rises on load, the ridges part as you scroll, and it sets at the close | TODO |
 
 Differs on: TODO of 6.
 

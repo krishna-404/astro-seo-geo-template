@@ -48,6 +48,21 @@ Open: <a question for the owner, added to DATA-SHEET as Q-…>
 
 ---
 
+## 2026-12-23 — "Un-slop" an AI-built interface (author not given, pasted)
+
+Source: pasted by the owner on 2026-12-23; author and URL not given. Read from its links: <https://github.com/erkamyaman/unslop-anything> (MIT) and <https://github.com/heydamir/unslop> (CC BY 4.0). Not read, because the sandbox could not reach them: the paralect.com deslopify-ui page and the articles on ainativeoperators.ai, uxdesign.cc and memorisely.com. Its Reddit and YouTube links were not opened.
+Kind: checklist
+One line: AI-built screens share a look; name the tells, fix them in order, and write the design down so the next page keeps to it.
+Evidence: opinion and pattern lists, no measurements. The tells match this repo's own list from September, which is independent support and not proof.
+Policy: nothing at issue.
+Works: the template's pages were rebuilt to it and pass `check:design`, `check:contrast` and `check:a11y`.
+Transfers (adopted) → `design-direction` § 3–4 and `design-brief.md § 9`: refuse the *tasteful default* too (white cards, grey borders, one blue accent), because swapping purple for it only changes which template you look like · cards inside cards, the side stripe, dots beside labels, stat tiles nobody measured · delete before you rearrange · "cover the logo" as the test for a theme · failed, empty and loading are three states · product screens: thumb-reach navigation, long forms in steps.
+Transfers (adopted) → `design-direction` § 2b, `scripts/design-images.mjs`: show the prompt and ask before every paid picture; agree the direction before the change.
+Transfers (adopted) → `VOICE-GUIDE.md`: no "Oops! Something went wrong"; say what happened and what to do.
+Already covered: a written design system (DESIGN.md) → `design-brief.md` and the tokens in `global.css` · no gradients on text, emoji icons, eyebrow spam or triplet cards → `check:design` · one filled button per screen, 44px targets → AGENTS rule 2, the brief.
+Refused: installing the skills or their hook — third-party instructions and code in a repo whose own checks cover the same ground; read, not run · Tailwind values — no Tailwind here (CHECKLIST § 11) · swapping in Geist, Satoshi or Plus Jakarta Sans — the next default, so a site needs its own reason.
+Open: the 21 tells in deslopify-ui are unread; paste them to have them sorted.
+
 ## 2026-09-28 — awwwards Elements ("Are we picking up inspirations from these websites?" — the owner's screenshots of awwwards.com/sites/mind-robotics and two /elements/ pages: a membership-benefits panel, a services panel)
 
 Source: <https://www.awwwards.com/elements/> and <https://www.awwwards.com/sites/mind-robotics>; the owner's three screenshots (2026-09-28), not committed.

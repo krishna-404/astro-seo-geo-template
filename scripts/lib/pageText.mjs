@@ -57,8 +57,10 @@ export function textOf(file) {
   // .astro: drop the component script, keep string literals from it (titles,
   // descriptions, FAQ arrays are usually consts), then strip markup.
   const fm = raw.match(/^---\n([\s\S]*?)\n---\n?/);
-  const script = fm ? fm[1] : '';
-  const template = fm ? raw.slice(fm[0].length) : raw;
+  // Comments go first, in both halves: an apostrophe in one opens a "string",
+  // and a "->" inside one ends the tag early. Neither is on the page.
+  const script = (fm ? fm[1] : '').replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/^\s*\/\/.*$/gm, ' ');
+  const template = (fm ? raw.slice(fm[0].length) : raw).replace(/<!--[\s\S]*?-->/g, ' ').replace(/\{\/\*[\s\S]*?\*\/\}/g, ' ');
   const literals = [...script.matchAll(/(['"`])((?:\\.|(?!\1)[^\\])*)\1/g)].map((m) => m[2]).filter((s) => /\s/.test(s)).join('\n');
   return literals + '\n' + template.replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/\{[^{}]*\}/g, ' ').replace(/<[^>]+>/g, ' ');
 }

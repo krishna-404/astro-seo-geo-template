@@ -239,7 +239,7 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 
       # The automated subset of PLAYBOOK §8, against the LIVE site: zone
-      # redirects, HSTS single-emitter, CSP, /hi rewrite, twin negotiation,
+      # redirects, CSP, /hi rewrite, twin negotiation,
       # machine surfaces. Only post-deploy code can see this layer — the
       # ancestor's www redirect served 404 for days with a green repo.
       # Soft-skips (green) while origin.mjs still says example.com.

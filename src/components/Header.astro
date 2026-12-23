@@ -62,6 +62,29 @@ import { SITE, NAV } from '../data/site';
     background: rgba(255, 255, 255, 0.88);
     backdrop-filter: saturate(180%) blur(12px);
     border-bottom: 1px solid transparent;
+    view-transition-name: site-header;
+  }
+
+  /* How far down the page you are, as a 2px line. Scroll-driven, so it is
+     exact and costs no script; a page too short to scroll never shows it. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .hdr::after {
+        content: '';
+        position: absolute;
+        inset: auto 0 -1px;
+        height: 2px;
+        background: var(--brand);
+        transform: scaleX(0);
+        transform-origin: left;
+        pointer-events: none;
+        animation: read linear both;
+        animation-timeline: scroll(root);
+      }
+      @keyframes read {
+        to { transform: scaleX(1); }
+      }
+    }
   }
 
   .hdr__in {

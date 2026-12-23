@@ -27,10 +27,11 @@
  * Fast (pure grep over src/ + worker/), so it runs in the pre-commit hook.
  */
 
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { CLAMP_MAX, survivesClamp } from '../src/lib/clamp.mjs';
 import { readCollection, readAll, entryFiles } from './lib/content.mjs';
+import { ledgerProblems } from './lib/imagery.mjs';
 
 let fail = 0;
 const bad = (msg) => {
@@ -362,5 +363,16 @@ for (const entry of readAll({ include: ['published', 'scheduled'] })) {
   found = 1;
 }
 if (!found) console.log('   ok');
+
+console.log('→ every generated picture is in the ledger, described and approved (imagery.json)');
+// A generated picture is the one asset nobody can check by looking at it: it
+// may show a team, an office or a result that does not exist. The row says
+// what it is, how it was made and that the owner saw it; a file without one
+// is a picture nobody will be able to account for next year.
+const GENERATED = 'src/assets/generated';
+const pictures = existsSync(GENERATED) ? readdirSync(GENERATED).filter((f) => !f.startsWith('.')) : [];
+const ledgerIssues = ledgerProblems(JSON.parse(readFileSync('src/data/imagery.json', 'utf8')), pictures);
+for (const issue of ledgerIssues) bad(issue);
+if (!ledgerIssues.length) console.log('   ok');
 
 process.exit(fail);

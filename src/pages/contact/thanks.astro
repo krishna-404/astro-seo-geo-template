@@ -12,23 +12,21 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { CONTACT } from '../../data/site';
 
 const title = 'Thanks — we have got it';
-const description = 'Your enquiry reached us. We usually reply the same working day.';
+const description = 'We have your message, and we usually reply within one working day.';
 ---
 
 <BaseLayout title={title} description={description} noindex>
   <section class="band band--white">
     <div class="wrap ty">
-      <p class="eyebrow">Contact</p>
       <h1>Got it. Thank you.</h1>
       <p class="lede">
-        Your message landed in our inbox — not a queue. You will normally hear back the
-        same working day, and always within two.
+        We usually reply within one working day.
       </p>
 
       <p class="ty__p">
-        If it is urgent, email
+        Urgent? Email
         <a href={CONTACT.emailHref} data-umami-event="cta-email" data-umami-event-place="contact-thanks">{CONTACT.email}</a>
-        directly and mention that you have just sent the form.
+        and say you have just written.
       </p>
 
       <div class="btn-row ty__btns">

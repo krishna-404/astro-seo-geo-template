@@ -48,7 +48,7 @@ Three decisions that are cheap now and unrecoverable later:
   wrangler deploy ── dist/ → Cloudflare asset store (free, unlimited)
       │              worker/index.ts → the metered edge routes
       ▼
-  Cloudflare zone ── TLS, HSTS, www→apex, WAF rate limit, edge cache
+  Cloudflare zone ── TLS, www→apex, WAF rate limit, edge cache
       │
       ▼
   Browser
@@ -99,9 +99,6 @@ step; on PR review a human's `/ship` on or after the date does. Date-only YAML
 - Headers in `public/_headers` — rules **merge**, so the nginx trap class
   "one location's header wipes the inherited set" cannot occur. Security
   headers on `/*`; cache classes per path; `Link: rel="describedby"` → llms.txt.
-- ⚠ HSTS: exactly one emitter, and here it is the **zone setting**, so
-  `_headers` must never carry it. Verify at the edge:
-  `curl -sI https://DOMAIN/ | grep -ci strict-transport` → `1`.
 - Markdown twins: the worker negotiates `Accept: text/markdown` on
   content-collection routes and adds `Vary: Accept` on both bodies.
   ⚠ Same URL, two bodies — without the Vary, caches mix them.
@@ -220,13 +217,6 @@ any change here in the same commit.
 - [ ] Mode **Full (Strict)**. (With Workers as origin this is the default
       sane state; never "Flexible" on any zone — redirect-loop machine.)
 - [ ] Always Use HTTPS: on. Minimum TLS 1.2.
-- [ ] **Zone HSTS: ON** — max-age 6 months to start. ⚠ `includeSubDomains`
-      binds every future subdomain and cannot be un-shipped from visitors'
-      browsers until max-age lapses; `preload` is a browser-binary decision —
-      submit only after the header is verified live, or the domain gets
-      rejected and rate-limited.
-- [ ] ⚠ Verify with `curl -I`, never the dashboard: exactly one
-      `strict-transport-security` header on the live site.
 
 **DNS records** (Cloudflare → DNS; none of these have anything to do with
 serving pages, which is exactly why they get forgotten)
@@ -314,7 +304,7 @@ serving pages, which is exactly why they get forgotten)
 `scripts/smoke-live.mjs` runs as the last step of every deploy once
 `origin.mjs` carries the real domain, and asserts: the routing set (apex 200,
 www → 301, http → https, trailing slash normalised, unknown route → real 404,
-every row in `src/data/redirects.json` → its 301), exactly one HSTS value, a
+every row in `src/data/redirects.json` → its 301), a
 CSP carrying generated hashes, the security set on a page, `/hi/*` 200 +
 noindex, markdown-twin negotiation with `Vary: Accept`, the machine surfaces
 (`/favicon.ico`, `/robots.txt`, `/llms.txt`, `/rss.xml`, `/sitemap-index.xml`,

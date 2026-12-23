@@ -116,7 +116,7 @@ file) · `entries:<file>:<days>` (newest `## YYYY-MM-DD` heading) ·
 
 **Phase:** launch
 **Check:** manual
-**Why:** Zone HSTS, the www redirect, the four OFF switches, SPF/DMARC/CAA: none of it has a diff, all of it breaks something silently.
+**Why:** The www redirect, the four OFF switches, SPF/DMARC/CAA: none of it has a diff, all of it breaks something silently.
 **How:** Walk PLAYBOOK §6 top to bottom, then `curl -I` each claim. Record any deviation in PLAYBOOK §6 in the same commit.
 **Done:**
 
@@ -132,7 +132,7 @@ file) · `entries:<file>:<days>` (newest `## YYYY-MM-DD` heading) ·
 
 **Phase:** launch
 **Check:** manual
-**Why:** Headers, redirects, HSTS and the CSP are invisible until something in front of the origin breaks them.
+**Why:** Headers, redirects and the CSP are invisible until something in front of the origin breaks them.
 **How:** PLAYBOOK §8 against the live site: the curl list, the assets, the behaviour list. `node scripts/smoke-live.mjs` does the automated half.
 **Done:**
 
@@ -142,6 +142,14 @@ file) · `entries:<file>:<days>` (newest `## YYYY-MM-DD` heading) ·
 **Check:** manual
 **Why:** The About page is the one first-party document answer engines read to say what the company is. Its Key Facts table and its schema carry claims the owner has to stand behind.
 **How:** `marketing/page-guidelines.md § About`: the eight sections, the Key Facts table as HTML, the schema, the pre-publish list. Every number confirmed by the owner in writing before publish.
+**Done:**
+
+### A-L16 · Approve the design theme and the picture theme ⬜
+
+**Phase:** launch
+**Check:** manual
+**Why:** The look is the owner's call. /design-direction shows two or three of each and applies nothing before a yes.
+**How:** Pick one design theme and one picture theme from the shots and proofs sent in the session. The answers are recorded in `marketing/design-brief.md § Themes put to the owner`. "You decide" counts, and is recorded as that.
 **Done:**
 
 ### A-L14 · Run the launch announcement ⬜
@@ -226,6 +234,14 @@ between a green battery and the live site (`marketing/STRATEGY.md § 9`). Add
 **Check:** manual
 **Why:** Only if external automation will submit posts. Both secrets unset means the route answers 503 and nothing else changes.
 **How:** `wrangler secret put POSTS_API_TOKEN` and `GITHUB_POSTS_TOKEN` (fine-grained PAT, Contents + Pull requests on this repo). Mark 🚫 with "not using the posts API" if not.
+**Done:**
+
+### A-K08 · FAL_KEY — realistic pictures (optional) ⬜
+
+**Phase:** keys
+**Check:** env:FAL_KEY
+**Why:** /design-direction § 2b makes the picture themes and the hero image through fal.ai. Without it the site keeps the drawn horizon, which is a finished look.
+**How:** SETUP Phase 1 § The fal.ai key. Never in the chat or the repo. Mark 🚫 with "keeping the drawn scene" if not wanted.
 **Done:**
 
 ## Daily — the human half of the daily run
@@ -388,14 +404,6 @@ between a green battery and the live site (`marketing/STRATEGY.md § 9`). Add
 **Check:** manual:365
 **Why:** Auto-renew off and a stale contact email is how a domain is lost.
 **How:** Registrar: auto-renew on, transfer lock on, contact email current.
-**Done:**
-
-### A-Y03 · HSTS max-age and preload review ⬜
-
-**Phase:** annual
-**Check:** manual:365
-**Why:** Preload is a browser-binary decision; raise max-age only once the header has been verified live for a year.
-**How:** PLAYBOOK §6 caveats; `curl -sI https://<domain>/ | grep -ci strict-transport` → `1`.
 **Done:**
 
 ---

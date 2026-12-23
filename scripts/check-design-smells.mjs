@@ -41,6 +41,10 @@
  *  fold          On a page with a hero, the hero's first CTA finishes inside
  *                a 375×667 viewport — the check /design-direction § 3 asked
  *                for by eye.
+ *  first-frame   The h1 finishes inside the first screen at both sizes, and
+ *                on a page whose job is a form, the first field starts in it.
+ *                Nobody should scroll to find out where they are or to do
+ *                the thing they came for (design-brief.md § House rules 7).
  *  gradient-text A headline painted with `background-clip: text` — the
  *                first item on the generated-page tell list.
  *  glass         `backdrop-filter` anywhere but the sticky header — frosted
@@ -135,6 +139,18 @@ const AUDIT = (phone) => {
         bad('fold', path(cta), `hero CTA ends at ${Math.round(r.bottom + window.scrollY)}px — below a 667px phone fold`);
     }
   }
+
+  // first-frame (both sizes)
+  const below = (el, edge, what) => {
+    const y = Math.round(el.getBoundingClientRect()[edge] + window.scrollY);
+    if (y > innerHeight) bad('first-frame', path(el), `${what} at ${y}px — below the first ${innerHeight}px screen`);
+  };
+  const h1 = document.querySelector('h1');
+  if (h1) below(h1, 'bottom', 'the h1 ends');
+  const field = [...document.querySelectorAll('main form :is(input, textarea, select)')].find(
+    (el) => el.type !== 'hidden' && !el.closest('[aria-hidden="true"]') && visible(el),
+  );
+  if (field) below(field, 'top', 'the first form field starts');
 
   // gradient-text / glass / transition / black
   for (const el of document.body.querySelectorAll('*')) {

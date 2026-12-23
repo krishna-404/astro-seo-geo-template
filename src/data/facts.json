@@ -88,6 +88,14 @@
       "value": []
     }
   },
+  "kpis": {
+    "$comment": "TODO per site: the two to four numbers a buyer should see before scrolling, rendered by src/components/Kpis.astro in the homepage hero. Pick what the visitor decides on (turnaround, price from, customers served, years in business), not what is easiest to count. The three below describe the template itself; replace them. A row without a source, or with verified:false, does not render.",
+    "items": [
+      { "value": "0", "label": "cookies set by default", "source": "src/data/site.ts → ANALYTICS: Umami is cookieless, GA4 ships disabled" },
+      { "value": "4.5:1", "label": "contrast floor for body text", "source": "npm run check:contrast, which fails the build below WCAG AA" },
+      { "value": "44px", "label": "smallest button or control", "source": "npm run check:design, targets check at 375px" }
+    ]
+  },
   "example": {
     "$comment": "TODO: delete this block. It exists to show the shape: value + source + retrieved date, and verified:false when you have not independently checked it.",
     "customersServed": {

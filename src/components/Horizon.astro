@@ -1,0 +1,146 @@
+---
+/**
+ * The drawn scene: a sun coming up behind layered ridges.
+ *
+ * The template's default hero visual, and its default signature move. It is
+ * inline SVG painted with tokens, so it costs no request, never delays the
+ * LCP (the h1 is the LCP element) and follows a rebrand through global.css.
+ * An approved photograph replaces it without touching markup — see
+ * Scene.astro, which decides between the two.
+ *
+ * Motion is CSS only (AGENTS rule 14): the sun rises and the ridges settle
+ * once on load, then drift at different speeds as the page scrolls. Outside
+ * the motion query the finished picture is simply there.
+ *
+ * The ridges are generated from a fixed seed at build time, so every build
+ * emits the same bytes. Purely decorative: aria-hidden, no pointer events
+ * (AGENTS rule 16), and no text ever sits on it.
+ */
+interface Props {
+  /** `dawn` runs into an ink strip below it; `dusk` sits on the ink band. */
+  tone?: 'dawn' | 'dusk';
+}
+const { tone = 'dawn' } = Astro.props;
+
+const W = 1440;
+const H = 480;
+/** Sky above the highest ridge that the viewBox leaves out. */
+const TOP = 90;
+
+/** One ridge as a closed path: summed sines, irregular but repeatable. */
+function ridge(base: number, height: number, seed: number, detail: number): string {
+  const pts: string[] = [];
+  for (let x = 0; x <= W; x += 24) {
+    const t = x / W;
+    const y =
+      base -
+      height *
+        (0.5 * Math.sin(t * 5.1 + seed) +
+          0.28 * Math.sin(t * 11.7 + seed * 2.3) +
+          detail * Math.abs(Math.sin(t * 27.3 + seed * 1.7)) +
+          detail * 0.45 * Math.sin(t * 61.1 + seed * 3.1));
+    pts.push(`${x} ${y.toFixed(1)}`);
+  }
+  return `M0 ${H}L${pts.join('L')}L${W} ${H}Z`;
+}
+
+const ridges = [
+  ridge(212, 58, 0.9, 0.34),
+  ridge(268, 62, 2.6, 0.3),
+  ridge(326, 54, 4.4, 0.24),
+  ridge(384, 46, 6.1, 0.18),
+  ridge(438, 30, 8.2, 0.12),
+];
+---
+
+<div class:list={['horizon', `horizon--${tone}`]} aria-hidden="true">
+  <span class="horizon__sun"></span>
+  <svg viewBox={`0 ${TOP} ${W} ${H - TOP}`} preserveAspectRatio="none" focusable="false">
+    {
+      ridges.map((d, i) => (
+        <g class={`horizon__rise horizon__rise--${i + 1}`}>
+          <path class={`horizon__ridge horizon__ridge--${i + 1}`} d={d} />
+        </g>
+      ))
+    }
+  </svg>
+</div>
+
+<style>
+  /* The parent gives this box its height and puts it below the copy, never
+     behind it. The sun is sized from the box, so it cannot climb into the
+     text either; its glow may spill over plain sky. */
+  .horizon {
+    position: relative;
+    z-index: -1;
+    height: 100%;
+    pointer-events: none;
+  }
+  .horizon svg {
+    position: absolute;
+    inset: auto 0 -1px;
+    width: 100%;
+    height: calc(100% + 1px);
+    max-width: none;
+  }
+  .horizon__sun {
+    position: absolute;
+    right: 14%;
+    bottom: 34%;
+    height: min(66%, 17rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--sun);
+    box-shadow:
+      0 0 4rem 1rem var(--sun-glow),
+      0 0 12rem 6rem var(--sun-glow);
+  }
+  .horizon__ridge--1 { fill: var(--ridge-1); }
+  .horizon__ridge--2 { fill: var(--ridge-2); }
+  .horizon__ridge--3 { fill: var(--ridge-3); }
+  .horizon__ridge--4 { fill: var(--ridge-4); }
+  .horizon__ridge--5 { fill: var(--band-ink); }
+
+  /* Dusk: the same place at the end of the day. The far ridges go quiet and
+     the sun is almost down, so the close rhymes with the opening. */
+  .horizon--dusk .horizon__sun { height: 50%; bottom: 40%; }
+  .horizon--dusk .horizon__ridge--1 { fill: var(--ridge-4); opacity: 0.55; }
+  .horizon--dusk .horizon__ridge--2 { fill: var(--ridge-4); opacity: 0.8; }
+  .horizon--dusk .horizon__ridge--3 { fill: var(--ridge-4); }
+  .horizon--dusk .horizon__ridge--4 { fill: var(--ridge-5); }
+
+  /* A phone shows a slice of the same range, not all of it squeezed in. */
+  .horizon { overflow-x: clip; }
+  @media (max-width: 47.99rem) {
+    .horizon svg { width: 250%; left: -60%; }
+    .horizon__sun { right: 8%; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .horizon--dawn .horizon__sun { animation: sunrise 1600ms var(--ease-out) backwards; }
+    .horizon--dawn .horizon__rise { animation: settle 1200ms var(--ease-out) backwards; }
+    .horizon--dawn .horizon__rise--1 { --from: 1.5rem; }
+    .horizon--dawn .horizon__rise--2 { --from: 2.5rem; }
+    .horizon--dawn .horizon__rise--3 { --from: 3.5rem; }
+    .horizon--dawn .horizon__rise--4 { --from: 4.5rem; }
+    .horizon--dawn .horizon__rise--5 { --from: 1rem; }
+    @keyframes sunrise { from { transform: translateY(9rem); } }
+    @keyframes settle { from { transform: translateY(var(--from)); } }
+
+    /* Depth on scroll: near ridges hold, far ones sink. Transform only, on
+       the compositor, driven by the scroll position and nothing else. */
+    @supports (animation-timeline: scroll()) {
+      .horizon--dawn .horizon__ridge {
+        animation: drift linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 100vh;
+      }
+      .horizon--dawn .horizon__ridge--1 { --to: 5rem; }
+      .horizon--dawn .horizon__ridge--2 { --to: 3.5rem; }
+      .horizon--dawn .horizon__ridge--3 { --to: 2rem; }
+      .horizon--dawn .horizon__ridge--4 { --to: 1rem; }
+      .horizon--dawn .horizon__ridge--5 { --to: 0rem; }
+      @keyframes drift { to { transform: translateY(var(--to)); } }
+    }
+  }
+</style>

@@ -8,6 +8,7 @@ import RelatedLinks from '../../components/RelatedLinks.astro';
 import Figure from '../../components/Figure.astro';
 import BodyFigure from '../../components/BodyFigure.astro';
 import { SITE } from '../../data/site';
+import { longDate } from '../../lib/date';
 import { isPublished } from '../../data/publishing.mjs';
 import { faqPageNode } from '../../lib/faqSchema';
 import { relatedFor, type RelatedCandidate } from '../../lib/related';
@@ -247,7 +248,7 @@ const schema = [
                   s.label
                 )}
                 {s.retrieved && (
-                  <span class="solution__retrieved"> · checked {s.retrieved.toISOString().slice(0, 10)}</span>
+                  <span class="solution__retrieved"> · checked {longDate(s.retrieved)}</span>
                 )}
               </li>
             ))}
@@ -276,16 +277,15 @@ const schema = [
     padding: 2rem 1.25rem 4rem;
   }
   .solution h1 {
-    font-size: 1.875rem;
+    font-size: var(--step-4);
     line-height: 1.15;
     margin: 0 0 1rem;
   }
   /* The lift target. Front-loaded answer, visually distinct, first after h1. */
   .solution__tldr {
-    font-size: 1.125rem;
-    line-height: 1.6;
-    border-left: 3px solid var(--ink);
-    padding-left: 1rem;
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--ink);
     margin: 0 0 1.5rem;
   }
   .solution__offering {
@@ -346,9 +346,6 @@ const schema = [
   @media (min-width: 48rem) {
     .solution {
       padding: 3rem 1.5rem 5rem;
-    }
-    .solution h1 {
-      font-size: 2.25rem;
     }
   }
 </style>

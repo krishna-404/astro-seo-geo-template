@@ -8,6 +8,7 @@ import RelatedLinks from '../../components/RelatedLinks.astro';
 import Figure from '../../components/Figure.astro';
 import BodyFigure from '../../components/BodyFigure.astro';
 import { SITE } from '../../data/site';
+import { longDate } from '../../lib/date';
 import { isPublished } from '../../data/publishing.mjs';
 import { faqPageNode } from '../../lib/faqSchema';
 import { relatedFor, type RelatedCandidate } from '../../lib/related';
@@ -99,7 +100,7 @@ setFigures(data.figures, `/vs/${entry.id}`);
 
 const url = new URL(`/vs/${entry.id}`, SITE.url).href;
 
-const day = (d: Date) => d.toISOString().slice(0, 10);
+const day = longDate;
 
 /** Every row's source, deduplicated, plus the entry's own `sources`. A reader
  *  checking one cell should not have to scan the table for the link. */
@@ -280,7 +281,7 @@ const schema = [
     padding: 2rem 1.25rem 4rem;
   }
   .compare h1 {
-    font-size: 1.875rem;
+    font-size: var(--step-4);
     line-height: 1.15;
     margin: 0 0 1rem;
   }
@@ -291,10 +292,9 @@ const schema = [
   }
   /* The lift target. Front-loaded answer, visually distinct, first after h1. */
   .compare__tldr {
-    font-size: 1.125rem;
-    line-height: 1.6;
-    border-left: 3px solid var(--ink);
-    padding-left: 1rem;
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--ink);
     margin: 0 0 2rem;
   }
   .compare__table,
@@ -353,9 +353,6 @@ const schema = [
   @media (min-width: 48rem) {
     .compare {
       padding: 3rem 1.5rem 5rem;
-    }
-    .compare h1 {
-      font-size: 2.25rem;
     }
   }
 </style>

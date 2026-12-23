@@ -1,6 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Faq from '../components/Faq.astro';
+import Horizon from '../components/Horizon.astro';
+import Kpis from '../components/Kpis.astro';
+import Scene from '../components/Scene.astro';
 import { SITE } from '../data/site';
 import { faqPageNode } from '../lib/faqSchema';
 
@@ -8,9 +11,9 @@ import { faqPageNode } from '../lib/faqSchema';
  * Homepage. The h1 comes from SITE.tagline and the lede from SITE.description,
  * so pointing the template at a new brand rewrites this page from site.ts
  * without touching markup. The composition is the template's default design
- * direction — editorial hero, bento grid, one inverted band — built from the
- * expressive layer in global.css so it can be re-skinned in tokens; the
- * /design-direction skill is where a new site decides its own.
+ * direction: a first frame that holds the promise, the one action and the
+ * numbers in front of a sunrise; two bands that explain; a close at dusk.
+ * /design-direction is where a new site decides its own.
  *
  * TODO per site: every string below describes the template itself; rewrite the
  * hero, the bento, the band and the FAQ for the real business (SETUP Phase 1).
@@ -19,15 +22,15 @@ import { faqPageNode } from '../lib/faqSchema';
 const faq = [
   {
     q: 'What is this template?',
-    a: 'A static Astro marketing-site template with the SEO, AEO and GEO machinery pre-wired: canonical URLs, JSON-LD, sitemap, RSS, llms.txt, and content collections whose schemas enforce sourced, front-loaded content.',
+    a: 'A marketing site you can launch on, built with Astro. Canonical URLs, structured data, the sitemap, RSS and llms.txt are already wired, and a page cannot publish without its sources.',
   },
   {
-    q: 'How do I rebrand it?',
-    a: 'Edit src/data/site.ts (name, tagline, description, nav, contact), origin.mjs for the domain, facts.json for your numbers, and the colour tokens in global.css. Nothing brand-specific is typed into page markup.',
+    q: 'How do I make it mine?',
+    a: 'Run /new-site. It interviews you, then fills in the name, colours, voice, images and pages with you. The name lives in brand.json, the domain in origin.mjs, the numbers in facts.json and the colours in global.css.',
   },
   {
     q: 'Does it need a server or a database?',
-    a: 'No. It builds to static files that host anywhere for free. The contact form posts to a Google Apps Script and lands in a Sheet; analytics is cookieless Umami by default, so there is no consent banner unless you enable a cookie-setting vendor.',
+    a: 'No. It builds to static files. The contact form lands in a Google Sheet you own.',
   },
 ];
 
@@ -73,21 +76,17 @@ const schema = [
     fails a build whose homepage points anywhere else.
   -->
   <!--
-    Hero: the editorial pattern from the expressive layer (global.css). One
-    oversized h1 from SITE.tagline, a narrow lede, two measured CTAs — and a
-    panel beside it that shows the site's own doctrine as a numbered rail, so
-    the page has a second visual weight without a stock illustration. The
-    design pass (/design-direction) swaps the panel for whatever this brand's
-    proof is: a product screen, a figure from facts.json, a photograph.
+    Hero: the whole first frame, one viewport tall. What it is (h1), why it
+    matters (lede), the one filled button, and the numbers in the strip at the
+    foot. Scene renders the owner's approved photograph for `home-hero`, or the
+    drawn horizon until there is one (src/data/imagery.json).
 
-    No eyebrow over the h1: the wordmark is in the header, and a label on
-    every heading is the first tell of a generated page — the page carries
-    two eyebrows in five bands (the panel and the bento), which is the
-    ceiling `npm run check:design` enforces (one per three sections).
+    One filled button and one quiet link, on purpose: two buttons ask the
+    visitor to choose before they know anything. No eyebrow over the h1.
   -->
-  <section class="band band--white hero hero--editorial">
-    <div class="wrap hero__grid">
-      <div>
+  <section class="hero hero--horizon">
+    <div class="hero__stage">
+      <div class="wrap">
         <h1>{SITE.tagline}</h1>
         <p class="lede">{SITE.description}</p>
         <div class="btn-row">
@@ -98,130 +97,117 @@ const schema = [
             data-umami-event-place="home-hero">Get in touch</a
           >
           <a
-            class="btn"
+            class="link-go"
             href="/about"
             data-umami-event="cta-about"
-            data-umami-event-place="home-hero">How the template works</a
+            data-umami-event-place="home-hero">About us</a
           >
         </div>
       </div>
-      <aside class="card hero__panel" aria-labelledby="contract-heading">
-        <p class="eyebrow">The page contract</p>
-        <h2 id="contract-heading" class="hero__panel-title">Every page obeys the same five links</h2>
-        <ol class="rail">
-          <li><strong>One primary query</strong> — a page with no query is invisible.</li>
-          <li><strong>One search intent</strong> — a sales page on a definition query ranks for nothing.</li>
-          <li><strong>The page type that matches</strong> — glossary, money page, comparison, tool.</li>
-          <li><strong>Wired into a cluster</strong> — a page nothing links to is stranded.</li>
-          <li><strong>Carrying the answer-engine levers</strong> — the answer first, cited, quotable.</li>
-        </ol>
-      </aside>
+      <div class="hero__scene"><Scene slot="home-hero" /></div>
+    </div>
+    <div class="hero__foot">
+      <div class="wrap"><Kpis /></div>
     </div>
   </section>
 
-  <!-- Bento: one lead card spanning four of six columns, then four supporters
-       — 4+2 over 2+2+2 on desktop. The asymmetry is the design. The cards
-       carry no eyebrow: the h3 is the label, and the lead card differs in
-       span and band so the row never reads as three identical boxes. -->
+  <!-- The heading holds while the list moves past it, and each rule draws in as
+       its step is read. No card: whitespace and a hairline do the grouping. -->
+  <section class="band band--white">
+    <div class="wrap split">
+      <div class="split__hold">
+        <h2>Every page has a job</h2>
+        <p class="lede">Five questions, answered before a page gets built.</p>
+      </div>
+      <ol class="rail rail--draw contract">
+        <li><strong>What did they search for?</strong> One page answers one query.</li>
+        <li><strong>What do they want?</strong> A definition, a price and a comparison are different pages.</li>
+        <li><strong>What do they see first?</strong> The answer and the number, before any scroll.</li>
+        <li><strong>Where do they go next?</strong> Every page links on, and is linked to.</li>
+        <li><strong>Why believe it?</strong> Every claim names its source.</li>
+      </ol>
+    </div>
+  </section>
+
   <section class="band band--cream">
     <div class="wrap">
       <div class="section-head">
-        <p class="eyebrow">What this template gives you</p>
-        <h2>The machinery, pre-wired</h2>
-        <p class="lede">
-          Swap the brand in <code>site.ts</code>, write content, ship. Everything below is
-          already built and tested.
-        </p>
+        <h2>Already done for you</h2>
       </div>
-      <div class="bento">
-        <div class="card card--feature card--ink bento__wide reveal">
-          <h3>One layout emits every signal</h3>
-          <p>
-            Canonical URLs, Open Graph tags, JSON-LD (Organization, Person, BlogPosting,
-            DefinedTerm, FAQPage, ItemList, BreadcrumbList), sitemap and RSS — from one
-            layout and the collection templates, so no page can forget one.
-          </p>
+      <dl class="ledger">
+        <div>
+          <dt>Found by search and AI</dt>
+          <dd>
+            Structured data, sitemap, RSS and <a href="/llms.txt">llms.txt</a> come from the
+            same files as the page, so they always match it.
+          </dd>
         </div>
-        <div class="card card--feature reveal">
-          <h3>Three rungs</h3>
-          <p>Pre-commit, pre-push, CI — the same scripts at each, so they cannot disagree.</p>
+        <div>
+          <dt>Readable by everyone</dt>
+          <dd>Contrast, tap targets and 200% text are measured on every page before it ships.</dd>
         </div>
-        <div class="card card--feature reveal">
-          <h3>The answer, first</h3>
-          <p>
-            Every entry front-loads a required <code>tldr</code>; glossary terms will not
-            build without sources; <a href="/llms.txt">llms.txt</a>,{' '}
-            <a href="/llms-full.txt">llms-full.txt</a> and <a href="/for-llms">/for-llms</a>{' '}
-            are generated from the same content.
-          </p>
+        <div>
+          <dt>Quick, and private</dt>
+          <dd>Static files, almost no JavaScript, and no cookie banner to dismiss.</dd>
         </div>
-        <div class="card card--feature card--brand reveal">
-          <h3>Colour clears AA on every band</h3>
-          <p>A sweep of every text node on every built page fails the build under 4.5:1.</p>
-        </div>
-        <div class="card card--feature reveal">
-          <h3>Static files, no server</h3>
-          <p>
-            The form lands in a Sheet you own; analytics is cookieless by default, so
-            there is no consent banner until you add a vendor that needs one.
-          </p>
-        </div>
-      </div>
+      </dl>
     </div>
   </section>
 
   <!-- FAQ from the shared component: no JS, exclusive-open from <details
        name>, every toggle measured, and the same array feeds the FAQPage node
        above. -->
-  <section class="band band--tint">
+  <section class="band band--white">
     <div class="wrap">
-      <Faq faq={faq} groupName="home" heading="About this template" place="home" />
+      <Faq faq={faq} groupName="home" heading="Good questions" place="home" />
     </div>
   </section>
 
-  <!-- Final CTA on the inverted band: the one dark moment on the page, and
-       the close — the last band resolves into one action and holds; it never
-       trails off into the footer (design-brief § 0, the ending). -->
-  <section class="band band--ink">
+  <!-- The close: the same horizon at dusk. One action, and it holds; the page
+       never trails off into the footer (design-brief § 0, the ending). -->
+  <section class="band band--ink close">
     <div class="wrap">
-      <div class="section-head">
-        <h2>Make it yours</h2>
-        <p class="lede">
-          Read how the pieces fit, then replace this copy with your own pitch — and run the
-          design pass before anyone sees it.
-        </p>
-      </div>
-      <div class="btn-row">
-        <a
-          class="btn btn--primary"
-          href="/contact"
-          data-umami-event="cta-contact"
-          data-umami-event-place="home-final">Get in touch</a
-        >
-        <a
-          class="btn"
-          href="/blog"
-          data-umami-event="cta-blog"
-          data-umami-event-place="home-final">Read the demo posts</a
-        >
-      </div>
+      <h2>Tell us what you need</h2>
+      <p class="lede">A person reads every message.</p>
+      <a
+        class="btn btn--primary"
+        href="/contact"
+        data-umami-event="cta-contact"
+        data-umami-event-place="home-final">Get in touch</a
+      >
     </div>
+    <div class="close__scene"><Horizon tone="dusk" /></div>
   </section>
 </BaseLayout>
 
 <style>
-  .hero__panel {
-    padding: 1.5rem;
+  .contract li {
+    font-size: var(--step-1);
+    padding-block: 1.25rem;
+    padding-left: 3.25rem;
+    line-height: 1.45;
   }
-  .hero__panel-title {
-    font-size: var(--step-2);
-    margin-bottom: 1rem;
+  .contract li::before {
+    top: 1.6em;
   }
-  .hero__panel .rail li {
-    font-size: var(--step--1);
-    color: var(--ink-2);
-  }
-  .hero__panel .rail strong {
+  .contract strong {
+    display: block;
     color: var(--ink);
+  }
+  .close {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    padding-bottom: 0;
+  }
+  .close__scene {
+    height: 13rem;
+    margin-top: 1rem;
+  }
+  .close h2 {
+    font-size: var(--step-4);
+  }
+  .close .lede {
+    margin-bottom: 1.75rem;
   }
 </style>

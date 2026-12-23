@@ -6,6 +6,7 @@ import Faq from '../../components/Faq.astro';
 import Toc from '../../components/Toc.astro';
 import RelatedLinks from '../../components/RelatedLinks.astro';
 import { SITE } from '../../data/site';
+import { longDate } from '../../lib/date';
 import { isPublished } from '../../data/publishing.mjs';
 import { faqPageNode } from '../../lib/faqSchema';
 import { relatedFor, type RelatedCandidate } from '../../lib/related';
@@ -172,9 +173,9 @@ const schema = [
         ) : (
           <strong>{data.author.name}</strong>
         )
-      }, {data.author.title} ·
-      <time datetime={published}>{published.slice(0, 10)}</time>
-      {wasUpdated && <span> · updated {modified.slice(0, 10)}</span>}
+      }, {data.author.title} ·{' '}
+      <time datetime={published}>{longDate(published)}</time>
+      {wasUpdated && <span> · updated {longDate(modified)}</span>}
     </p>
 
     {/* Front-loaded answer — the lift target, first thing after the h1. */}
@@ -217,7 +218,7 @@ const schema = [
                 {s.retrieved && (
                   <span class="post__retrieved">
                     {' '}
-                    · checked {s.retrieved.toISOString().slice(0, 10)}
+                    · checked {longDate(s.retrieved)}
                   </span>
                 )}
               </li>
@@ -278,7 +279,7 @@ const schema = [
     padding: 2rem 1.25rem 4rem;
   }
   .post h1 {
-    font-size: 1.875rem;
+    font-size: var(--step-4);
     line-height: 1.15;
     margin: 0 0 0.75rem;
   }
@@ -290,10 +291,9 @@ const schema = [
   }
   /* Front-loaded answer, same treatment as the glossary. */
   .post__tldr {
-    font-size: 1.125rem;
-    line-height: 1.6;
-    border-left: 3px solid var(--ink);
-    padding-left: 1rem;
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--ink);
     margin: 0 0 2rem;
   }
   .post__tags {
@@ -361,9 +361,6 @@ const schema = [
   @media (min-width: 48rem) {
     .post {
       padding: 3rem 1.5rem 5rem;
-    }
-    .post h1 {
-      font-size: 2.25rem;
     }
   }
 </style>

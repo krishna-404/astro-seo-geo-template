@@ -28,6 +28,7 @@
   Regenerate:  node marketing/og/render-pages.mjs  (after npm run build)
 -->
 <style>
+  @font-face { font-family:"Bricolage Grotesque"; font-weight:200 800; src:url("../../public/fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2"); }
   :root {
     /* EDIT FOR YOUR SITE — mirrors src/styles/global.css */
     --brand:#0f4c81; --brand-strong:#0b3a63; --brand-soft:#e8f0f9;
@@ -36,6 +37,7 @@
     --white:#ffffff; --line:#e8e4dd; --line-2:#eaecf0;
     --viz-1:#1d4ed8; --viz-2:#c2410c; --viz-3:#6d28d9; --viz-1-soft:#eaf1fc; --viz-muted:var(--line-2);
     --viz-strong:#9a3412; --viz-bad:var(--red); --viz-warn:#b45309; --viz-warn-soft:rgba(180,83,9,.12);
+    --font-display: "Bricolage Grotesque", var(--font-sans);
     --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
@@ -43,7 +45,7 @@
   html,body { width:1200px; height:630px; }
   body {
     font-family:var(--font-sans); color:var(--ink);
-    background:linear-gradient(180deg,#fff 0%,var(--brand-soft) 100%);
+    background:linear-gradient(180deg,#fff 0%,#fdf3e7 100%);
     display:flex; flex-direction:column; overflow:hidden;
   }
   .top { padding:40px 64px 0; flex:0 0 auto; }
@@ -57,7 +59,7 @@
     text-transform:uppercase; color:var(--brand); margin-bottom:12px;
   }
   h1 {
-    font-size:50px; line-height:1.08; letter-spacing:-.03em; font-weight:800;
+    font-family:var(--font-display); font-size:50px; line-height:1.08; letter-spacing:-.03em; font-weight:800;
     color:var(--ink); max-width:1072px;
     display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
   }

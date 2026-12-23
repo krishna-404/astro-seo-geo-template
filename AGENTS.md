@@ -58,11 +58,16 @@ being checked is not a reason to ignore it here; the prose carries the WHY.
    background — `npm run check:contrast` sweeps every built page and runs in
    CI. **Design is chosen, not inherited**: the expressive layer in
    `global.css` (fluid `--step-*` type scale, `--font-display`, the inverted
-   `.band--ink`, `.bento`, `.rail`, `.reveal`) is how a site gets its own look
-   inside those constraints; `/design-direction` decides it — after an
+   `.band--ink`, `.hero--horizon`, `.rail`, `.ledger`, `.bento`, `.reveal`) is
+   how a site gets its own look inside those constraints, and inside the eight
+   house rules in `marketing/design-brief.md` (lively but serious, spacious,
+   key numbers and the point of the page in the first screen, thin lines,
+   warm, start from what the visitor wants); `/design-direction` decides it — after an
    interview on the visitor's journey and a live sweep of the category's
    awwwards entries and its Elements by band (`npm run design:refs` → `marketing/design-refs.md`,
-   generated) — and `marketing/design-brief.md` records it: the journey
+   generated), and after the owner has approved one of two or three design
+   themes and one of two or three picture themes — and
+   `marketing/design-brief.md` records it: the journey
    and its one peak, one signature move, a fingerprint that differs from
    the template default on ≥4 of 6. Borrow composition, type and rhythm
    from the best sites — never their WebGL or their JavaScript; a pattern
@@ -167,7 +172,10 @@ wins any conflict.
 | Rule | Stated in full in |
 |---|---|
 | **Every prompt that writes content ends with "Remove all mannered prose."** A skill that drafts, rewrites, retitles, summarises or answers without it is a bug | `src/data/voice.json → prompt`; `marketing/content-guidelines.md § 0` explains it |
+| **No unnecessary words or clarifications; talk like a human to a human** — every word a visitor reads, buttons and errors included | `marketing/VOICE-GUIDE.md`, top |
 | How a piece is written | `marketing/content-guidelines.md` |
+| What each page's visitor wants and what the first screen gives them | `marketing/page-guidelines.md § 2a` |
+| Generated pictures: prompt and price shown first, the owner approves each one, a scene and never evidence | `.claude/skills/design-direction/SKILL.md § 2b`; the ledger is `src/data/imagery.json` |
 | What each page type contains; `npm run audit:pages` scores it, new pieces clear 70 | `marketing/page-guidelines.md` |
 | The fuel rule — field notes are an add-on, never a gate | `marketing/content-guidelines.md § 2` |
 | The funnel ladder | `marketing/STRATEGY.md § 5` |
@@ -243,7 +251,8 @@ Three more that own themselves:
   schema, the sources, `proprietary`, the voice check and the in-body links —
   never a count.
 - The voice standard has two halves. Mechanical: `npm run check:voice`
-  enforces `src/data/voice.json` at all three rungs, and /refresh-anti-ai-rules
+  enforces `src/data/voice.json` at all three rungs, over content and over the
+  copy in `src/pages`, `src/components` and `src/layouts`, and /refresh-anti-ai-rules
   refreshes the base layer from its published sources, never silently.
   Judgement: `marketing/VOICE-GUIDE.md § ship checklist`, by hand on every
   piece — a green script run is not a pass.
@@ -297,6 +306,7 @@ Three more that own themselves:
 | Any product change that alters a price, a feature or a claim | The About page's Key Facts, the pricing table, every comparison cell that mentions it, the glossary entries that define it — before the announcement (runbook § The accuracy check after a ship) |
 | Any inline `<script is:inline>` | `npm run build` regenerates the CSP hashes; commit the changed `worker/csp.generated.json` (CI diffs it). Never add an inline `onclick=`-style handler — the CSP generator fails the build on those |
 | The design direction (tokens, a pattern, the homepage composition) | `marketing/design-brief.md` in the same commit (the fingerprint table if the motif, hero, band order, close, type or signature move changed); `npm run check:design`; re-shoot and re-read the contact sheets |
+| A picture on the site (generated) | `npm run design:images`, never a file dropped into `src/assets/generated/` by hand: `check-source-rules` fails one with no row, no alt text or no approval date |
 | Brand colour / favicon.svg | Edit the literal `BRAND_BG` in `marketing/favicon.mjs`, the `:root` tokens in `marketing/og/page.html` (they mirror `global.css`), and `--brand` in `marketing/og/default.html`; then `node marketing/favicon.mjs`, `node marketing/og/render.mjs`, re-run the page cards, `npm run check:contrast` |
 | Any vendor or data collection | `src/data/privacy.json` in the same commit |
 | Domain | `src/data/origin.mjs` (one place) |
