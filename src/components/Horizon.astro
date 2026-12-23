@@ -8,9 +8,9 @@
  * An approved photograph replaces it without touching markup — see
  * Scene.astro, which decides between the two.
  *
- * Motion is CSS only (AGENTS rule 14): the sun rises and the ridges settle
- * once on load, then drift at different speeds as the page scrolls. Outside
- * the motion query the finished picture is simply there.
+ * Motion is CSS only (AGENTS rule 14) and the scroll drives all of it: the
+ * picture is finished on arrival, and from the first pixel of scroll the sun
+ * goes down behind ridges that drift at different speeds.
  *
  * The ridges are generated from a fixed seed at build time, so every build
  * emits the same bytes. Purely decorative: aria-hidden, no pointer events
@@ -58,9 +58,7 @@ const ridges = [
   <svg viewBox={`0 ${TOP} ${W} ${H - TOP}`} preserveAspectRatio="none" focusable="false">
     {
       ridges.map((d, i) => (
-        <g class={`horizon__rise horizon__rise--${i + 1}`}>
-          <path class={`horizon__ridge horizon__ridge--${i + 1}`} d={d} />
-        </g>
+        <path class={`horizon__ridge horizon__ridge--${i + 1}`} d={d} />
       ))
     }
   </svg>
@@ -117,27 +115,18 @@ const ridges = [
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .horizon--dawn .horizon__sun { animation: sunrise 1600ms var(--ease-out) backwards; }
-    .horizon--dawn .horizon__rise { animation: settle 1200ms var(--ease-out) backwards; }
-    .horizon--dawn .horizon__rise--1 { --from: 1.5rem; }
-    .horizon--dawn .horizon__rise--2 { --from: 2.5rem; }
-    .horizon--dawn .horizon__rise--3 { --from: 3.5rem; }
-    .horizon--dawn .horizon__rise--4 { --from: 4.5rem; }
-    .horizon--dawn .horizon__rise--5 { --from: 1rem; }
-    @keyframes sunrise { from { transform: translateY(9rem); } }
-    @keyframes settle { from { transform: translateY(var(--from)); } }
-
     /* Depth on scroll: near ridges hold, far ones sink. Transform only, on
        the compositor, driven by the scroll position and nothing else. */
     @supports (animation-timeline: scroll()) {
-      .horizon--dawn .horizon__ridge {
+      .horizon--dawn :is(.horizon__sun, .horizon__ridge) {
         /* Longhands: see src/styles/motion.css. */
         animation-name: drift;
         animation-timing-function: linear;
         animation-fill-mode: both;
         animation-timeline: scroll(root);
-        animation-range: 0 100vh;
+        animation-range: 0px 100svh;
       }
+      .horizon--dawn .horizon__sun { --to: 9rem; }
       .horizon--dawn .horizon__ridge--1 { --to: 5rem; }
       .horizon--dawn .horizon__ridge--2 { --to: 3.5rem; }
       .horizon--dawn .horizon__ridge--3 { --to: 2rem; }

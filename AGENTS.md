@@ -130,8 +130,12 @@ being checked is not a reason to ignore it here; the prose carries the WHY.
     (`npm run template:check`, `template:pull`); a site's own moves go in its
     own CSS. A rule with an `animation-timeline` uses longhands, never the
     `animation:` shorthand: the build breaks the pair. It never sits inside
-    `overflow: hidden` (use `clip`): nothing in there runs. `npm run check:motion`
-    measures all of it. An exception the owner approved is written in the file
+    `overflow: hidden` (use `clip`): nothing in there runs. The hero follows
+    the same rule: finished on arrival, then `.leave-row` and `.leave-art`
+    answer the scroll. **Motion never costs a crawler a word**: every word is in
+    the HTML, none is drawn or removed by CSS, and nothing on screen at arrival
+    starts hidden. `npm run check:motion` measures all of it. An exception the
+    owner approved is written in the file
     as `motion-exception: <why, and who approved it>`.
 15. **External links that open new tabs announce it.** Default is same-tab.
     If you use `target="_blank"`, the link needs `rel` containing `noopener`
