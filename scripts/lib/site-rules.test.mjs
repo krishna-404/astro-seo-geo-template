@@ -71,6 +71,7 @@ const BREAKS = {
   'contact-ways': { 'contact.html': page('/contact', { main: '<form></form>' }) },
   'private-noindex': { 'search.html': page('/search') },
   'no-archives': { 'blog/tag/x.html': page('/blog/tag/x') },
+  'no-placeholders': { 'about.html': page('/about', { main: '<p>Office address goes here.</p>' }) },
   'every-page-linked': { 'lost.html': page('/lost') },
   'near-duplicates': { 'about.html': page('/about', { main: `<p>${long}</p>` }), 'terms.html': page('/terms', { main: `<p>${long} end</p>` }) },
   breadcrumbs: { 'blog/one.html': page('/blog/one') },
@@ -122,6 +123,7 @@ test('the list fails on a lost row, a renamed test and an unknown action', () =>
   assert.deepEqual(problems(list(), ctx), []);
   assert.match(problems(list({ refused: [] }), ctx)[0], /S2 has no item/);
   assert.match(problems(list({ items: [{ id: 'a', rows: 'S1', item: 'a', test: ['t.mjs § bye'] }] }), ctx)[0], /no longer in/);
+  assert.deepEqual(problems(list({ items: [{ id: 'a', rows: 'S1', item: 'a', test: ['t.mjs § bye'] }] }), { ...ctx, na: { a: 'why' } }), []);
   assert.match(problems(list({ items: [{ id: 'a', rows: 'S1', item: 'a', action: ['A-X9'] }] }), ctx)[0], /not in marketing/);
 });
 

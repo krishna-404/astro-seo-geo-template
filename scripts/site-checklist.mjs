@@ -40,7 +40,7 @@ const REREAD_DAYS = 180;
 const json = (p, otherwise) => (existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : otherwise);
 
 /** What is wrong with the list itself: rows nobody owns, tests that are gone. */
-export function problems(list, { source, actionIds }) {
+export function problems(list, { source, actionIds, na = {} }) {
   const bad = [];
   const seen = new Map();
   const ids = new Set();
@@ -50,6 +50,7 @@ export function problems(list, { source, actionIds }) {
     const kinds = ['test', 'judge', 'action'].filter((k) => item[k]);
     if (kinds.length !== 1) bad.push(`${item.id} needs exactly one of test, judge, action`);
     for (const r of item.rows.split(' ')) seen.set(r, item.id);
+    if (na[item.id]) continue;
     for (const ref of item.test ?? []) {
       const [file, text] = ref.split(' § ');
       const code = source(file);
@@ -184,6 +185,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const bad = problems(list, {
     source: (file) => (existsSync(join('scripts', file)) ? readFileSync(join('scripts', file), 'utf8') : null),
     actionIds: new Set(actions.keys()),
+    na: state.na,
   });
   if (args.includes('--update')) writeFileSync(DOC, doc(list));
   else if (!existsSync(DOC) || readFileSync(DOC, 'utf8') !== doc(list)) bad.push(`${DOC} is out of date: npm run checklist -- --update`);

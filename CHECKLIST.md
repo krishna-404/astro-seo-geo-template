@@ -1161,14 +1161,16 @@ dispatched), in order:
   renamed fails. A page is read again only when its words change, and `/ship`
   stops on a page nobody has read. Red on a renamed test, a lost row and an
   unknown action.
-- ✅ **Eighteen rules every site shares** (`scripts/lib/site-rules.mjs`, run by
+- ✅ **Nineteen rules every site shares** (`scripts/lib/site-rules.mjs`, run by
   `check-invariants`, 23 Dec 2026): trust pages in the footer, two ways to get
-  in touch, private pages noindex, no archives, every page linked, no near
+  in touch, private pages noindex, no archives, no
+  placeholder, every page linked, no near
   copies, breadcrumbs, offer data, video data, no rating of ourselves, a
   visible date, a sitemap page, a whole social card, clean addresses, https
   only, image weight, one brand spelling, company data a visitor can see. WHY:
   the template itself had no terms page and an author page without breadcrumb
-  data, and its social tags claimed 1200×630 for any file. One module, shared,
+  data, its social tags claimed 1200×630 for any file, and a live site said
+  "Founder name" under a photo. One module, shared,
   so a new rule reaches every site at its next `template:pull`. Each is shown
   red on a broken fixture in `site-rules.test.mjs`. A rule that does not fit a
   site goes in `marketing/site-check.json → na`, with the reason.

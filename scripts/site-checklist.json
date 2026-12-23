@@ -24,6 +24,7 @@
     {"id": "search-console", "area": "Foundations", "rows": "S1 Q11", "item": "Google Search Console, with the sitemap submitted", "action": ["A-L08"]},
     {"id": "bing", "area": "Foundations", "rows": "S3", "item": "Bing Webmaster Tools", "action": ["A-L05"]},
     {"id": "analytics", "area": "Foundations", "rows": "S2 Q12 M17 M18", "item": "Visits and enquiries are measured", "action": ["A-L06"]},
+    {"id": "no-placeholders", "area": "Foundations", "rows": "S6 G33", "item": "No page ships with a placeholder on it", "test": ["lib/site-rules.mjs § no-placeholders"]},
     {"id": "events", "area": "Foundations", "rows": "M18", "item": "Every button that starts an enquiry is measured", "test": ["check-invariants.mjs § every CTA carries an analytics event"]},
     {"id": "article-data", "area": "Page data", "rows": "A3 A7 G39", "item": "Articles name their author, a real person", "test": ["page-audit.mjs § schema: article or term", "check-source-rules.mjs § every blog author is in the registry"]},
     {"id": "company-data", "area": "Page data", "rows": "A5 G40 G41 G44 G45", "item": "Company data is complete and matches the pages", "test": ["check-invariants.mjs § Organization node carries name, url, logo", "lib/site-rules.mjs § entity-visible"]},

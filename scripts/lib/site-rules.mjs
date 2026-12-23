@@ -182,6 +182,22 @@ export const RULES = [
     },
   },
   {
+    id: 'no-placeholders',
+    // "Founder name" and "Office address goes here" reached a live site: the
+    // source grep looks for TODO, and these are ordinary words.
+    title: 'no page to be indexed still carries a placeholder',
+    run({ indexable, origin }, bad) {
+      // The template itself is made of them.
+      if (/\bexample\.com$/.test(origin ?? '')) return;
+      const re = /lorem ipsum|\bTODO\b|\bTBD\b|\[TO CONFIRM|\b(Founder|Expert|Author) name\b|\bgo(?:es)? here(?: once|\.|$)/;
+      for (const p of indexable) {
+        const text = strip(p.html.replace(/<(code|pre)\b[\s\S]*?<\/\1>/g, ' '));
+        const m = text.match(re);
+        if (m) bad(`${p.route} says "${text.slice(Math.max(0, m.index - 40), m.index + 40).trim()}"`);
+      }
+    },
+  },
+  {
     id: 'every-page-linked',
     // The link graph covers content entries; a hand-made page could still ship
     // with nothing pointing at it.

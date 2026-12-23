@@ -30,7 +30,7 @@ const sections = [
       return {
         heading: eyebrow,
         links: [
-          ...(entries.length > 0 && indexPages.includes(route) ? [{ label: `All of ${eyebrow}`, href: route }] : []),
+          ...(indexPages.includes(route) ? [{ label: `All of ${eyebrow}`, href: route }] : []),
           ...entries
             .map((e) => ({ label: e.data.title, href: `${route}/${e.id}` }))
             .sort((a, b) => a.label.localeCompare(b.label)),

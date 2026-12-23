@@ -12,7 +12,7 @@ does. Decisions with reasons are `CHECKLIST.md`.
 
 - **A checklist of what a finished site has, tested on every deploy**
   (23 Dec 2026). `npm run checklist` names the test, the question or the action
-  behind each of 86 items (`marketing/site-checklist.md`). Eighteen new page
+  behind each of 87 items (`marketing/site-checklist.md`). Nineteen new page
   rules run in `check-invariants`, seven new checks in the live smoke, two in
   the page audit. Claude reads each new or changed page before `/ship`
   deploys it. New pages: `/terms` (a draft until the owner approves it) and

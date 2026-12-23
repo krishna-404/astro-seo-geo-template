@@ -30,6 +30,7 @@ A test runs in `npm run verify`, in the page audit or against the live site. Cla
 | Google Search Console, with the sitemap submitted | You: A-L08 |
 | Bing Webmaster Tools | You: A-L05 |
 | Visits and enquiries are measured | You: A-L06 |
+| No page ships with a placeholder on it | Test: `site-rules.mjs` |
 | Every button that starts an enquiry is measured | Test: `check-invariants.mjs` |
 | The owner has approved the terms | You: A-C01 |
 
