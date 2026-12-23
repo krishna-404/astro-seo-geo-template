@@ -5,10 +5,13 @@
  * `npm run template:pull` in each site. A site's own moves go in its own CSS.
  * The rules it keeps, and `npm run check:motion` measures:
  *
- *   1. THE VISITOR MOVES THE PAGE. Nothing here, and no script, scrolls it,
- *      holds it or answers the wheel. Up works exactly as freely as down.
- *   2. Scroll position drives the moves, so a move is always where the page is:
- *      stop scrolling and it stops, go back and it goes back.
+ *   1. ONLY THE VISITOR MOVES THE PAGE. On the homepage it may WAIT: the hero and
+ *      each beat of a film hold a forward scroll until they have finished
+ *      (src/components/HoldScroll.astro, the one place that does). Up is
+ *      always free.
+ *   2. The hero and a film's beats play by the clock once they are reached, so
+ *      stopping never leaves one half done. Everything else follows the scroll:
+ *      stop and it stops, go back and it goes back.
  *   3. Opacity and transforms (and a mask or a line's width), so the browser
  *      can move them without waiting for the page.
  *   4. Reduced motion, a short window or a browser without scroll timelines
@@ -33,7 +36,8 @@
  * What there is:
  *   .leave        THE HERO: finished on arrival, lifts and fades as it is left
  *   .leave-row    the same for each child, at its own speed
- *   .leave-art    the hero's picture, drifting from the first pixel of scroll
+ *   .leave-art    the hero's picture: settles as the page opens, then drifts
+ *                 from the first pixel of scroll
  *   .reveal       a block fades up as it comes into view
  *   .reveal-row   the same for each child, one after another
  *   .rail--draw   each row's line draws across as it is read
@@ -91,11 +95,13 @@
     .leave-row > :nth-child(n + 2) { --lift: -2rem; }
     .leave-row > :nth-child(n + 3) { --lift: -0.75rem; }
     .leave-art {
-      animation-name: leave-art;
-      animation-timing-function: linear;
+      /* Two properties, `scale` and `transform`, so neither undoes the other. */
+      animation-name: settle-art, leave-art;
+      animation-duration: 1.2s, auto;
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1), linear;
       animation-fill-mode: both;
-      animation-timeline: scroll(root block);
-      animation-range: 0px 100svh;
+      animation-timeline: auto, scroll(root block);
+      animation-range: normal, 0px 100svh;
     }
 
     .reveal,
@@ -217,6 +223,35 @@
         animation-range: contain calc((var(--i) + 0.38) * var(--step)) contain calc((var(--i) + 0.62) * var(--step));
       }
 
+      /* WITH HoldScroll.astro the scroll picks the beat and the clock plays it.
+         `is-in` is on every beat up to the one showing. The rules above are what
+         runs without the script. */
+      .film[data-live] .film__beat {
+        animation-name: none;
+        transition: opacity 400ms linear;
+      }
+      .film[data-live] .film__beat:not(:first-child, .is-in) { opacity: 0; }
+      .film[data-live] :is(.film__text, .film__new) {
+        animation-name: none;
+        animation-timeline: auto;
+        animation-range: normal;
+        animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+        animation-fill-mode: both;
+      }
+      .film[data-live] .film__beat:not(.is-in) .film__new { opacity: 0; }
+      .film[data-live] .is-in:not(:first-child) .film__text {
+        animation-name: film-enter;
+        animation-duration: 500ms;
+        animation-delay: 250ms;
+      }
+      .film[data-live] .is-in .film__new {
+        animation-name: film-new;
+        animation-duration: 600ms;
+        animation-delay: 650ms;
+      }
+      .film[data-live] .is-in .film__new + .film__new { animation-delay: 1050ms; }
+      [data-holding] .film__cue > * { visibility: hidden; }
+
       /* A quiet "Scroll", from when the story starts until its last beat. */
       .film__cue {
         position: absolute;
@@ -270,6 +305,7 @@
 
 @keyframes leave-lift { to { transform: translateY(var(--lift, -3.5rem)); } }
 @keyframes leave-fade { to { opacity: 0; } }
+@keyframes settle-art { from { scale: 1.06; } }
 @keyframes leave-art { to { transform: translateY(3rem) scale(1.05); } }
 @keyframes reveal { from { opacity: 0; translate: 0 1.25rem; } }
 @keyframes draw { to { background-size: 100% 1px; } }

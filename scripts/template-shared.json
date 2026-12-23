@@ -4,6 +4,7 @@
   "files": [
     "src/styles/motion.css",
     "src/components/Film.astro",
+    "src/components/HoldScroll.astro",
     "scripts/check-motion.mjs",
     "scripts/lib/motion.mjs",
     "scripts/lib/motion.test.mjs",

@@ -77,7 +77,8 @@ Legend: ✅ decided & implemented here · 🔧 decided, needs your per-site valu
   (deprecated re-export).
 - ✅ **Almost no client JavaScript.** The only scripts any page may ship:
   (a) the contact form's additive attribution snippet, (b) `LiveData.astro`'s
-  silent sheet refresh — both `is:inline`, both try/catch'd so failure leaves
+  silent sheet refresh, (c) `HoldScroll.astro` on the homepage, which waits for
+  the animation on screen — all `is:inline`, all try/catch'd so failure leaves
   a working page — plus the analytics tag itself. Everything else is HTML/CSS.
 - ✅ **`/search` is the one page-level JS exception** (documented, bounded):
   Pagefind static search on a single opt-in route. Zero bytes load until the
@@ -1112,10 +1113,15 @@ dispatched), in order:
   crawler's 12,000px window and faded its beats out; both are gone. Proven red:
   a headline fading in on load, a paragraph hidden only when motion is on, a
   hero with its moves off, and the film without its height limit.
-- ✅ **The visitor moves the page** (same script). WHY: a homepage film that
-  played by itself and held the page while it did was built on one site,
-  disliked in use, and taken out a day later. The rule is the owner's, for
-  every site. The source half bans `scrollTo`, `scrollBy`, `scrollIntoView`,
+- ✅ **The page waits for its animations, and only the visitor moves it** (same
+  script, `src/components/HoldScroll.astro`). WHY: scrolled past quickly, a
+  hero or a film was gone before it had played. The owner's rule for every site,
+  23 Dec 2026: hold a forward scroll until the animation on screen has finished,
+  the first time only. A film that scrolled the page by itself was tried on one
+  site and taken out, so nothing moves the page onward. The check pushes hard
+  against the hero and a beat, expects the page to stay, to go back freely and to
+  let go within 15 seconds, and expects no hold with reduced motion. The source
+  half bans `scrollTo`, `scrollBy`, `scrollIntoView`,
   wheel and touchmove listeners and vertical scroll-snap; the browser half turns
   the wheel and checks that the page went exactly as far, both ways, and that a
   page left alone stays put. Proven red with a script that scrolls and with one

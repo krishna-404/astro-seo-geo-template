@@ -10,6 +10,13 @@ does. Decisions with reasons are `CHECKLIST.md`.
 
 ## Unreleased
 
+- **The page waits for its animations** (23 Dec 2026). On the homepage the hero
+  and each beat of a `Film` hold a forward scroll until they have finished, the
+  first time only; back, links, keys that jump, the scrollbar and reduced motion
+  stay free. This replaces "nothing holds the page" in the entry below. A site
+  that already adopted the template: `npm run template:pull`, put `data-hold` on
+  the homepage hero, and `<HoldScroll />` after the hero and any film. A hero
+  picture with `.leave-art` now settles as the page opens.
 - **Scrolling and animation: one file for every site, and it works in the
   build** (23 Dec 2026). Scroll-linked animations never ran on a built site: the
   CSS minifier folded each one into a declaration browsers reject. They are now
