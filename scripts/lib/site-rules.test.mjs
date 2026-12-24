@@ -69,6 +69,7 @@ const long = Array.from({ length: 200 }, (_, i) => `word${i}`).join(' ');
 /** One way to break each rule. */
 const BREAKS = {
   'trust-pages': { 'terms.html': null },
+  'legal-english': { 'hi/terms.html': page('/hi/terms').replace('<html>', '<html lang="hi-IN">') },
   'contact-ways': { 'contact.html': page('/contact', { main: '<form></form>' }) },
   'private-noindex': { 'search.html': page('/search') },
   'no-archives': { 'blog/tag/x.html': page('/blog/tag/x') },
@@ -104,6 +105,16 @@ for (const rule of RULES) {
 test('brand-name leaves domains, emails, capitals and longer words alone', () => {
   const main = '<p>ACME at acme.test, hi@acme.test, acmeology. Acme.</p>';
   assert.deepEqual(run('brand-name', { 'about.html': page('/about', { main }) }), []);
+});
+
+test('legal-english leaves English pages and other translated pages alone', () => {
+  const at = (route, lang) => page(route).replace('<html>', `<html lang="${lang}">`);
+  assert.deepEqual(run('legal-english', {
+    'terms.html': at('/terms', 'en-IN'),
+    'hi/pricing.html': at('/hi/pricing', 'hi'),
+    'hi/glossary/shipping-bill.html': at('/hi/glossary/shipping-bill', 'hi'),
+  }), []);
+  assert.equal(run('legal-english', { 'gu/privacy-policy.html': at('/gu/privacy-policy', 'gu-IN') }).length, 1);
 });
 
 test('imageSize reads a PNG and refuses what it does not know', () => {

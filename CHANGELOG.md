@@ -10,6 +10,11 @@ does. Decisions with reasons are `CHECKLIST.md`.
 
 ## Unreleased
 
+- **Legal pages are in English only** (24 Dec 2026). A new page rule,
+  `legal-english`, fails a privacy, terms, refund or similar page in another
+  language. A site that already adopted the template: `npm run template:pull`.
+  If it had translated legal pages, delete them, link to the English page and
+  redirect each old address to it.
 - **The page waits for its animations** (23 Dec 2026). On the homepage the hero
   and each beat of a `Film` hold a forward scroll until they have finished, the
   first time only; back, links, keys that jump, the scrollbar and reduced motion

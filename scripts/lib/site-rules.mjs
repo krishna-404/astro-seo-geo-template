@@ -27,6 +27,8 @@ const TRUST = [
   ['privacy', ['/privacy-policy', '/privacy']],
   ['terms', ['/terms', '/terms-of-service', '/terms-and-conditions', '/terms-of-use']],
 ];
+/** The last part of a legal page's address, whatever folder it sits in. */
+const LEGAL = /\/(privacy|terms|cookies?|refunds?|returns?|cancellations?|shipping|disclaimer|legal|imprint|dpa|eula)(-(policy|notice|statement|terms|of-(use|service|sale)|(and-)?conditions))?$/;
 const SITEMAP_PAGES = ['/sitemap', '/site-map'];
 /** A page about the visitor's own session has nothing to rank for. */
 const PRIVATE = /\/(thanks|thank-you|search|cart|checkout|account|login|signin|sign-in|signup|sign-up|dashboard|admin)(\/|$)/;
@@ -172,6 +174,17 @@ export const RULES = [
         const route = routes.find((r) => byRoute.has(r));
         if (!route) bad(`no ${name} page (looked for ${routes.join(', ')})`);
         else if (!links.has(route)) bad(`the homepage footer does not link to ${route}`);
+      }
+    },
+  },
+  {
+    id: 'legal-english',
+    // Two texts of one contract can disagree, and only one of them was approved.
+    title: 'legal pages are in English only',
+    run({ pages }, bad) {
+      for (const p of pages) {
+        const lang = p.html.match(/<html\b[^>]*\slang="([^"]+)"/)?.[1];
+        if (LEGAL.test(p.route) && lang && !/^en\b/i.test(lang)) bad(`${p.route} is in "${lang}"; link to the English page and redirect this address to it`);
       }
     },
   },

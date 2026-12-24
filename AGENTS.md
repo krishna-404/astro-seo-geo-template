@@ -44,6 +44,9 @@ being checked is not a reason to ignore it here; the prose carries the WHY.
    consent banner, which OWNS that vendor's tag — `BaseLayout` must never
    emit it, or the banner is decoration. Update `/privacy-policy`'s data
    (`src/data/privacy.json`) in the SAME commit as any vendor change.
+   Legal pages (privacy, terms, refunds and the like) are in English only,
+   on a site in any number of languages: a translated page links to the
+   English one (`site-rules § legal-english`).
    Reverse-IP **company** identification (Leadfeeder-class tools) is a
    different legal class from person-level tracking — less contested, but the
    vendor still sets a cookie: gate it behind the same consent review as any

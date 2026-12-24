@@ -1167,9 +1167,11 @@ dispatched), in order:
   renamed fails. A page is read again only when its words change, and `/ship`
   stops on a page nobody has read. Red on a renamed test, a lost row and an
   unknown action.
-- ✅ **Twenty rules every site shares** (`scripts/lib/site-rules.mjs`, run by
-  `check-invariants`, 23 Dec 2026): trust pages in the footer, two ways to get
-  in touch, private pages noindex, no archives, no
+- ✅ **Twenty-one rules every site shares** (`scripts/lib/site-rules.mjs`, run by
+  `check-invariants`, 23 Dec 2026): trust pages in the footer, legal
+  pages in English only (24 Dec 2026, the owner's rule: two texts of one
+  contract can disagree, and a live site had its privacy policy in four
+  languages), two ways to get in touch, private pages noindex, no archives, no
   placeholder, every page linked, no near
   copies, breadcrumbs, offer data, video data, no rating of ourselves, a
   visible date, a sitemap page, a whole social card, clean addresses, https
