@@ -9,6 +9,7 @@ A test runs in `npm run verify`, in the page audit or against the live site. Cla
 | What | What checks it |
 |---|---|
 | About, contact, privacy and terms pages, linked from the footer | Test: `site-rules.mjs` |
+| Privacy, terms and every other legal page in English only | Test: `site-rules.mjs` |
 | Two ways to get in touch | Test: `site-rules.mjs` |
 | A favicon search engines can show | Test: `smoke-live.mjs` |
 | Crawlers can reach every page | Test: `check-invariants.mjs`, `smoke-live.mjs` |

@@ -3,6 +3,7 @@
   "sheet": { "S": 62, "A": 45, "G": 65, "L": 30, "M": 30, "Q": 18 },
   "items": [
     {"id": "trust-pages", "area": "Foundations", "rows": "S4 S6 S7 S20", "item": "About, contact, privacy and terms pages, linked from the footer", "test": ["lib/site-rules.mjs § trust-pages"]},
+    {"id": "legal-english", "area": "Foundations", "item": "Privacy, terms and every other legal page in English only", "test": ["lib/site-rules.mjs § legal-english"]},
     {"id": "contact-ways", "area": "Foundations", "rows": "S5", "item": "Two ways to get in touch", "test": ["lib/site-rules.mjs § contact-ways"]},
     {"id": "favicon", "area": "Foundations", "rows": "S8", "item": "A favicon search engines can show", "test": ["smoke-live.mjs § /favicon.ico"]},
     {"id": "crawlable", "area": "Foundations", "rows": "S9 S32", "item": "Crawlers can reach every page", "test": ["check-invariants.mjs § robots.txt does not Disallow an answer-engine crawler", "smoke-live.mjs § fetches ${path}"]},

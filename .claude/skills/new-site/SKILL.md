@@ -192,7 +192,8 @@ up only the decisions that actually depend on it.
 10. **Privacy, consent and the trust pages** (CHECKLIST §5). Cookieless by
     default; every vendor that sets a cookie gated by the banner;
     `privacy.json` cleared and published in the same commit as any vendor;
-    `terms.json` filled and approved by the owner;
+    `terms.json` filled and approved by the owner; both in English only,
+    whatever other languages the site has;
     the trust pages the markets require (privacy policy, terms, an imprint
     or legal-identity page where the jurisdiction demands one, the about
     page with real people) written from `brief.md § Legal identity`, never
