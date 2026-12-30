@@ -26,6 +26,12 @@ from what the repo already knows, tells you what it added, and starts.
 > what it finds. Then tell me what a stranger would remember after ten seconds.
 > If the answer is nothing, propose three things that could only be ours.
 
+**It doesn't look like what I approved**
+
+> Compare [page] with the theme I approved in the design brief. List every
+> difference in type, colour, order and movement. Fix them and show me phone
+> and desktop.
+
 **One page to sell one thing**
 
 > Plan a page for people who search "[what they type]". They are [who] and they

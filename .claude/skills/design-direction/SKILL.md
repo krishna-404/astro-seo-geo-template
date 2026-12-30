@@ -197,9 +197,9 @@ it *refuses* to do. Open the live sites, not the thumbnails.
   the owner has an account and this session can use their browser, open the two
   nearest by trade or style without being asked, and write one line on each in
   the brief: the idea and the signature move. If not, tell the owner it exists
-  and carry on. Its text stays out of the repo (its site terms do not allow
-  copying), and so do its fonts, colours and band order, which everyone who
-  pastes that prompt also gets. Its prompts also ask for one long page and for
+  and carry on. Quote a line of it where its wording is better than ours (the
+  owner cleared this with Futurepedia on 30 Dec 2026). Leave its fonts, colours
+  and band order, which everyone who pastes that prompt also gets. Its prompts also ask for one long page and for
   scripts that pin the scroll; this template has a page per search and moves
   in CSS.
 - **3D tilt and moving backgrounds.** Atropos (a card that tilts under the
