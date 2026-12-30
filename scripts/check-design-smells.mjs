@@ -75,6 +75,8 @@
  *                figure. Measured after an SVG is scaled: a figure drawn 800
  *                wide showed its labels at 5px on a phone and every other
  *                sweep passed it (30 Dec 2026).
+ *  blank         A drawn figure whose words all start outside its frame, so a
+ *                phone shows an empty box until it is scrolled (30 Dec 2026).
  *  repeat        Two adjacent `.band` sections with the identical class
  *                list — the same band, the same layout family, back to back.
  *  black         Pure #000 as a text or background colour on a visible
@@ -240,6 +242,18 @@ const AUDIT = (phone) => {
     const scale = drawn ? Math.abs(el.getScreenCTM()?.a ?? 1) : 1;
     const px = parseFloat(getComputedStyle(el).fontSize) * scale;
     if (px < (drawn ? 9 : 11)) bad('tiny', path(el.closest('svg')?.parentElement ?? el), `text shown at ${Math.round(px)}px`);
+  }
+
+  // blank
+  for (const fig of document.querySelectorAll('figure')) {
+    const words = [...fig.querySelectorAll('svg text')].filter((t) => visible(t));
+    if (!words.length) continue;
+    const box = fig.getBoundingClientRect();
+    const seen = words.some((t) => {
+      const r = t.getBoundingClientRect();
+      return r.left >= box.left - 1 && r.right <= box.right + 1;
+    });
+    if (!seen) bad('blank', path(fig), 'no label of the drawing shows until it is scrolled sideways');
   }
 
   // cards (desktop only — phones stack everything into one column)

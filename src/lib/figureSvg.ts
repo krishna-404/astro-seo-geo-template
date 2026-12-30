@@ -87,9 +87,9 @@ function text(
   return `<text x="${x}" y="${y}" font-family="${mono ? 'var(--font-mono)' : FONT}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}">${spans}</text>`;
 }
 
-function svgOpen(height: number, id: string, title: string, desc: string, kind: string, lead: boolean): string {
+function svgOpen(height: number, id: string, title: string, desc: string, kind: string, lead: boolean, width = W): string {
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${height}" width="${W}" height="${height}" role="img" aria-labelledby="${id}-t ${id}-d" data-figure="${kind}"${lead ? ' data-og-figure=""' : ''}>` +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${(W - width) / 2} 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-labelledby="${id}-t ${id}-d" data-figure="${kind}"${lead ? ' data-og-figure=""' : ''}>` +
     `<title id="${id}-t">${esc(title)}</title><desc id="${id}-d">${esc(desc)}</desc>`
   );
 }
@@ -408,10 +408,14 @@ function web(f: WebFigure, id: string, lead: boolean): string {
     parts.push(text(p.x, p.y + 5, wrap(lbl, 22, 1), { size: 14, weight: 600, anchor: 'middle', fill: INK2 }));
   });
   const cw = Math.min(260, f.centre.length * 11 + 40);
+  // Cut to what is drawn, both sides alike. Two terms stack in the middle, and
+  // 300 empty units each side left a phone looking at a blank frame.
+  const reach = Math.max(cw / 2, ...pos.map((p, i) => Math.abs(p.x - cx) + Math.min(190, (f.around[i] ?? '').length * 8.4 + 28) / 2));
+  const width = Math.min(W, Math.ceil(reach + 8) * 2);
   parts.push(`<rect x="${cx - cw / 2}" y="${cy - 24}" width="${cw}" height="48" rx="24" fill="${TONE['1']}"/>`);
   parts.push(text(cx, cy + 7, wrap(f.centre, 24, 1), { size: 18, weight: 700, anchor: 'middle', fill: SURFACE }));
   const desc = `${f.centre}, related to ${f.around.join(', ')}`;
-  return svgOpen(height, id, f.title, desc, 'web', lead) + parts.join('') + '</svg>';
+  return svgOpen(height, id, f.title, desc, 'web', lead, width) + parts.join('') + '</svg>';
 }
 
 /* ── outline ──────────────────────────────────────────────────────────── */
