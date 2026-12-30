@@ -46,6 +46,11 @@
  * points: its ready-made palettes and font pairs are left out on purpose,
  * because everyone who runs that tool gets the same ones.
  *
+ * BRANDS, WRITTEN DOWN (30 Dec 2026). After the looks comes a list of known
+ * brands by trade, each with a file that puts its look into words and values
+ * (scripts/lib/brands.mjs). For learning how a look holds together, not for
+ * wearing: the files are unofficial and the brands belong to someone.
+ *
  * Output: marketing/design-refs.md, GENERATED (never hand-edited — the
  * readings go in marketing/design-brief.md). Each sweep is a dated
  * `## YYYY-MM-DD — sweep` block prepended above the previous ones, so the
@@ -67,6 +72,8 @@ import {
   elementMode,
   countTags,
 } from './lib/awwwards.mjs';
+import { GODLY_BANDS, godlyCards, godlyUrl } from './lib/godly.mjs';
+import { BRANDS_URL, brandFile, parseBrands } from './lib/brands.mjs';
 import { parseLooks, usableLooks } from './lib/looks.mjs';
 
 const args = process.argv.slice(2);
@@ -143,7 +150,8 @@ const fmtCounts = (rows, n = 14) =>
 // scraped. `job` says which register each curates — read two or three that
 // match the site's job, not all of them.
 const GALLERIES = [
-  { name: 'Godly', url: 'https://godly.website/', job: 'the current product-marketing register' },
+  // godly.website, the older address here, now forwards to recent.design.
+  { name: 'Godly', url: 'https://godly.design/', job: 'product sites, whole and cut to the hero, the CTA and the footer' },
   {
     name: 'Land-book',
     url: 'https://land-book.com/',
@@ -241,12 +249,23 @@ for (const g of GALLERIES) {
   galleries.push({ ...g, status: r.status });
 }
 
+// Godly cuts the same sites to one band; one request per band.
+const godly = [];
+for (const band of GODLY_BANDS) {
+  const r = await get(godlyUrl(band));
+  godly.push({ band, status: r.status, cards: r.text ? godlyCards(r.text).slice(0, PER_BAND) : [] });
+}
+
 const LOOKS_URL =
   'https://raw.githubusercontent.com/nextlevelbuilder/ui-ux-pro-max-skill/main/src/ui-ux-pro-max/data/styles.csv';
 const looksPage = await get(LOOKS_URL);
 const looks = looksPage.text ? usableLooks(parseLooks(looksPage.text)) : [];
 if (!looks.length)
   console.log(`   the named looks answered ${looksPage.status || 'network'} and gave none — read ${LOOKS_URL}`);
+
+const brandsPage = await get(BRANDS_URL);
+const brands = brandsPage.text ? parseBrands(brandsPage.text) : [];
+if (!brands.length) console.log(`   the brand files answered ${brandsPage.status || 'network'} and gave none — read ${BRANDS_URL}`);
 
 const catCounts = countTags(catCards);
 const sotdCounts = countTags(sotdCards);
@@ -319,6 +338,13 @@ ${bands.map(bandBlock).join('\n')}`
 |---|---|---|
 ${galleries.map((g) => `| [${g.name}](${g.url}) | ${g.job} | ${g.status === 200 ? 'yes' : `no (${g.status || 'network'}) — open in a browser`} |`).join('\n')}
 
+### Godly, one band at a time
+
+A screenshot of that band alone, so ten openings can be compared in a minute.
+Look before the hero, the last call to action and the footer are designed.
+
+${godly.map((g) => `- **${g.band}**: ${g.cards.map((c) => `[${cell(c.name)}](${c.image})`).join(' · ') || `answered ${g.status || 'network'} — read <${godlyUrl(g.band)}> in a browser`}`).join('\n')}
+
 ### Named looks (${looks.length}) — starting points for themes that really differ
 
 From [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)
@@ -328,6 +354,15 @@ then give each this brand's own type, colour and picture.
 | Look | What it is | Suits | Not for |
 |---|---|---|---|
 ${looks.map((l) => `| ${cell(l.name)} | ${cell(l.keywords)} | ${cell(l.bestFor)} | ${cell(l.notFor)} |`).join('\n') || '| (not read) | | | |'}
+
+### Brands, written down (${brands.reduce((n, g) => n + g.brands.length, 0)}) — how a look holds together
+
+From [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) (MIT,
+unofficial). Read one or two near this trade or feeling: which colour does
+which job, how few type sizes there are, what never appears. Check any value on
+the live site, and take none of them: the look is theirs.
+
+${brands.map((g) => `- **${cell(g.group)}**: ${g.brands.map((b) => `[${b.name}](${brandFile(b.slug)})`).join(' · ')}`).join('\n') || '- (not read)'}
 
 `;
 
@@ -348,7 +383,7 @@ writeFileSync(OUT, head + block + oldSweeps);
 
 const elementsRead = bands.reduce((n, b) => n + b.cards.length, 0);
 console.log(
-  `   ${catCards.length} category entries, ${sotdCards.length} SOTD, ${elementsRead} elements across ${bands.filter((b) => b.cards.length).length}/${bands.length} bands, ${galleries.filter((g) => g.status === 200).length}/${galleries.length} galleries reachable, ${looks.length} named looks`,
+  `   ${catCards.length} category entries, ${sotdCards.length} SOTD, ${elementsRead} elements across ${bands.filter((b) => b.cards.length).length}/${bands.length} bands, ${galleries.filter((g) => g.status === 200).length}/${galleries.length} galleries reachable, ${looks.length} named looks, ${brands.reduce((n, g) => n + g.brands.length, 0)} brand files`,
 );
 console.log(`   register: ${fmtCounts(catCounts.register, 8)}`);
 console.log(`   tech:     ${fmtCounts(catCounts.tech, 8)}`);
