@@ -50,7 +50,7 @@ Open: <a question for the owner, added to DATA-SHEET as Q-…>
 
 ## 2026-12-30 — Design tools from a reel (author not given, pasted)
 
-Source: pasted by the owner on 2026-12-30; the reel's own URL not given. Read in full or in the parts that matter: <https://github.com/heydamir/unslop> (CC BY 4.0), <https://github.com/pbakaus/impeccable> (Apache-2.0, v4.13.22), <https://github.com/nextlevelbuilder/ui-ux-pro-max-skill> (MIT), <https://github.com/rohitg00/awesome-claude-design> (MIT), and the npm packages of Atropos 2.0.2 and Vanta 0.5.24 (both MIT). Not read, because the sandbox could not reach them: <https://www.futurepedia.io/resources/claude-website-library>, <https://godly.website/>, atroposjs.com and vantajs.com.
+Source: pasted by the owner on 2026-12-30; the reel's own URL not given. Read in full or in the parts that matter: <https://github.com/heydamir/unslop> (CC BY 4.0), <https://github.com/pbakaus/impeccable> (Apache-2.0, v4.13.22), <https://github.com/nextlevelbuilder/ui-ux-pro-max-skill> (MIT), <https://github.com/rohitg00/awesome-claude-design> (MIT), and the npm packages of Atropos 2.0.2 and Vanta 0.5.24 (both MIT). Not read, because the sandbox could not reach them: <https://godly.website/>, atroposjs.com and vantajs.com. Of <https://www.futurepedia.io/resources/claude-website-library> only the public page was read; its 75 designs and prompts are behind a sign-up.
 Kind: checklist
 One line: tools and galleries for making an AI-built site look designed, and a starting prompt.
 Evidence: opinion and pattern lists, except Impeccable, whose checks can be run. Run on this template's 17 pages and nine live sites on 2026-12-30.
@@ -62,7 +62,8 @@ Transfers (adopted) → `scripts/design-refs.mjs`, `scripts/lib/looks.mjs`: UI U
 Transfers (adopted) → `design-direction`: the starting prompt as a short start that fills part of the interview; Atropos's tilt as a CSS recipe for one picture; the brand write-ups as reading.
 Already covered: Unslop's list, read on 2026-12-23; the version of 2026-12-26 adds nothing we lack for these sites · responsive checks → `check:design` at 375 and 1440 · one accent, a real product image, no emoji icons, check on phone and desktop, list what still looks AI-made and fix it → the brief, `check:design`, `design:shoot` · Godly and awwwards → `design:refs`.
 Refused: installing the Unslop, Impeccable or UI UX Pro Max skills or Impeccable's edit hook: each brings its own process and taste, against the one the owner approved · UI UX Pro Max's palettes and font pairs, because everyone who runs it gets the same ones · Atropos and Vanta as code: page JavaScript (AGENTS rule 17), and Vanta needs three.js, about 135 kB gzipped, and was last released in 2022 · "no gradients" as a blanket rule: the default scene is a drawn sky; gradient text and glows stay banned · Impeccable's own score: its `critique` is a model's opinion of a page, which the owner's approval of the shots already settles.
-Open: the Futurepedia prompt library is unread; paste a prompt from it, or allow the site, to have it sorted.
+Refused: the Futurepedia prompts as a way to build: by its own page each one fixes the fonts, colours, layout and signature animation, so two sites from one prompt are the same site. Its live examples by trade (restaurants, clinics, shops) can be looked at like any gallery, by whoever has an account.
+Open: none of the 75 prompts has been read; paste one to have it sorted.
 
 ## 2026-12-23 — AEO & GEO Audit Checklist (Track My Visibility, spreadsheet)
 
