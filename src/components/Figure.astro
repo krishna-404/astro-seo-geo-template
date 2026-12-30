@@ -72,6 +72,20 @@ const source = figure.kind === 'bars' ? (figure.items ? figure.source : `facts.j
       margin-inline: min(0px, max(-5.75rem, (44rem - 100vw) / 2 + 1rem));
     }
   }
+  /* A web is only as wide as its terms, so it is never stretched and its
+     frame needs no extra width. */
+  .fig--web {
+    margin-inline: 0;
+  }
+  .fig--web :global(svg) {
+    width: auto;
+    margin-inline: auto;
+  }
+  @media (min-width: 64rem) {
+    .fig--web :global(svg) {
+      max-width: 100%;
+    }
+  }
   .fig figcaption {
     margin-top: 0.625rem;
     font-size: 0.8125rem;

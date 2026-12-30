@@ -10,6 +10,12 @@ does. Decisions with reasons are `CHECKLIST.md`.
 
 ## Unreleased
 
+- **A term web no longer opens blank on a phone** (30 Dec 2026). The figure fix
+  in the entry below kept drawings at full size, and a web with two terms has
+  them in the middle, so a phone showed an empty frame. The web is now cut to
+  what it draws, and `check:design` has a `blank` check. A site that already
+  copied `Figure.astro`: copy it again with `lib/figureSvg.ts` and
+  `check-design-smells.mjs`.
 - **Prompts to copy, and Claude filling them in** (30 Dec 2026).
   `marketing/prompts.md` has a prompt for each job and what to gather by trade.
   A short ask is filled in from it, and each finished job ends with the next

@@ -877,6 +877,10 @@ dispatched), in order:
   not in verify: its taste is not the owner's, and a deploy must not depend on
   someone else's download. A finding that is always right moves into
   `check:design`.
+- ✅ **A figure shows something before it is scrolled**
+  (`check-design-smells.mjs § blank`, 30 Dec 2026). WHY: keeping drawings at a
+  readable size put a two-term web wholly outside a phone's frame, and every
+  sweep passed the empty box. Proven red on seoaeogeo.in's three glossary pages.
 - ✅ **The first screen does the job** (`check-design-smells.mjs`, 23 Dec 2026).
   Every page's h1 ends, and on a page with a form the first field starts,
   inside the first screen at 375×667 and 1440×900. WHY: the template's own
