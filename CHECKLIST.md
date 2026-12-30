@@ -857,6 +857,10 @@ dispatched), in order:
   `transition: all` and a third identical card into the built homepage —
   five findings — then restored. Loosen a threshold only with a dated
   line here.
+- ✅ **Every skill a prompt names exists** (`scripts/lib/prompts.test.mjs`,
+  30 Dec 2026). WHY: `marketing/prompts.md` is what a newcomer copies first, and
+  a renamed skill would leave them with a command that does nothing. Proven red
+  with a made-up skill name.
 - ✅ **Boxes, side stripes and tiny text** (`check-design-smells.mjs`,
   30 Dec 2026). Three equal boxes in a row fail whatever their class is
   called (the first version only knew `.card`); so do a box inside a box and a

@@ -42,11 +42,14 @@ peak and a resolved ending (§ 2), a **signature move** nobody else has
 (§ 3.11). Every one of those is composition and CSS.
 
 **The short start.** The owner may open with one line: "a homepage for
-[brand] in [style], one accent, no three equal boxes, a real product image".
-That line answers part of § 0 (the register, the off-limits, the proof). Write
-it into the brief as their words, ask only what it leaves open, and carry on
-from § 1. It does not skip § 2b: they still see two or three themes before one
-is applied, with the style they named as the first.
+[brand] in [style], one accent, a real product image", or less. Do not send
+them away to write a better one. Take the homepage prompt in
+`marketing/prompts.md` and the row for their trade, fill both from `brief.md`,
+`site.ts`, `facts.json` and what they said, and show the fuller version in the
+session with what you added marked. Record their words and the fuller version in
+the brief, ask only what is still open in § 0, and carry on from § 1. It does
+not skip § 2b: they still see two or three themes, with the style they named as
+the first.
 
 ## 0. Interview, before looking
 
@@ -189,6 +192,16 @@ it *refuses* to do. Open the live sites, not the thumbnails.
   descriptions of known brands' looks by family: read one for how a look is
   put into words, and check any value on the live site, because the write-ups
   are unofficial.
+- **Prompt libraries, read for the idea.** Futurepedia's Claude Website Library
+  (75 designs with prompts, free with a sign-up) shows whole sites by trade. If
+  the owner has an account and this session can use their browser, open the two
+  nearest by trade or style without being asked, and write one line on each in
+  the brief: the idea and the signature move. If not, tell the owner it exists
+  and carry on. Its text stays out of the repo (its site terms do not allow
+  copying), and so do its fonts, colours and band order, which everyone who
+  pastes that prompt also gets. Its prompts also ask for one long page and for
+  scripts that pin the scroll; this template has a page per search and moves
+  in CSS.
 - **3D tilt and moving backgrounds.** Atropos (a card that tilts under the
   cursor) and Vanta (animated 3D backgrounds) are JavaScript, and Vanta also
   needs three.js, about 135 kB gzipped, so neither is installed. The tilt can
@@ -308,6 +321,21 @@ references they liked in § 1 and the journey in § 2. Each is five lines: its
 name and three words; type; colour (the actual values, measured); the hero
 and the signature move; where it moves and where it stays still. If the logo
 could be swapped for a rival's and nobody would notice, it is not a theme.
+Before building, write each theme as a **theme prompt** and build from it, so
+the shots show an idea and not a palette:
+
+1. *The idea*, one sentence: a thing from this business's world and what the
+   page does with it. The trade table in `prompts.md` has places to start; a
+   row's first item is the obvious one, so at most one theme uses it.
+2. *What each colour stands for*, not only its value. A colour with no job goes.
+3. *The bands in order*, each as a thing the visitor sees ("the week's hours as
+   a timetable"), never as "features" or "testimonials".
+4. *The signature move* from first frame to last: what starts it, what changes,
+   where it rests, what it looks like on a phone and with motion off.
+5. *What is real*: the fact, price or photo each band stands on, and what is
+   missing. A missing fact is a marked gap on the shot and a question to the
+   owner. It is never a sample number, a rating or a quote.
+
 Show them, do not describe them: build the homepage's first screen for each
 on the real copy (change the tokens and the hero, run `npm run build && npm
 run design:shoot -- --only /`, keep the 375 and 1440 shots, put the tokens

@@ -10,6 +10,12 @@ does. Decisions with reasons are `CHECKLIST.md`.
 
 ## Unreleased
 
+- **Prompts to copy, and Claude filling them in** (30 Dec 2026).
+  `marketing/prompts.md` has a prompt for each job and what to gather by trade.
+  A short ask is filled in from it, and each finished job ends with the next
+  prompt. `/design-direction` writes each theme as a prompt built on one idea
+  from the business's world. A site that already adopted the template: copy
+  `marketing/prompts.md`, its rule in `AGENTS.md` and the skill.
 - **A second opinion on design, readable figures, stricter box checks**
   (30 Dec 2026). New `npm run design:scan` (advises, never blocks). Figures no
   longer shrink to 5px labels on a phone. `check:design` now also fails three

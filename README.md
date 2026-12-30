@@ -48,6 +48,11 @@ site running its cadence, in thirteen phases, and it puts every decision to
 you in the session against current examples rather than leaving questions in a
 file. Phase 1 is `/discover`, phase 13 schedules the recurring run.
 
+**Not sure what to type?** `marketing/prompts.md` has a prompt to copy for each
+job: a new site, a new look, one page, a post, what to do next. It also lists
+what to gather for your trade. A short line is fine too: Claude fills in the
+rest from the repo and tells you what it added.
+
 **`SETUP.md` is where each value lives.** Its phases are numbered separately
 from `/new-site`'s on purpose: `/new-site` numbers the *conversation*, SETUP
 numbers the *files*, and each phase of the skill names the SETUP phase it
