@@ -19,6 +19,10 @@
  *   <route>@1440-sheet.png six frames at 0/20/40/60/80/100 % of the scroll,
  *                          side by side — the contact sheet
  *
+ * It also prints each page's rhythm (scripts/lib/rhythm.mjs): one line per
+ * band with its height, words, largest type and share of picture, then what
+ * makes the page read as a template. Advice, never a failure.
+ *
  * How to read a sheet (from /design-direction § 3, the feel check): write
  * one word per frame for what it makes you feel, compare with the feeling
  * curve in design-brief.md § 0, and where they disagree the PAGE is wrong.
@@ -35,6 +39,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { walkHtml } from './lib/html.mjs';
+import { MEASURE_BANDS, rhythmNotes, rhythmTable } from './lib/rhythm.mjs';
 import { chromium } from 'playwright';
 
 const DIST = 'dist';
@@ -72,6 +77,7 @@ const browser = await chromium.launch(
 );
 
 const written = [];
+const rhythm = [];
 for (const route of routes) {
   const base = join(OUT, name(route));
 
@@ -88,6 +94,7 @@ for (const route of routes) {
   await desk.emulateMedia({ reducedMotion: 'no-preference' });
   await desk.goto(`http://127.0.0.1:${PORT}${route}`, { waitUntil: 'networkidle' });
   await desk.screenshot({ path: `${base}@1440.png` });
+  rhythm.push({ route, bands: await desk.evaluate(MEASURE_BANDS) });
   const height = await desk.evaluate(() => document.documentElement.scrollHeight);
   const frames = [];
   for (const pct of [0, 20, 40, 60, 80, 100]) {
@@ -117,7 +124,13 @@ await browser.close();
 server.close();
 
 console.log(`   ${written.length} page(s) shot into ${OUT}/ — per page: @375, @375-full, @1440, @1440-sheet`);
-console.log('   read each sheet cold: one word per frame, against design-brief.md § 0; then the squint test on @1440');
+for (const { route, bands } of rhythm) {
+  const notes = rhythmNotes(bands);
+  if (!ONLY && !notes.length) continue; // a full run shows only the pages with something to say
+  console.log(`\n   rhythm of ${route} at 1440\n${rhythmTable(bands)}`);
+  for (const n of notes) console.log(`     → ${n}`);
+}
+console.log('\n   read each sheet cold: one word per frame, against design-brief.md § 0; then the squint test on @1440');
 writeFileSync(
   join(OUT, 'README.md'),
   `Screenshots from \`npm run design:shoot\` on ${new Date().toISOString().slice(0, 10)} — a review surface, gitignored, regenerated every run.\n`

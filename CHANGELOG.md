@@ -10,6 +10,14 @@ does. Decisions with reasons are `CHECKLIST.md`.
 
 ## Unreleased
 
+- **Better-finished pages: rhythm, craft, brand looks, Godly by band**
+  (30 Dec 2026). `npm run design:shoot` now prints each page's rhythm and says
+  which bands read as one. `/design-direction` has `craft.md`: a role for each
+  band, how to finish a photo, screen, chart and plan, and three scroll effects
+  in CSS. `design:refs` lists 133 brands' looks by trade and Godly's heroes,
+  CTAs and footers. A site that already adopted the template: copy the skill
+  folder, `design-shoot.mjs`, `design-refs.mjs` and `lib/{rhythm,brands,godly,looks}.mjs`
+  with their tests.
 - **A term web no longer opens blank on a phone** (30 Dec 2026). The figure fix
   in the entry below kept drawings at full size, and a web with two terms has
   them in the middle, so a phone showed an empty frame. The web is now cut to

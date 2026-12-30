@@ -118,7 +118,9 @@ category is doing and what this template can borrow at zero JS; **tech
 tags** (GSAP, Three.js, WebGL, Webflow, React) are the warning signal — a
 look that needs a runtime. A category where six of twelve entries are
 GSAP is a category where a fast, typographic, still page is the 20% the
-rivals are not doing.
+rivals are not doing. Where the internet
+goes through a proxy (a cloud session), put `NODE_USE_ENV_PROXY=1` in front, or
+every site answers as unreachable.
 
 Then gather 8–12 references and write one line each in the brief's § 1:
 what the site does with type, colour, layout, motion, imagery — and what
@@ -151,8 +153,9 @@ it *refuses* to do. Open the live sites, not the thumbnails.
   whitespace, a product screen as the hero image, motion that only ever
   confirms an action. That is the register this template can hold at zero JS.
 - **The galleries beyond awwwards** (the sweep lists them with reachability;
-  read two or three that match the site's job, not all): Godly (the
-  current product-marketing register), Land-book, Landdding and Lapa
+  read two or three that match the site's job, not all): Godly
+  (godly.design: product sites, and the sweep links its screenshots of the
+  hero, the CTA and the footer alone), Land-book, Landdding and Lapa
   Ninja (landing pages filterable by industry — Landdding by 40+
   industries with the designer credited), SiteInspire and Minimal Gallery
   (restraint, editorial layouts), One Page Love (single-page sites), Dark
@@ -172,7 +175,9 @@ it *refuses* to do. Open the live sites, not the thumbnails.
   this template does not run, so nothing is installed and nothing is
   pasted. The good ones: uselayouts.com (layouts, navigation,
   interactions, UI; free, MIT), obsidianui.dev (animated interfaces;
-  MIT), originkit.dev (animated components; free), pixel-perfect.space
+  MIT), originkit.dev (animated components, and
+  since 2026 whole sections by band: 79 heroes, pricing, bento, footers; free to
+  use in a site, not to pass on in a template), pixel-perfect.space
   (micro-interactions; free), ui.soralabs.studio (scroll chapters, sticky
   cards, text reveals), atelier-ui.com (scroll and text effects, a WebGL
   layer — read the first two, refuse the third), cuedesign.space (a
@@ -191,7 +196,10 @@ it *refuses* to do. Open the live sites, not the thumbnails.
   the same ones. github.com/rohitg00/awesome-claude-design (MIT) has written
   descriptions of known brands' looks by family: read one for how a look is
   put into words, and check any value on the live site, because the write-ups
-  are unofficial.
+  are unofficial. The sweep's last list links 130-odd more by trade
+  (awesome-design-md, MIT). Read one or two near this trade before writing
+  § 3.2, § 3.3 and § 3.9: which colour does which job, how few sizes there are,
+  what never appears. Take the discipline, never the values.
 - **Prompt libraries, read for the idea.** Futurepedia's Claude Website Library
   (75 designs with prompts, free with a sign-up) shows whole sites by trade. If
   the owner has an account and this session can use their browser, open the two
@@ -492,6 +500,10 @@ reference is named in the brief line, source `elements:<band>`:
 
 ## 4. Apply
 
+Read `craft.md` beside this file first. It gives each band a role, says what a
+finished photo, screen, chart and plan look like, and has three scroll effects
+ready to use.
+
 - Tokens first: `src/styles/global.css` `:root` — fonts, steps, colours,
   bands, radius, ease. Then `marketing/og/default.html`,
   `marketing/og/page.html` (its `:root` mirrors the tokens — the lifted
@@ -542,6 +554,9 @@ reference is named in the brief line, source `elements:<band>`:
      feel, against the feeling curve in the brief's § 0; where they
      disagree the PAGE is wrong, not the brief. Confirm the peak is the
      largest frame and has the most room; confirm the last frame resolves.
+     It also prints each page's rhythm: the height, words, largest type and
+     share of picture of every band, and what reads as one. Answer each line:
+     change the page, or say in the brief why it stands.
   4. **The squint test** on the 1440 frame: blur it until detail is gone;
      you should still name the primary element, the secondary, the groups,
      in that order. If not, the fix is hierarchy — size, weight, space —

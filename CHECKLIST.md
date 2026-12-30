@@ -877,6 +877,11 @@ dispatched), in order:
   not in verify: its taste is not the owner's, and a deploy must not depend on
   someone else's download. A finding that is always right moves into
   `check:design`.
+- ✅ **A page's rhythm is measured, and only advises** (`scripts/lib/rhythm.mjs`,
+  30 Dec 2026). WHY: seoaeogeo.in passed every sweep while three to five
+  neighbouring bands were the same size, mostly words, with nothing to look at.
+  WHY it does not fail a build: a price page or a legal page is right to be
+  plain. The answer to each line is a change or a reason in the brief.
 - ✅ **A figure shows something before it is scrolled**
   (`check-design-smells.mjs § blank`, 30 Dec 2026). WHY: keeping drawings at a
   readable size put a two-term web wholly outside a phone's frame, and every

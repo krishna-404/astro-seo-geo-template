@@ -48,6 +48,22 @@ Open: <a question for the owner, added to DATA-SHEET as Q-…>
 
 ---
 
+## 2026-12-30 — OriginKit, awesome-design-md, taste-skill 2.6 and Godly (named by the owner)
+
+Source: named by the owner on 2026-12-30: "so our designs are always awesome". Read: <https://github.com/Leonxlnx/taste-skill> (MIT, version 2.6.0 of 2026-12-17: the skill, its changelog, and its studio, moments, craft, motion and compose references), <https://github.com/VoltAgent/awesome-design-md> (MIT; the README and the Stripe file; "awesomedesign.md" has no site of its own), <https://www.originkit.dev/> (its sections list, its licence, and the component index in <https://github.com/vellum-ai/originkit>) and <https://godly.design/> (home, hero, CTA, footer, tools, resources).
+Kind: checklist (two repos, a component library, a gallery)
+One line: what separates a page that is correct from one people remember, and where to look while designing it.
+Evidence: taste-skill gives numbers measured on sixteen strong pages, a hundred award winners and later samples; the readings are its own and self-reported, so they advise here and fail nothing. The others are collections.
+Policy: nothing at issue. No code, picture or brand value is copied.
+Works: the rhythm report was run on this template and on a live site's build, where it named five neighbouring bands that read as one. The three scroll effects were run in Chromium at 1440 and 375, with motion on and reduced. The brand list and Godly's bands were read by the real sweep.
+Transfers (adopted, mechanised) → `scripts/lib/rhythm.mjs`, `design:shoot`: height, words, largest type and share of picture per band, and what reads as one.
+Transfers (adopted) → `.claude/skills/design-direction/craft.md`: a role for each band, how a photo, screen, chart and plan are finished, three scroll effects in CSS, the last look.
+Transfers (adopted) → `scripts/lib/brands.mjs`, `design:refs`: 133 brands' looks by trade, for learning how a look holds together.
+Transfers (adopted) → `scripts/lib/godly.mjs`, `design:refs`: Godly's screenshots of the hero, the CTA and the footer alone. Our old address, godly.website, now forwards to another site.
+Already covered: taste-skill's first version, read on 2026-09-27 · a DESIGN.md → `marketing/design-brief.md` and the tokens · one held moment per page → `Film.astro` · no card trios, eyebrows, badges, glow, invented facts → `check:design`, AGENTS rule 1.
+Refused: installing taste-skill: it brings its own kit, scripts and a hook that blocks the end of every turn, beside this repo's own process · its pinned stages, scrubs, 3D and "at least eight sections" (AGENTS rules 14 and 17; a band that serves no beat is cut) · dropping a brand's DESIGN.md in and building "a page that looks like this": that is someone else's site · OriginKit's code: React, and nearly all of it draws on a canvas or follows the cursor; its licence also bars passing components on, which a template does.
+Open: none.
+
 ## 2026-12-30 — Design tools from a reel (author not given, pasted)
 
 Source: pasted by the owner on 2026-12-30; the reel's own URL not given. Read in full or in the parts that matter: <https://github.com/heydamir/unslop> (CC BY 4.0), <https://github.com/pbakaus/impeccable> (Apache-2.0, v4.13.22), <https://github.com/nextlevelbuilder/ui-ux-pro-max-skill> (MIT), <https://github.com/rohitg00/awesome-claude-design> (MIT), and the npm packages of Atropos 2.0.2 and Vanta 0.5.24 (both MIT). Not read, because the sandbox could not reach them: <https://godly.website/>, atroposjs.com and vantajs.com. <https://www.futurepedia.io/resources/claude-website-library> was read in the owner's signed-in browser: the guide, the tips, and four of its 75 prompts in full (a restaurant, a dentist, a phone-answering product, a property company).
