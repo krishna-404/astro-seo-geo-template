@@ -59,10 +59,17 @@ const source = figure.kind === 'bars' ? (figure.items ? figure.source : `facts.j
     overflow-x: auto;
     scrollbar-width: thin;
   }
-  @media (max-width: 47.99rem) {
+  /* Below the breakout width it stays at its drawn size and scrolls; above, the
+     frame is wider than the column, so nothing has to shrink. */
+  @media (max-width: 63.99rem) {
     .fig :global(svg) {
-      width: 46rem;
+      width: 50rem;
       max-width: none;
+    }
+  }
+  @media (min-width: 64rem) {
+    .fig {
+      margin-inline: min(0px, max(-5.75rem, (44rem - 100vw) / 2 + 1rem));
     }
   }
   .fig figcaption {

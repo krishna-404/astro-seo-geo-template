@@ -3,36 +3,12 @@
  * (github.com/nextlevelbuilder/ui-ux-pro-max-skill, MIT), read on the day and
  * cut to the ones a site from this template can hold.
  */
+import { parseCsv } from './genai.mjs';
 
-/** RFC 4180: quoted fields, doubled quotes, commas and newlines inside them. */
-export function parseCsv(text) {
-  const rows = [];
-  let row = [];
-  let cell = '';
-  let quoted = false;
-  const src = text.replace(/^\uFEFF/, '');
-  for (let i = 0; i < src.length; i++) {
-    const c = src[i];
-    if (quoted) {
-      if (c === '"' && src[i + 1] === '"') {
-        cell += '"';
-        i++;
-      } else if (c === '"') quoted = false;
-      else cell += c;
-    } else if (c === '"') quoted = true;
-    else if (c === ',') {
-      row.push(cell);
-      cell = '';
-    } else if (c === '\n') {
-      row.push(cell.replace(/\r$/, ''));
-      rows.push(row);
-      row = [];
-      cell = '';
-    } else cell += c;
-  }
-  if (cell || row.length) rows.push([...row, cell]);
-  const [head = [], ...body] = rows;
-  return body.filter((r) => r.length > 1).map((r) => Object.fromEntries(head.map((h, i) => [h.trim(), (r[i] ?? '').trim()])));
+/** The table as one object per row, keyed by its header. */
+export function parseLooks(text) {
+  const [head = [], ...body] = parseCsv(text);
+  return body.map((r) => Object.fromEntries(head.map((h, i) => [h.trim(), (r[i] ?? '').trim()])));
 }
 
 // Looks the house rules refuse whatever the table says about them: frosted

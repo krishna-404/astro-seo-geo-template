@@ -67,7 +67,7 @@ import {
   elementMode,
   countTags,
 } from './lib/awwwards.mjs';
-import { parseCsv, usableLooks } from './lib/looks.mjs';
+import { parseLooks, usableLooks } from './lib/looks.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => {
@@ -244,7 +244,7 @@ for (const g of GALLERIES) {
 const LOOKS_URL =
   'https://raw.githubusercontent.com/nextlevelbuilder/ui-ux-pro-max-skill/main/src/ui-ux-pro-max/data/styles.csv';
 const looksPage = await get(LOOKS_URL);
-const looks = looksPage.text ? usableLooks(parseCsv(looksPage.text)) : [];
+const looks = looksPage.text ? usableLooks(parseLooks(looksPage.text)) : [];
 if (!looks.length)
   console.log(`   the named looks answered ${looksPage.status || 'network'} and gave none — read ${LOOKS_URL}`);
 

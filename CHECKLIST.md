@@ -863,8 +863,8 @@ dispatched), in order:
   thick line down one side of a rounded box; so does text shown under 11px, or
   under 9px in a drawn figure, measured after the drawing is scaled. WHY: every
   figure in the template showed its labels at 4 to 6px on a phone, and the
-  footer headings were 10px, while every sweep was green. Figures now keep a
-  readable width and scroll sideways on a phone. Proven red by injecting each
+  footer headings were 10px, while every sweep was green. Figures now stand
+  wider than the column on a desktop and scroll sideways on a phone. Proven red by injecting each
   one into a built page.
 - ✅ **A second opinion that never blocks** (`scripts/design-scan.mjs`,
   30 Dec 2026). `npm run design:scan` runs a pinned Impeccable over the built
