@@ -76,8 +76,9 @@ being checked is not a reason to ignore it here; the prose carries the WHY.
    from the best sites — never their WebGL or their JavaScript; a pattern
    from a component library is re-expressed in CSS or left. One radius
    scale, one ease, every control with all four states; the measured smell
-   sweep (`npm run check:design`) and the contact sheets (`npm run
-   design:shoot`) are the proof.
+   sweep (`npm run check:design`), the outside scan (`npm run design:scan`,
+   which advises) and the contact sheets (`npm run design:shoot`) are the
+   proof.
 7. **One `<h1>` per page.** Templates render the frontmatter `title` as the
    h1 — MDX bodies start at `##`.
 8. **noindex and the sitemap must agree.** A page excluded from one is
@@ -210,7 +211,15 @@ wins any conflict.
 | The request-indexing shortlist — no API exists, so it is always a human's hands | `scripts/insights.mjs` + ACTIONS A-D01 |
 | Daily, weekly, monthly and quarterly items | `marketing/runbook.md` |
 
-Three more that own themselves:
+Four more that own themselves:
+
+- **A thin ask gets a better prompt, not a worse answer.** When someone asks for
+  a page, a design, a post or a next step in a line, find the closest prompt in
+  `marketing/prompts.md`, fill it from the repo, say in a line or two what you
+  added, and start. Ask only what the repo and the web cannot answer and would
+  change the result. Never hold up a small, clear request for this. When the
+  work is done, offer the one prompt that fits what comes next, filled in, ready
+  to send. When a wording works better than the one in the file, update the file.
 
 - **Decisions are made against current references, never from memory.**
   Before a decision on positioning, design, voice, schema, consent or

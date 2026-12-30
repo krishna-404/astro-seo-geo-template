@@ -48,6 +48,11 @@ site running its cadence, in thirteen phases, and it puts every decision to
 you in the session against current examples rather than leaving questions in a
 file. Phase 1 is `/discover`, phase 13 schedules the recurring run.
 
+**Not sure what to type?** `marketing/prompts.md` has a prompt to copy for each
+job: a new site, a new look, one page, a post, what to do next. It also lists
+what to gather for your trade. A short line is fine too: Claude fills in the
+rest from the repo and tells you what it added.
+
 **`SETUP.md` is where each value lives.** Its phases are numbered separately
 from `/new-site`'s on purpose: `/new-site` numbers the *conversation*, SETUP
 numbers the *files*, and each phase of the skill names the SETUP phase it
@@ -183,4 +188,5 @@ place they are told apart.
 | **Signature move** | One bespoke, CSS-only interaction a site has and no other does (`design-brief.md § 11`); the test is that someone who knows the template could tell the site by it. |
 | **The fingerprint** | Six dimensions (motif, hero, band sequence, close, type, signature move) on which a site must differ from the template default on at least four, or it is the template in a new colour. |
 | **The smell sweep** | `npm run check:design` — the machine-checkable half of the design smell list, measured on the rendered page at 375 and 1440, in the battery and CI. The judgement half is read by eye on the **contact sheets** from `npm run design:shoot`. |
+| **The second opinion** | `npm run design:scan` — Impeccable's 60-odd checks for a machine-made look, run on the built pages or a live site. It advises, never blocks; what a site keeps goes in `marketing/design-scan.json` with the reason. |
 | **The ancestor site** | The production site this template was extracted from. Its traps are why several checks exist; it is not a site you have access to, and nothing here depends on it. |

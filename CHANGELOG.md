@@ -10,6 +10,22 @@ does. Decisions with reasons are `CHECKLIST.md`.
 
 ## Unreleased
 
+- **Prompts to copy, and Claude filling them in** (30 Dec 2026).
+  `marketing/prompts.md` has a prompt for each job and what to gather by trade.
+  A short ask is filled in from it, and each finished job ends with the next
+  prompt. `/design-direction` writes each theme as a prompt built on one idea
+  from the business's world. A site that already adopted the template: copy
+  `marketing/prompts.md`, its rule in `AGENTS.md` and the skill.
+- **A second opinion on design, readable figures, stricter box checks**
+  (30 Dec 2026). New `npm run design:scan` (advises, never blocks). Figures no
+  longer shrink to 5px labels on a phone. `check:design` now also fails three
+  equal boxes of any class, a box in a box, a side stripe and text too small to
+  read. `design:refs` ends with named looks to choose themes from. A site that
+  already adopted the template: `npm run template:pull` brings the scan (add
+  `"design:scan": "node scripts/design-scan.mjs"` to `package.json`); copy
+  `Figure.astro`, `check-design-smells.mjs`, `design-refs.mjs` and
+  `lib/looks.mjs` by hand, and expect `check:design` to find things the first
+  time.
 - **Legal pages are in English only** (24 Dec 2026). A new page rule,
   `legal-english`, fails a privacy, terms, refund or similar page in another
   language. A site that already adopted the template: `npm run template:pull`.

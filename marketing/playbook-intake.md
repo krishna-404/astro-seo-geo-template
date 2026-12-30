@@ -48,6 +48,26 @@ Open: <a question for the owner, added to DATA-SHEET as Q-…>
 
 ---
 
+## 2026-12-30 — Design tools from a reel (author not given, pasted)
+
+Source: pasted by the owner on 2026-12-30; the reel's own URL not given. Read in full or in the parts that matter: <https://github.com/heydamir/unslop> (CC BY 4.0), <https://github.com/pbakaus/impeccable> (Apache-2.0, v4.13.22), <https://github.com/nextlevelbuilder/ui-ux-pro-max-skill> (MIT), <https://github.com/rohitg00/awesome-claude-design> (MIT), and the npm packages of Atropos 2.0.2 and Vanta 0.5.24 (both MIT). Not read, because the sandbox could not reach them: <https://godly.website/>, atroposjs.com and vantajs.com. <https://www.futurepedia.io/resources/claude-website-library> was read in the owner's signed-in browser: the guide, the tips, and four of its 75 prompts in full (a restaurant, a dentist, a phone-answering product, a property company).
+Kind: checklist
+One line: tools and galleries for making an AI-built site look designed, and a starting prompt.
+Evidence: opinion and pattern lists, except Impeccable, whose checks can be run. Run on this template's 17 pages and nine live sites on 2026-12-30.
+Policy: nothing at issue. Nothing is copied from any of them.
+Works: Impeccable found figure labels shown at 5px on a phone that every sweep here had passed. Each new `check:design` rule was proven red on a built page.
+Transfers (adopted) → `scripts/design-scan.mjs`, `marketing/design-scan.json`, `design-direction` § 4: Impeccable's detector as a second opinion, pinned, telemetry off, never a gate.
+Transfers (adopted, mechanised) → `check-design-smells.mjs`: "no three equal boxes" whatever the class, a box in a box, the side stripe, text too small to read · `Figure.astro`: figures scroll on a phone.
+Transfers (adopted) → `scripts/design-refs.mjs`, `scripts/lib/looks.mjs`: UI UX Pro Max's named looks, cut to those this template can hold, so two themes really differ.
+Transfers (adopted) → `design-direction`: the starting prompt as a short start that fills part of the interview; Atropos's tilt as a CSS recipe for one picture; the brand write-ups as reading.
+Already covered: Unslop's list, read on 2026-12-23; the version of 2026-12-26 adds nothing we lack for these sites · responsive checks → `check:design` at 375 and 1440 · one accent, a real product image, no emoji icons, check on phone and desktop, list what still looks AI-made and fix it → the brief, `check:design`, `design:shoot` · Godly and awwwards → `design:refs`.
+Refused: installing the Unslop, Impeccable or UI UX Pro Max skills or Impeccable's edit hook: each brings its own process and taste, against the one the owner approved · UI UX Pro Max's palettes and font pairs, because everyone who runs it gets the same ones · Atropos and Vanta as code: page JavaScript (AGENTS rule 17), and Vanta needs three.js, about 135 kB gzipped, and was last released in 2022 · "no gradients" as a blanket rule: the default scene is a drawn sky; gradient text and glows stay banned · Impeccable's own score: its `critique` is a model's opinion of a page, which the owner's approval of the shots already settles.
+Transfers (adopted) → `marketing/prompts.md`, AGENTS § Content rules, README: a prompt to copy for each job, filled in by Claude when the ask is short, and a next prompt when the job is done. Our own words, for this repo's skills.
+Transfers (adopted) → `design-direction` § 2b: the theme prompt. The four prompts share a shape: one idea taken from an object in the trade, a job for each colour, bands named as things, one signature move told from start to end, no invented facts.
+Permission: the owner spoke to Futurepedia and cleared copying its text (2026-12-30). None was needed: its prompts are written for one loose HTML page, ours for this repo's skills and checks.
+Refused: its fonts, colours and band order: everyone who pastes the prompt gets the same site · its one long page (a page per search ranks) and its scripts that pin the scroll (AGENTS rules 14 and 17) · sample ratings and market figures in the design (AGENTS rule 1).
+Open: none.
+
 ## 2026-12-23 — AEO & GEO Audit Checklist (Track My Visibility, spreadsheet)
 
 Source: a Google Sheet shared by the owner on 2026-12-23, link in the project notes. Licensed for internal use only, so none of its text is here: `scripts/site-checklist.json` says each item in our words and keeps only the row numbers.

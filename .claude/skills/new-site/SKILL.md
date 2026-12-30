@@ -15,6 +15,12 @@ a time, and never a decision without examples. Its job is to make the owner's
 choices well-informed and cheap, and to leave nothing in a chat transcript
 that should be in a file.
 
+**Start from what they typed.** If the opening line leaves out who the visitor
+is, the one action or the real material, fill the new-site prompt in
+`marketing/prompts.md` with what you can find, show it, and go straight into
+phase 1 with the gaps as its first questions. The trade table there says which
+facts to ask for in the asset intake.
+
 ## The three rules that shape every step
 
 **Show before asking.** For every decision, fetch what the best sites and the
@@ -166,7 +172,7 @@ up only the decisions that actually depend on it.
    deciding. *Exit:* both approvals recorded with their date (A-L16),
    `marketing/design-brief.md` filled through § 12,
    tokens set, fonts self-hosted, `npm run check:contrast` and `npm run
-   check:design` green, the contact sheets from `npm run design:shoot`
+   check:design` green, `npm run design:scan` answered, the contact sheets from `npm run design:shoot`
    read against the feeling curve and signed off by the owner on a real
    phone.
 

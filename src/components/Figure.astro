@@ -26,7 +26,11 @@ const source = figure.kind === 'bars' ? (figure.items ? figure.source : `facts.j
 ---
 
 <figure class:list={['fig', `fig--${figure.kind}`, { 'fig--lead': lead }]} data-figure-kind={figure.kind}>
-  <Fragment set:html={svg} />
+  {/* Drawn 800 units wide: squeezed to a phone, its labels came out at 5px.
+      It keeps a readable size and scrolls sideways instead, like a table. */}
+  <div class="fig__scroll" tabindex="0" role="region" aria-label={`${figure.title} (figure, scrolls sideways on a small screen)`}>
+    <Fragment set:html={svg} />
+  </div>
   <figcaption>
     <strong>{figure.title}</strong>
     {figure.caption && <span> {figure.caption}</span>}
@@ -50,6 +54,23 @@ const source = figure.kind === 'bars' ? (figure.items ? figure.source : `facts.j
     width: 100%;
     height: auto;
     overflow: visible;
+  }
+  .fig__scroll {
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  /* Below the breakout width it stays at its drawn size and scrolls; above, the
+     frame is wider than the column, so nothing has to shrink. */
+  @media (max-width: 63.99rem) {
+    .fig :global(svg) {
+      width: 50rem;
+      max-width: none;
+    }
+  }
+  @media (min-width: 64rem) {
+    .fig {
+      margin-inline: min(0px, max(-5.75rem, (44rem - 100vw) / 2 + 1rem));
+    }
   }
   .fig figcaption {
     margin-top: 0.625rem;

@@ -231,6 +231,10 @@ p {
   margin: 0 0 1rem;
   text-wrap: pretty;
 }
+li,
+dd {
+  text-wrap: pretty;
+}
 
 /* ---------- Layout ---------- */
 
@@ -313,6 +317,7 @@ p {
 
 .muted { color: var(--ink-3); }
 .fine {
+  max-width: 44em;
   font-size: 0.8125rem;
   line-height: 1.55;
   color: var(--ink-3);
