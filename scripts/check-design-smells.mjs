@@ -65,6 +65,16 @@
  *                child structure, background and width — the identical
  *                icon-title-blurb row. The bento passes because the lead
  *                card differs; a `.grid--3` of clones does not.
+ *                Boxes count whatever their class is called: three siblings
+ *                in one row, each with a heading and its own border, fill or
+ *                shadow, the same width and the same insides.
+ *  nested        A `.card` inside a `.card`, or a rounded box with a heading
+ *                inside another one: two frames doing one job.
+ *  stripe        A thick coloured line down one side of a rounded box.
+ *  tiny          Text a visitor sees at under 11px, or under 9px in a drawn
+ *                figure. Measured after an SVG is scaled: a figure drawn 800
+ *                wide showed its labels at 5px on a phone and every other
+ *                sweep passed it (30 Dec 2026).
  *  repeat        Two adjacent `.band` sections with the identical class
  *                list — the same band, the same layout family, back to back.
  *  black         Pure #000 as a text or background colour on a visible
@@ -194,13 +204,52 @@ const AUDIT = (phone) => {
     if (/^(0\d\b|\d{1,3}\s*[/·.—-]\s*\S)/.test(t)) bad('eyebrows', path(e), `"${t}" — a section number is not a label`);
   }
 
+  // A box is anything drawn as one: rounded, with a border, a fill of its own
+  // or a shadow.
+  const boxed = (el) => {
+    const cs = getComputedStyle(el);
+    if (parseFloat(cs.borderTopLeftRadius) < 4) return false;
+    const border = parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none';
+    const fill = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== getComputedStyle(el.parentElement).backgroundColor;
+    return border || fill || cs.boxShadow !== 'none';
+  };
+  const headed = (el) => el.querySelector('h2, h3, h4') !== null;
+
+  // nested / stripe
+  for (const el of document.querySelectorAll('main *')) {
+    if (!visible(el)) continue;
+    const cs = getComputedStyle(el);
+    if (boxed(el) && (headed(el) || el.classList.contains('card'))) {
+      for (let e = el.parentElement; e && e.tagName !== 'MAIN'; e = e.parentElement) {
+        if (e.classList.contains('band') || !boxed(e)) continue;
+        bad('nested', path(el), 'a box inside a box — let space or a hairline do the grouping');
+        break;
+      }
+    }
+    const left = parseFloat(cs.borderLeftWidth);
+    const right = parseFloat(cs.borderRightWidth);
+    if (parseFloat(cs.borderTopLeftRadius) >= 4 && Math.max(left, right) >= 3 && Math.min(left, right) <= 1 && parseFloat(cs.borderTopWidth) <= 1)
+      bad('stripe', path(el), 'a thick line down one side of a rounded box — use a full border or a tint');
+  }
+
+  // tiny
+  for (const el of document.body.querySelectorAll('*')) {
+    if (!visible(el) || el.closest('[aria-hidden="true"], .sr-only, sup, sub')) continue;
+    if (![...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim())) continue;
+    const drawn = el instanceof SVGElement;
+    const scale = drawn ? Math.abs(el.getScreenCTM()?.a ?? 1) : 1;
+    const px = parseFloat(getComputedStyle(el).fontSize) * scale;
+    if (px < (drawn ? 9 : 11)) bad('tiny', path(el.closest('svg')?.parentElement ?? el), `text shown at ${Math.round(px)}px`);
+  }
+
   // cards (desktop only — phones stack everything into one column)
   if (!phone) {
     const sig = (c) =>
       [...c.children].map((k) => k.tagName + (k.classList.contains('eyebrow') ? '.eyebrow' : '')).join('>');
     for (const parent of document.querySelectorAll('main *')) {
       const kids = [...parent.children];
-      if (kids.length < 3 || !kids.every((k) => k.classList.contains('card'))) continue;
+      const row = kids.length >= 3 && kids.every((k) => visible(k) && boxed(k) && headed(k));
+      if (kids.length < 3 || !(row || kids.every((k) => k.classList.contains('card')))) continue;
       let run = 1;
       for (let i = 1; i < kids.length; i++) {
         const a = kids[i - 1];

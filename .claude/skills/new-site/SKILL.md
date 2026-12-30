@@ -166,7 +166,7 @@ up only the decisions that actually depend on it.
    deciding. *Exit:* both approvals recorded with their date (A-L16),
    `marketing/design-brief.md` filled through § 12,
    tokens set, fonts self-hosted, `npm run check:contrast` and `npm run
-   check:design` green, the contact sheets from `npm run design:shoot`
+   check:design` green, `npm run design:scan` answered, the contact sheets from `npm run design:shoot`
    read against the feeling curve and signed off by the owner on a real
    phone.
 

@@ -857,6 +857,22 @@ dispatched), in order:
   `transition: all` and a third identical card into the built homepage —
   five findings — then restored. Loosen a threshold only with a dated
   line here.
+- ✅ **Boxes, side stripes and tiny text** (`check-design-smells.mjs`,
+  30 Dec 2026). Three equal boxes in a row fail whatever their class is
+  called (the first version only knew `.card`); so do a box inside a box and a
+  thick line down one side of a rounded box; so does text shown under 11px, or
+  under 9px in a drawn figure, measured after the drawing is scaled. WHY: every
+  figure in the template showed its labels at 4 to 6px on a phone, and the
+  footer headings were 10px, while every sweep was green. Figures now keep a
+  readable width and scroll sideways on a phone. Proven red by injecting each
+  one into a built page.
+- ✅ **A second opinion that never blocks** (`scripts/design-scan.mjs`,
+  30 Dec 2026). `npm run design:scan` runs a pinned Impeccable over the built
+  pages or a live site, telemetry and install scripts off. WHY: our sweep only
+  knows the tells we thought of, and this one found the 5px labels. WHY it is
+  not in verify: its taste is not the owner's, and a deploy must not depend on
+  someone else's download. A finding that is always right moves into
+  `check:design`.
 - ✅ **The first screen does the job** (`check-design-smells.mjs`, 23 Dec 2026).
   Every page's h1 ends, and on a page with a form the first field starts,
   inside the first screen at 375×667 and 1440×900. WHY: the template's own

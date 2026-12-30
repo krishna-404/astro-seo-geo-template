@@ -183,4 +183,5 @@ place they are told apart.
 | **Signature move** | One bespoke, CSS-only interaction a site has and no other does (`design-brief.md § 11`); the test is that someone who knows the template could tell the site by it. |
 | **The fingerprint** | Six dimensions (motif, hero, band sequence, close, type, signature move) on which a site must differ from the template default on at least four, or it is the template in a new colour. |
 | **The smell sweep** | `npm run check:design` — the machine-checkable half of the design smell list, measured on the rendered page at 375 and 1440, in the battery and CI. The judgement half is read by eye on the **contact sheets** from `npm run design:shoot`. |
+| **The second opinion** | `npm run design:scan` — Impeccable's 60-odd checks for a machine-made look, run on the built pages or a live site. It advises, never blocks; what a site keeps goes in `marketing/design-scan.json` with the reason. |
 | **The ancestor site** | The production site this template was extracted from. Its traps are why several checks exist; it is not a site you have access to, and nothing here depends on it. |

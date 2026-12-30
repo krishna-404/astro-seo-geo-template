@@ -47,7 +47,7 @@
     {"id": "dates", "area": "Writing", "rows": "S61 A42 G57 Q4 Q17", "item": "Every page shows when it was updated", "test": ["lib/site-rules.mjs § visible-date", "page-audit.mjs § visible last-updated date"]},
     {"id": "fresh", "area": "Writing", "rows": "G56", "item": "Pages are re-read on a clock", "test": ["page-audit.mjs § updated within ${freshDays} days"]},
     {"id": "no-slop", "area": "Writing", "rows": "A21", "item": "No filler or stock phrases", "test": ["check-voice.mjs § voice.json"]},
-    {"id": "layout", "area": "Writing", "rows": "A19 A31 A32", "item": "Space, contrast and hierarchy hold up", "test": ["check-design-smells.mjs § overflow", "check-contrast.mjs § contrast"]},
+    {"id": "layout", "area": "Writing", "rows": "A19 A31 A32", "item": "Space, contrast and hierarchy hold up", "test": ["check-design-smells.mjs § overflow", "check-design-smells.mjs § tiny", "check-contrast.mjs § contrast"]},
     {"id": "glossary", "area": "Writing", "rows": "A34", "item": "Terms are defined in a glossary", "test": ["check-invariants.mjs § every collection index page emits an ItemList"]},
     {"id": "first-lines", "area": "Writing", "rows": "A18 A24 S57 Q2", "item": "The opening answers the question", "judge": {"on": "content offer", "rubric": "Read only the first 150 words. Do they answer the question in the title, in the words a searcher would type, without a run-up?"}},
     {"id": "one-search", "area": "Writing", "rows": "S45 S55", "item": "One page, one search", "judge": {"on": "content offer home", "rubric": "Can you name the one search this page should win, and does no other page here answer it better?"}},

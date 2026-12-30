@@ -1,0 +1,6 @@
+{
+  "$comment": "Findings of `npm run design:scan` this site has looked at and kept, each with why. `rule` is the id the scan prints; `selector` (optional) is part of the selector it names, so a waiver covers one thing and not the whole rule. An entry that stops matching is reported, so it cannot hide the next one.",
+  "accepted": [
+    { "rule": "dark-glow", "selector": "horizon__sun", "why": "The drawn sun in the default scene. It is the light source of the picture, not a glow on a control." }
+  ]
+}

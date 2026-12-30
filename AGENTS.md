@@ -76,8 +76,9 @@ being checked is not a reason to ignore it here; the prose carries the WHY.
    from the best sites — never their WebGL or their JavaScript; a pattern
    from a component library is re-expressed in CSS or left. One radius
    scale, one ease, every control with all four states; the measured smell
-   sweep (`npm run check:design`) and the contact sheets (`npm run
-   design:shoot`) are the proof.
+   sweep (`npm run check:design`), the outside scan (`npm run design:scan`,
+   which advises) and the contact sheets (`npm run design:shoot`) are the
+   proof.
 7. **One `<h1>` per page.** Templates render the frontmatter `title` as the
    h1 — MDX bodies start at `##`.
 8. **noindex and the sitemap must agree.** A page excluded from one is

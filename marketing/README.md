@@ -65,6 +65,7 @@ and cited everywhere else; `AGENTS.md § Content rules` is the index of which.
 | `landscape.md` | The category torn down site by site, with the owner's verdict on each | `/landscape` |
 | `design-brief.md` | The eight house rules every site keeps, the themes the owner approved, and the site's own look: the journey and its peak, type, colour, motif, motion, the design language, one signature move, the fingerprint, what it refuses | `/design-direction` |
 | `design-refs.md` | GENERATED — the category's awwwards entries, the Sites of the Day and one awwwards Elements table per band on the date of each sweep, tags split into register vs tech; the readings go in the brief | `npm run design:refs` |
+| `design-scan.json` | What `npm run design:scan` found and this site kept, each with why | `/design-direction` |
 | `VOICE-GUIDE.md` | The voice: the two rules above all others, reader, stance, house rules (§ 3), integrity rails, the ship checklist (§ 6) | `/onboard-marketing` |
 | `writer-brief.md` | The one-page brief a writer works from: piece types, the pre-flight, the review gates | `/onboard-marketing` |
 | `content-guidelines.md` | How every piece is written — and § 2 is the fuel rule | Fixed |

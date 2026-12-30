@@ -41,6 +41,13 @@ peak and a resolved ending (§ 2), a **signature move** nobody else has
 (§ 3.10), and a **fingerprint** that is this brand's, not the template's
 (§ 3.11). Every one of those is composition and CSS.
 
+**The short start.** The owner may open with one line: "a homepage for
+[brand] in [style], one accent, no three equal boxes, a real product image".
+That line answers part of § 0 (the register, the off-limits, the proof). Write
+it into the brief as their words, ask only what it leaves open, and carry on
+from § 1. It does not skip § 2b: they still see two or three themes before one
+is applied, with the style they named as the first.
+
 ## 0. Interview, before looking
 
 Ask in the session with `AskUserQuestion`, four at a time, concrete
@@ -173,6 +180,25 @@ it *refuses* to do. Open the live sites, not the thumbnails.
   re-expressed as `view()` timelines, `::details-content` or a
   `clip-path` transition, or refused). The test for each pattern: can it
   be one of the mechanisms in § 3.5? If not, it is admired and left.
+- **Named looks and brand write-ups — to make themes differ.** The sweep ends
+  with a table of named looks (from UI UX Pro Max, MIT), cut to the ones that
+  need no runtime. Use it when two themes in § 2b come out as cousins: take
+  two looks far apart and give each this brand's own type and colour. The
+  tool's own palettes and font pairs are not used; everyone who runs it gets
+  the same ones. github.com/rohitg00/awesome-claude-design (MIT) has written
+  descriptions of known brands' looks by family: read one for how a look is
+  put into words, and check any value on the live site, because the write-ups
+  are unofficial.
+- **3D tilt and moving backgrounds.** Atropos (a card that tilts under the
+  cursor) and Vanta (animated 3D backgrounds) are JavaScript, and Vanta also
+  needs three.js, about 135 kB gzipped, so neither is installed. The tilt can
+  be had in CSS, for one picture on the page, as the signature move: the
+  parent gets `perspective: 60rem`; the picture, inside the motion query, gets
+  `animation-name` (from `transform: rotateX(12deg) scale(.96)` to `none`),
+  `animation-timing-function: linear`, `animation-fill-mode: both`,
+  `animation-timeline: view()` and `animation-range: entry 0% cover 40%`, in
+  longhands. A background that should feel alive is the drawn scene or an
+  approved picture with `.leave-art`.
 - **Type, icons, backgrounds — the sources with usable licences.**
   Fontshare (Indian Type Foundry — free for commercial use under its own
   licence; read the licence page of the family before downloading, then
@@ -473,18 +499,26 @@ reference is named in the brief line, source `elements:<band>`:
      verify` and in CI; a red is fixed in the tokens or the composition,
      never by loosening the threshold (a loosened threshold is a dated
      CHECKLIST §9 line, with the reason).
-  2. **`npm run design:shoot`** — the contact sheets, into
+     The same sweep fails boxes in a row of three whatever their class is
+     called, a box inside a box, a thick line down one side of a box, and
+     text shown too small to read, diagrams on a phone included.
+  2. **`npm run design:scan`** — a second opinion from outside: Impeccable's
+     60-odd checks for a machine-made look, on the same pages. It advises and
+     never blocks. Go through what it prints: fix it, or accept it in
+     `marketing/design-scan.json` with the reason. `-- --live <address>`
+     reads a live site.
+  3. **`npm run design:shoot`** — the contact sheets, into
      `marketing/design/shots/` (gitignored): every page at 375 and 1440,
      the full phone page, and six frames along the desktop scroll side by
      side. Read each sheet cold: one word per frame for what it makes you
      feel, against the feeling curve in the brief's § 0; where they
      disagree the PAGE is wrong, not the brief. Confirm the peak is the
      largest frame and has the most room; confirm the last frame resolves.
-  3. **The squint test** on the 1440 frame: blur it until detail is gone;
+  4. **The squint test** on the 1440 frame: blur it until detail is gone;
      you should still name the primary element, the secondary, the groups,
      in that order. If not, the fix is hierarchy — size, weight, space —
      never shadow, gradient or motion.
-  4. **The smell pass by eye** — the judgement half, on the same shots and
+  5. **The smell pass by eye** — the judgement half, on the same shots and
      again on any generated page before it ships. As of Sep 2026 a page
      reads as generated when it has: a bland hero with nothing to prove;
      a badge pill above the h1 ("✨ Now with AI"); two hero buttons where
@@ -492,10 +526,9 @@ reference is named in the brief line, source `elements:<band>`:
      customers behind it; every corner at the same large radius and every
      card with the same soft shadow; centred text on every band; Inter or
      the system stack with one purple accent and nothing chosen; its tidy
-     cousin, white cards with thin grey borders and one blue accent; cards
-     inside cards; a coloured dot beside every label; a stripe down one side
-     of a box; stat tiles whose numbers nobody measured; stock or generated
-     photography of people smiling at laptops; abstract 3D blobs
+     cousin, white cards with thin grey borders and one blue accent; a
+     coloured dot beside every label; stat tiles whose numbers nobody
+     measured; stock or generated photography of people smiling at laptops; abstract 3D blobs
      standing in for a product screen; a testimonial with a first name and
      an initial; a section labelled "01 / 06"; a scroll cue or animated
      mouse over a hero (the film's own quiet "Scroll" is the one exception); a marquee more than once; a version label in the hero; filler
@@ -505,11 +538,11 @@ reference is named in the brief line, source `elements:<band>`:
      brief's § 8 if the brand is prone to it. When one of these proves
      measurable, it moves into `check-design-smells.mjs` with a CHECKLIST
      §9 line (AGENTS rule 18).
-  5. **A real phone.** Headless Chrome cannot show a collapsing URL bar,
+  6. **A real phone.** Headless Chrome cannot show a collapsing URL bar,
      iOS's touch scrolling or a thumb on a 44px target; the owner opens the
      preview on theirs before the direction is signed off. Tab through the
      homepage once for focus order.
-  6. Confirm CSS size in the build output stayed under the budget.
+  7. Confirm CSS size in the build output stayed under the budget.
 - Record it: the brief (every heading, the fingerprint table, the Log with
   what the owner saw and chose), a CHECKLIST §8 line for any new pattern
   or mechanism, and a PLAYBOOK note if a script or asset pipeline changed.
